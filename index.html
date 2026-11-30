@@ -1900,6 +1900,11 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .bdtab .bdranks{justify-content:flex-start}.bdtab .bdstreet{justify-content:flex-start}
 .bdtabrow{justify-content:flex-start;align-items:center;margin-top:16px}
 @media (max-width:820px){.bdtabgrid{grid-template-columns:1fr}}
+.pvverb{font-size:15px;color:var(--muted);margin-bottom:6px;font-weight:600}.pvp{color:#3c3489}
+.pvc{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:8px;direction:ltr}.pvc.A{background:#e6f1fb;color:#185fa5}.pvc.D{background:#fbeaf0;color:#993556}
+.pvlv{font-size:11px;font-weight:700;color:#5f5e5a;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:1px 6px;direction:ltr}
+.pvdiff{color:#854f0b}.pvsec{margin:14px 0;padding-top:10px;border-top:1px dashed var(--line)}.bdft b.fa{direction:rtl;font-size:12px}
+.bdvlist.pv>div{grid-template-columns:auto minmax(130px,1fr) auto minmax(140px,1.3fr) auto}.bdvlist.pv i{grid-column:2/-1;font-size:12px}
 </style>
 
 <div class="app" id="app">
@@ -17848,7 +17853,7 @@ function bdHead() {
     <button type="button" class="bdchip fire" data-bd="streak" title="روزهای پشت‌سرهم">🔥 <b>${num(b.streak.n)}</b></button>
     <div class="bdring" title="هدف امروز" style="--p:${dayPct}"><span>${num(b.day.cards)}/${num(b.goal)}</span></div>
     <button type="button" class="bdchip combo ${BD.combo >= 3 ? "hot" : ""}" data-bd="combo">×<b>${num(BD.combo)}</b></button>
-    ${BD.focus ? `<button type="button" class="bdfocus" data-bd="unfocus">${BD.focus === "verb" ? "🧩 فقط فعل‌های پیشوندی" : "📘 " + esc(BD.focus === "bsk" ? "Berufssprachkurs B1" : (bskPacks().find((p) => "bsk:" + p.id === BD.focus) || {}).title || "درس")} ✕</button>` : ""}<span class="bdsp"></span>
+    ${BD.focus ? `<button type="button" class="bdfocus" data-bd="unfocus">${BD.focus === "verb" ? "🧩 فقط فعل‌های پیشوندی" : BD.focus === "prep" ? "🔗 فقط فعل + حرف اضافه" : "📘 " + esc(BD.focus === "bsk" ? "Berufssprachkurs B1" : (bskPacks().find((p) => "bsk:" + p.id === BD.focus) || {}).title || "درس")} ✕</button>` : ""}<span class="bdsp"></span>
     <button type="button" class="bdchip" data-bd="tasks" title="سفارش کار امروز">📋 <b>${num(Object.entries(b.day.tasks).filter(([k, v]) => v >= BD_TASKS[k][1]).length)}/${num(3)}</b></button>
     <button type="button" class="bdbuild" data-bd="build" title="${esc(bl.fa)}"><span class="bdmini">${bdSvg(bl, have, true)}</span><span class="bdbt"><b id="bdBricks">🧱 ${num(b.bricks)}</b><i style="--p:${pct}"></i></span></button>`;
 }
@@ -18412,7 +18417,138 @@ deleteFolder = async function (path) {
   return deleteFolder80(path);
 };
 
-window.__nb = { lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+const BD_PV = [["denk","فکر، باور و توجه",[["A","denken","an","A","به … فکر کردن","Ich denke oft {an} [meine/meiner] Familie.","اغلب به خانواده‌ام فکر می‌کنم."],["A","sich erinnern","an","A","… را به یاد آوردن","Ich erinnere mich gut {an} [den/dem] ersten Tag.","روز اول را خوب به یاد دارم."],["A","glauben","an","A","به … باور داشتن","Sie glaubt {an} [den/dem] Erfolg.","او به موفقیت باور دارد."],["A","träumen","von","D","رؤیای … را داشتن","Er träumt {von} [einem/einen] eigenen Haus.","او رؤیای یک خانهٔ شخصی را دارد."],["B","achten","auf","A","به … توجه کردن","Bitte achten Sie {auf} [die/der] Stufe.","لطفاً مواظب پله باشید."],["B","aufpassen","auf","A","مواظب … بودن","Kannst du {auf} [die/den] Kinder aufpassen?","می‌توانی مواظب بچه‌ها باشی؟"],["B","sich konzentrieren","auf","A","روی … تمرکز کردن","Ich konzentriere mich {auf} [die/der] Prüfung.","روی امتحان تمرکز می‌کنم."],["A","sich interessieren","für","A","به … علاقه داشتن","Ich interessiere mich {für} [die/der] Technik.","به فن و تکنیک علاقه دارم."],["A","sich informieren","über","A","دربارهٔ … اطلاعات گرفتن","Ich informiere mich {über} [das/dem] Ausbildungssystem.","دربارهٔ نظام آموزش حرفه‌ای اطلاعات می‌گیرم."],["B","sich erkundigen","nach","D","… را جویا شدن","Ich erkundige mich {nach} [dem/den] Preis.","قیمت را جویا می‌شوم."],["B","erfahren","von","D","از … باخبر شدن","Ich habe {von} [dem/den] Termin erst gestern erfahren.","تازه دیروز از این وقت باخبر شدم."],["B","halten","von","D","دربارهٔ … نظر داشتن","Was hältst du {von} [dem/den] Vorschlag?","نظرت دربارهٔ این پیشنهاد چیست؟"],["B","halten","für","A","کسی/چیزی را … دانستن","Ich halte ihn {für} [einen/einem] guten Chef.","او را رئیس خوبی می‌دانم."],["B","nachdenken","über","A","دربارهٔ … فکر کردن (تأمل)","Ich muss {über} [das/dem] Angebot nachdenken.","باید دربارهٔ پیشنهاد فکر کنم."],["B","sich beschäftigen","mit","D","با … مشغول بودن","Ich beschäftige mich gern {mit} [der/die] Geschichte.","دوست دارم با تاریخ مشغول باشم."],["C","sich befassen","mit","D","به … پرداختن (بررسی)","Wir befassen uns {mit} [dem/den] Problem.","به این مشکل می‌پردازیم."],["C","sich auskennen","mit","D","در … وارد بودن","Er kennt sich gut {mit} [den/die] Maschinen aus.","او با دستگاه‌ها خوب آشناست."],["C","zweifeln","an","D","به … شک داشتن","Ich zweifle nicht {an} [deiner/deine] Ehrlichkeit.","به صداقتت شک ندارم."],["C","rechnen","mit","D","انتظار … را داشتن","Wir rechnen {mit} [einer/eine] Verspätung.","انتظار تأخیر داریم."]]],["rede","گفت‌وگو و اطلاع‌رسانی",[["A","erzählen","von","D","از … تعریف کردن","Erzähl mir {von} [deinem/deinen] Urlaub!","از تعطیلاتت برایم تعریف کن!"],["A","sprechen","mit","D","با … حرف زدن","Ich spreche morgen {mit} [meinem/meinen] Chef.","فردا با رئیسم حرف می‌زنم."],["A","sprechen","über","A","دربارهٔ … حرف زدن","Wir sprechen {über} [das/dem] Wetter.","دربارهٔ هوا حرف می‌زنیم."],["A","telefonieren","mit","D","با … تلفنی صحبت کردن","Ich telefoniere {mit} [meiner/meine] Mutter.","با مادرم تلفنی حرف می‌زنم."],["A","schreiben","an","A","به … نامه نوشتن","Ich schreibe {an} [die/der] Firma.","به شرکت نامه می‌نویسم."],["B","berichten","über","A","دربارهٔ … گزارش دادن","Die Zeitung berichtet {über} [den/dem] Unfall.","روزنامه دربارهٔ تصادف گزارش می‌دهد."],["B","sich unterhalten","mit","D","با … گپ زدن","Ich unterhalte mich {mit} [dem/den] Nachbarn.","با همسایه گپ می‌زنم."],["B","sich unterhalten","über","A","دربارهٔ … گپ زدن","Wir unterhalten uns {über} [den/dem] Film.","دربارهٔ فیلم گپ می‌زنیم."],["B","diskutieren","über","A","دربارهٔ … بحث کردن","Wir diskutieren {über} [das/dem] Problem.","دربارهٔ مشکل بحث می‌کنیم."],["B","antworten","auf","A","به … جواب دادن","Bitte antworten Sie {auf} [meine/meiner] Frage.","لطفاً به سؤالم جواب بدهید."],["B","reagieren","auf","A","به … واکنش نشان دادن","Wie hat er {auf} [die/der] Nachricht reagiert?","به این خبر چه واکنشی نشان داد؟"],["B","sich beschweren","über","A","از … شکایت کردن","Die Kunden beschweren sich {über} [den/dem] Lärm.","مشتری‌ها از سروصدا شکایت می‌کنند."],["B","sich beschweren","bei","D","نزد … شکایت کردن","Ich beschwere mich {bei} [dem/den] Vermieter.","نزد صاحبخانه شکایت می‌کنم."],["B","sich streiten","mit","D","با … دعوا کردن","Er streitet sich oft {mit} [seinem/seinen] Bruder.","او اغلب با برادرش دعوا می‌کند."],["B","sich streiten","über","A","سرِ … دعوا کردن","Sie streiten sich {über} [das/dem] Geld.","سر پول دعوا می‌کنند."],["C","sich austauschen","mit","D","با … تبادل نظر کردن","Ich tausche mich oft {mit} [meinen/meine] Kollegen aus.","اغلب با همکارانم تبادل نظر می‌کنم."],["C","sich austauschen","über","A","دربارهٔ … تبادل نظر کردن","Wir tauschen uns {über} [unsere/unseren] Erfahrungen aus.","دربارهٔ تجربه‌هایمان تبادل نظر می‌کنیم."],["C","sich beziehen","auf","A","به … اشاره داشتن","Ich beziehe mich {auf} [Ihre/Ihrer] E-Mail vom Montag.","به ایمیل دوشنبهٔ شما اشاره می‌کنم."],["C","hinweisen","auf","A","توجه را به … جلب کردن","Ich möchte Sie {auf} [einen/einem] Fehler hinweisen.","می‌خواهم توجهتان را به یک اشتباه جلب کنم."],["C","eingehen","auf","A","به … پرداختن","Der Lehrer geht {auf} [jede/jeder] Frage ein.","معلم به هر سؤالی می‌پردازد."],["C","begründen","mit","D","… را با … توجیه کردن","Er begründet seine Meinung {mit} [einem/ein] Beispiel.","نظرش را با یک مثال توجیه می‌کند."],["C","überzeugen","von","D","کسی را از … متقاعد کردن","Sie hat mich {von} [ihrer/ihre] Idee überzeugt.","مرا به ایده‌اش متقاعد کرد."]]],["bitt","درخواست، توافق و روابط",[["A","fragen","nach","D","سراغ … را گرفتن","Er fragt {nach} [dem/den] Weg.","او راه را می‌پرسد."],["A","bitten","um","A","… را خواهش کردن","Ich bitte Sie {um} [einen/einem] Rückruf.","خواهش می‌کنم به من زنگ بزنید."],["A","danken","für","A","بابت … تشکر کردن","Danke {für} [den/dem] Tipp!","ممنون بابت راهنمایی!"],["A","sich bedanken","bei","D","از … تشکر کردن","Ich bedanke mich {bei} [meinem/meinen] Lehrer.","از معلمم تشکر می‌کنم."],["A","sich bedanken","für","A","بابت … تشکر کردن","Ich bedanke mich {für} [die/der] Hilfe.","بابت کمک تشکر می‌کنم."],["A","sich entschuldigen","bei","D","از … عذرخواهی کردن","Ich entschuldige mich {bei} [meiner/meine] Kollegin.","از همکارم عذرخواهی می‌کنم."],["A","sich entschuldigen","für","A","بابت … عذرخواهی کردن","Ich entschuldige mich {für} [die/der] Verspätung.","بابت تأخیر عذرخواهی می‌کنم."],["A","einladen","zu","D","به … دعوت کردن","Ich lade dich {zu} [meinem/meinen] Geburtstag ein.","تو را به تولدم دعوت می‌کنم."],["A","gratulieren","zu","D","… را تبریک گفتن","Wir gratulieren dir {zu} [der/die] bestandenen Prüfung!","قبولی‌ات در امتحان را تبریک می‌گوییم!"],["B","sich wenden","an","A","به … مراجعه کردن","Bitte wenden Sie sich {an} [die/der] Beratungsstelle.","لطفاً به مرکز مشاوره مراجعه کنید."],["B","sich bemühen","um","A","برای … تلاش کردن","Ich bemühe mich {um} [eine/einer] feste Stelle.","برای یک کار ثابت تلاش می‌کنم."],["B","sich bewerben","um","A","برای … درخواست کار دادن","Ich bewerbe mich {um} [einen/einem] Ausbildungsplatz.","برای یک جای آوسبیلدونگ درخواست می‌دهم."],["B","sich bewerben","bei","D","به (شرکتی) درخواست کار دادن","Ich bewerbe mich {bei} [einer/eine] Baufirma.","به یک شرکت ساختمانی درخواست کار می‌دهم."],["B","sich einigen","auf","A","بر سر … توافق کردن","Wir haben uns {auf} [einen/einem] Termin geeinigt.","بر سر یک وقت توافق کردیم."],["B","sich einigen","mit","D","با … به توافق رسیدن","Ich habe mich {mit} [dem/den] Vermieter geeinigt.","با صاحبخانه به توافق رسیدم."],["B","sich verabreden","mit","D","با … قرار گذاشتن","Ich habe mich {mit} [einem/einen] Freund verabredet.","با یک دوست قرار گذاشته‌ام."],["A","sich treffen","mit","D","با … دیدار کردن","Ich treffe mich {mit} [meinen/meine] Freunden.","با دوستانم دیدار می‌کنم."],["B","sich verabschieden","von","D","از … خداحافظی کردن","Ich verabschiede mich {von} [den/die] Kollegen.","از همکاران خداحافظی می‌کنم."],["B","sich verlassen","auf","A","به … اعتماد کردن","Du kannst dich {auf} [mich/mir] verlassen.","می‌توانی به من اعتماد کنی."],["B","sich kümmern","um","A","به … رسیدگی کردن","Ich kümmere mich {um} [die/den] Kinder.","من به بچه‌ها رسیدگی می‌کنم."],["B","sorgen","für","A","ترتیب … را دادن، … را تأمین کردن","Der Elektriker sorgt {für} [die/der] Sicherheit.","برق‌کار ایمنی را تأمین می‌کند."],["B","sich sorgen","um","A","نگران … بودن","Ich sorge mich {um} [meinen/meinem] Vater.","نگران پدرم هستم."],["B","sich vertragen","mit","D","با … رابطهٔ خوب داشتن","Ich vertrage mich gut {mit} [meinem/meinen] Nachbarn.","با همسایه‌ام رابطهٔ خوبی دارم."],["B","teilnehmen","an","D","در … شرکت کردن","Ich nehme {an} [dem/den] Kurs teil.","در این دوره شرکت می‌کنم."],["C","sich beteiligen","an","D","در … مشارکت کردن","Alle beteiligen sich {an} [den/die] Kosten.","همه در هزینه‌ها سهیم می‌شوند."],["C","sich einsetzen","für","A","از … حمایت کردن، برای … تلاش کردن","Sie setzt sich {für} [die/der] Umwelt ein.","او برای محیط زیست تلاش می‌کند."]]],["fühl","احساس و رفتار",[["A","warten","auf","A","منتظر … بودن","Ich warte {auf} [den/dem] Bus.","منتظر اتوبوس هستم."],["A","sich freuen","auf","A","مشتاق (چیزی در آینده) بودن","Ich freue mich {auf} [das/dem] Wochenende.","مشتاق آخر هفته‌ام."],["A","sich freuen","über","A","از (چیزی که شده) خوشحال بودن","Ich freue mich {über} [das/dem] Geschenk.","از هدیه خوشحالم."],["A","sich ärgern","über","A","از … عصبانی شدن","Er ärgert sich {über} [den/dem] Stau.","از ترافیک عصبانی است."],["A","Angst haben","vor","D","از … ترس داشتن","Ich habe Angst {vor} [der/die] Prüfung.","از امتحان می‌ترسم."],["A","lachen","über","A","به … خندیدن","Wir lachen {über} [den/dem] Witz.","به جوک می‌خندیم."],["A","sich erholen","von","D","پس از … تجدید قوا کردن","Ich muss mich {von} [der/die] Arbeit erholen.","باید از خستگی کار دربیایم."],["B","hoffen","auf","A","به … امید داشتن","Wir hoffen {auf} [gutes/gutem] Wetter.","به هوای خوب امیدواریم."],["B","sich fürchten","vor","D","از … ترسیدن","Das Kind fürchtet sich {vor} [dem/den] Hund.","بچه از سگ می‌ترسد."],["B","sich wundern","über","A","از … تعجب کردن","Ich wundere mich {über} [seine/seiner] Reaktion.","از واکنشش تعجب می‌کنم."],["B","sich aufregen","über","A","از … حرص خوردن","Reg dich nicht {über} [die/der] Kleinigkeit auf!","برای این چیز کوچک حرص نخور!"],["B","sich schämen","für","A","بابت … خجالت کشیدن","Er schämt sich {für} [seinen/seinem] Fehler.","بابت اشتباهش خجالت می‌کشد."],["B","sich gewöhnen","an","A","به … عادت کردن","Ich habe mich {an} [das/dem] Wetter gewöhnt.","به این هوا عادت کرده‌ام."],["B","sich verlieben","in","A","عاشق … شدن","Er hat sich {in} [eine/einer] Kollegin verliebt.","عاشق یک همکار شده است."],["B","sich begeistern","für","A","شیفتهٔ … بودن","Ich begeistere mich {für} [die/der] Architektur.","شیفتهٔ معماری هستم."],["C","sich sehnen","nach","D","دلتنگ … بودن","Ich sehne mich {nach} [meiner/meine] Heimat.","دلتنگ وطنم هستم."],["C","leiden","unter","D","از … رنج بردن","Viele leiden {unter} [dem/den] Stress.","خیلی‌ها از استرس رنج می‌برند."],["C","leiden","an","D","به (بیماری) … مبتلا بودن","Er leidet {an} [einer/eine] Allergie.","او حساسیت دارد."],["C","staunen","über","A","از … شگفت‌زده شدن","Alle staunen {über} [das/dem] neue Gebäude.","همه از ساختمان جدید شگفت‌زده‌اند."],["C","verzichten","auf","A","از … صرف‌نظر کردن","Ich verzichte {auf} [den/dem] Zucker.","از شکر صرف‌نظر می‌کنم."],["C","sich wehren","gegen","A","در برابر … ایستادن","Wir wehren uns {gegen} [die/der] Kündigung.","در برابر اخراج مقاومت می‌کنیم."]]],["arbt","کار، توانایی و تغییر",[["A","arbeiten","an","D","روی … کار کردن","Wir arbeiten {an} [einem/einen] neuen Projekt.","روی یک پروژهٔ جدید کار می‌کنیم."],["A","anfangen","mit","D","… را شروع کردن","Wir fangen {mit} [der/die] Arbeit an.","کار را شروع می‌کنیم."],["A","aufhören","mit","D","دست از … کشیدن","Er hört {mit} [dem/den] Rauchen auf.","او سیگار را کنار می‌گذارد."],["A","passen","zu","D","با … جور بودن","Die Farbe passt gut {zu} [dem/den] Boden.","این رنگ با کف خوب جور است."],["A","gehören","zu","D","جزو … بودن","Das gehört {zu} [meinen/meine] Aufgaben.","این جزو وظایف من است."],["B","sich vorbereiten","auf","A","برای … آماده شدن","Ich bereite mich {auf} [die/der] Prüfung vor.","برای امتحان آماده می‌شوم."],["B","sich entscheiden","für","A","… را انتخاب کردن","Ich habe mich {für} [die/der] Ausbildung entschieden.","آوسبیلدونگ را انتخاب کرده‌ام."],["B","sich eignen","für","A","برای … مناسب بودن","Das Material eignet sich gut {für} [den/dem] Außenbereich.","این مصالح برای فضای بیرون مناسب است."],["B","abhängen","von","D","به … بستگی داشتن","Das hängt {von} [dem/den] Wetter ab.","بستگی به هوا دارد."],["B","bestehen","aus","D","از … تشکیل شدن","Der Kurs besteht {aus} [einem/einen] Theorieteil und einem Praxisteil.","دوره از یک بخش تئوری و یک بخش عملی تشکیل شده."],["C","bestehen","auf","D","روی … پافشاری کردن","Der Kunde besteht {auf} [einer/eine] Rechnung.","مشتری روی گرفتن فاکتور پافشاری می‌کند."],["B","sich unterscheiden","von","D","با … فرق داشتن","Das neue Modell unterscheidet sich {von} [dem/den] alten.","مدل جدید با قدیمی فرق دارد."],["B","vergleichen","mit","D","با … مقایسه کردن","Vergleich das Angebot {mit} [dem/den] alten!","پیشنهاد را با قبلی مقایسه کن!"],["B","sich spezialisieren","auf","A","در … تخصص پیدا کردن","Die Firma hat sich {auf} [den/dem] Innenausbau spezialisiert.","شرکت در نازک‌کاری داخلی تخصص دارد."],["B","sich richten","nach","D","از … پیروی کردن","Wir richten uns {nach} [dem/den] Wetter.","برنامه‌مان را با هوا تنظیم می‌کنیم."],["B","zählen","auf","A","روی … حساب کردن","Ich zähle {auf} [dich/dir]!","روی تو حساب می‌کنم!"],["C","zählen","zu","D","جزو … به شمار رفتن","Er zählt {zu} [den/die] besten Handwerkern.","او جزو بهترین صنعتگران است."],["C","sich anpassen","an","A","خود را با … وفق دادن","Wir müssen uns {an} [die/der] neue Situation anpassen.","باید خودمان را با وضعیت جدید وفق دهیم."],["C","sich orientieren","an","D","… را معیار قرار دادن","Wir orientieren uns {an} [dem/den] Plan.","نقشه را معیار قرار می‌دهیم."],["C","sich halten","an","A","به … پایبند بودن","Bitte halten Sie sich {an} [die/den] Regeln.","لطفاً به قوانین پایبند باشید."],["C","umgehen","mit","D","با … رفتار کردن","Er kann gut {mit} [den/die] Kunden umgehen.","او با مشتری‌ها خوب رفتار می‌کند."],["C","investieren","in","A","روی … سرمایه‌گذاری کردن","Wir investieren {in} [die/der] Zukunft.","روی آینده سرمایه‌گذاری می‌کنیم."],["C","beitragen","zu","D","در … سهم داشتن","Jeder trägt {zu} [dem/den] Erfolg bei.","هر کس در موفقیت سهم دارد."],["C","führen","zu","D","به … منجر شدن","Der Fehler führte {zu} [einem/einen] Unfall.","این اشتباه به یک حادثه منجر شد."]]],["grnd","علت، محدودیت و تعارض",[["B","es geht","um","A","موضوع … است","Es geht {um} [die/der] Miete.","موضوع اجاره است."],["B","liegen","an","D","علتش … بودن","Das liegt {an} [dem/den] schlechten Wetter.","علتش هوای بد است."],["B","sterben","an","D","بر اثر … مردن","Er ist {an} [einem/einen] Herzinfarkt gestorben.","بر اثر سکتهٔ قلبی درگذشت."],["B","kämpfen","für","A","برای … مبارزه کردن","Sie kämpfen {für} [bessere/besseren] Löhne.","برای دستمزد بهتر مبارزه می‌کنند."],["B","protestieren","gegen","A","علیه … اعتراض کردن","Die Leute protestieren {gegen} [die/der] Mieterhöhung.","مردم علیه افزایش اجاره اعتراض می‌کنند."],["B","schützen","vor","D","از … محافظت کردن","Die Brille schützt {vor} [dem/den] Staub.","عینک از گردوغبار محافظت می‌کند."],["C","warnen","vor","D","نسبت به … هشدار دادن","Die Polizei warnt {vor} [dem/den] Glatteis.","پلیس نسبت به یخ‌زدگی جاده هشدار می‌دهد."],["C","es handelt sich","um","A","مسئله … است","Es handelt sich {um} [einen/einem] Notfall.","موضوع یک مورد اضطراری است."],["C","es kommt an","auf","A","… مهم است، بستگی به … دارد","Es kommt {auf} [die/der] Qualität an.","کیفیت مهم است."],["C","beruhen","auf","D","بر … مبتنی بودن","Die Entscheidung beruht {auf} [einem/einen] Irrtum.","این تصمیم بر یک اشتباه استوار است."],["C","resultieren","aus","D","از … ناشی شدن","Die Probleme resultieren {aus} [dem/den] Zeitdruck.","مشکلات از کمبود وقت ناشی می‌شوند."],["C","scheitern","an","D","به‌خاطر … شکست خوردن","Das Projekt ist {an} [den/die] Kosten gescheitert.","پروژه به‌خاطر هزینه‌ها شکست خورد."],["C","es fehlt","an","D","کمبود … وجود دارد","Es fehlt uns {an} [einer/eine] guten Organisation.","ما سازمان‌دهی خوبی نداریم."],["C","sich beschränken","auf","A","خود را به … محدود کردن","Wir beschränken uns {auf} [das/dem] Wichtigste.","خودمان را به مهم‌ترین چیزها محدود می‌کنیم."],["C","verstoßen","gegen","A","… را نقض کردن","Das verstößt {gegen} [die/der] Hausordnung.","این خلاف مقررات ساختمان است."],["C","sich abfinden","mit","D","با … کنار آمدن","Ich habe mich {mit} [der/die] Situation abgefunden.","با این وضعیت کنار آمده‌ام."],["C","abhalten","von","D","کسی را از … بازداشتن","Der Lärm hält mich {von} [der/die] Arbeit ab.","سروصدا نمی‌گذارد کار کنم."],["C","abraten","von","D","توصیه به صرف‌نظر از … کردن","Der Arzt rät mir {von} [dem/den] Sport ab.","پزشک توصیه می‌کند ورزش نکنم."]]]];
+/* ---- verbs with a fixed preposition (warten auf + Akk.) ---- */
+BD_TH.prep = "فعل + حرف اضافه";
+const PV_PREPS = ["an", "auf", "für", "über", "von", "mit", "nach", "um", "vor", "zu", "aus", "bei", "gegen", "in", "unter"];
+const PV_CEFR = { A: "A2–B1", B: "B1", C: "B2" };
+const pvNorm = (v) => ({ "es kommt an": "ankommen", "es handelt sich": "handeln", "es geht": "gehen", "es fehlt": "fehlen", "Angst haben": "Angst haben" }[v] || v.replace(/^sich /, ""));
+const pvClean = (ex) => ex.replace(/[{}]/g, "").replace(/\[([^/\]]+)\/[^\]]+\]/g, "$1");
+let PV_ITEMS = null;
+function pvItems() {
+  if (PV_ITEMS) return PV_ITEMS;
+  PV_ITEMS = [];
+  for (const g of BD_PV) for (const e of g[2]) {
+    const [cefr, verb, prep, cas, fa, ex, exFa] = e;
+    PV_ITEMS.push({ id: "pv:" + verb + "|" + prep, t: "pv", grp: g[0], grpFa: g[1], cefr, verb, prep, cas, w: verb + " " + prep, fa, ex, exFa, de: pvClean(ex), norm: pvNorm(verb), th: "prep", lv: cefr === "C" ? 3 : 2 });
+  }
+  return PV_ITEMS;
+}
+const pvSibs = (it) => pvItems().filter((x) => x.norm === it.norm && x.id !== it.id);
+const pvCase = (x) => (x.cas === "A" ? "Akk." : "Dat.");
+const bdItems0 = bdItems;
+bdItems = function () {
+  if (BD_ITEMS) return BD_ITEMS;
+  const out = bdItems0();
+  for (const x of pvItems()) out.push(x);
+  return out;
+};
+const bdSt0 = bdSt;
+bdSt = function () {
+  const b = bdSt0();
+  b.pDone = b.pDone || [];
+  if ((b.thv || 0) < 4) { if (!b.th.includes("prep")) b.th.splice(1, 0, "prep"); b.thv = 4; }
+  return b;
+};
+function pvKind(it, box) {
+  const ks = box >= 1 ? ["pprep", "pprep", "pcase", "pmean", "prev"] : ["pprep", "pmean", "pcase"];
+  return bdPick(ks);
+}
+const bdNext0 = bdNext;
+bdNext = function () {
+  const c = bdNext0(), b = bdSt(), now = Date.now(), focus = BD.focus;
+  if (c.item.t === "pv") { c.kind = pvKind(c.item, (b.it[c.item.id] || [0])[0]); return c; }
+  const want = focus === "verb" ? Math.random() < 0.4 : !focus && c.item.t !== "s" && b.lv >= 2 && b.th.includes("prep") ? Math.random() < 0.18 : false;
+  if (!want) return c;
+  const recent = new Set(BD.hist.slice(-8)), pool = pvItems().filter((x) => (focus || x.lv >= 2) && !recent.has(x.id) && !(b.it[x.id] && b.it[x.id][0] >= 6 && b.it[x.id][1] > now));
+  if (!pool.length) return c;
+  const due = pool.filter((x) => { const s = b.it[x.id]; return s && s[0] > 0 && s[1] <= now; }), fresh = pool.filter((x) => !b.it[x.id]);
+  const item = due.length && Math.random() < 0.75 ? bdPick(due) : fresh.length ? bdPick(fresh.filter((x) => x.lv === 3).length && Math.random() < (b.lv === 3 ? 0.7 : 0.4) ? fresh.filter((x) => x.lv === 3) : fresh) : bdPick(pool);
+  BD.hist.pop(); BD.hist.push(item.id);
+  return { item, kind: pvKind(item, (b.it[item.id] || [0])[0]), gold: c.gold };
+};
+function pvExHtml(ex, mode) { // mode: "prep" hides the preposition, "case" hides the article
+  return esc(ex).replace(/\{([^}]+)\}/, (m, p) => (mode === "prep" ? `<span class="bdgap">?</span>` : `<b class="pvp">${p}</b>`))
+    .replace(/\[([^/\]]+)\/[^\]]+\]/, (m, r) => (mode === "case" ? `<span class="bdgap">?</span>` : r));
+}
+const bdCardHtml0 = bdCardHtml;
+bdCardHtml = function (c) {
+  const it = c.item;
+  if (it.t !== "pv") return bdCardHtml0(c);
+  const top = (src) => bdTop(c, src).replace(`<span class="bdlv">B2</span>`, "").replace(`<span class="bdsp"></span>`, `<span class="pvlv">${PV_CEFR[it.cefr]}</span><span class="bdsp"></span>`);
+  const btns = (list) => `<div class="bdopts" dir="ltr">${list.map(([v, t]) => `<button type="button" class="bdopt de" data-ans="${esc(v)}">${esc(t)}</button>`).join("")}</div>`;
+  if (c.kind === "pprep") {
+    const bad = new Set([it.prep, ...pvSibs(it).map((x) => x.prep)]), dis = bdShuffle(PV_PREPS.filter((p) => !bad.has(p))).slice(0, 3);
+    return top("کدام حرف اضافه؟") + `<div class="bdq"><div class="pvverb" dir="ltr">${esc(it.verb)} <span class="bdgap">?</span></div><div class="bdword idm" dir="ltr">${pvExHtml(it.ex, "prep")}</div><div class="bdfa">${esc(it.exFa)}</div></div>`
+      + btns(bdShuffle([[it.id, it.prep], ...dis.map((p) => ["x:" + p, p])]));
+  }
+  if (c.kind === "pcase") {
+    const m = it.ex.match(/\[([^/\]]+)\/([^\]]+)\]/);
+    return top("Akk. یا Dat.؟") + `<div class="bdq"><div class="pvverb" dir="ltr">${esc(it.w)} + <span class="bdgap">?</span></div><div class="bdword idm" dir="ltr">${pvExHtml(it.ex, "case")}</div><div class="bdfa">${esc(it.exFa)}</div></div>`
+      + btns(bdShuffle([[it.id, m[1]], ["x:" + m[2], m[2]]]));
+  }
+  const sib = bdShuffle(pvSibs(it).filter((x) => x.fa !== it.fa)), grp = bdShuffle(pvItems().filter((x) => x.grp === it.grp && x.id !== it.id && x.fa !== it.fa && !sib.includes(x)));
+  const opts = bdShuffle([it, ...sib.concat(grp).slice(0, 3)]);
+  if (c.kind === "pmean") return top("معنی") + `<div class="bdq"><div class="bdword" dir="ltr">${esc(it.w)} <small class="pvc ${it.cas}">+ ${pvCase(it)}</small></div><button type="button" class="bdspk" data-bd="say" aria-label="بشنو">🔊</button></div>
+    <div class="bdopts">${opts.map((x) => `<button type="button" class="bdopt" data-ans="${esc(x.id)}">${esc(x.fa)}</button>`).join("")}</div>`;
+  return top("به آلمانی") + `<div class="bdq"><div class="bdword fa">${esc(it.fa)}</div></div>` + btns(opts.map((x) => [x.id, x.w + " + " + pvCase(x)]));
+};
+const bdExtra0 = bdExtra;
+bdExtra = function (it) {
+  if (it.t === "pv") {
+    const sib = pvSibs(it);
+    return `<span class="bdextra"><span class="ln" dir="ltr"><b>${esc(it.w)}</b> <span class="pvc ${it.cas}">+ ${pvCase(it)}</span></span><span class="ln">= ${esc(it.fa)}</span><span class="ln" dir="ltr">${pvExHtml(it.ex, "")}</span><span class="ln">${esc(it.exFa)}</span>`
+      + sib.map((x) => `<span class="ln pvdiff">⚠ فرق: <b dir="ltr">${esc(x.w)}</b> <span class="pvc ${x.cas}">+ ${pvCase(x)}</span> = ${esc(x.fa)}</span>`).join("") + `</span>`;
+  }
+  let h = bdExtra0(it);
+  if (it.t === "vp") {
+    const ps = pvItems().filter((x) => x.verb === it.w || (x.norm === it.w && !x.verb.startsWith("sich ")));
+    if (ps.length) h = h.replace(/<\/span>$/, ps.map((x) => `<span class="ln pvdiff">🔗 <b dir="ltr">${esc(x.w)}</b> <span class="pvc ${x.cas}">+ ${pvCase(x)}</span> = ${esc(x.fa)}</span>`).join("") + "</span>");
+  }
+  return h;
+};
+const bdFamCheck0 = bdFamCheck;
+bdFamCheck = function (it) {
+  if (it.t !== "pv") return bdFamCheck0(it);
+  const b = bdSt(); if (b.pDone.includes(it.grp)) return;
+  const mem = pvItems().filter((x) => x.grp === it.grp);
+  if (mem.every((x) => b.it[x.id] && b.it[x.id][3] > 0)) { b.pDone.push(it.grp); bdAddBricks(15); setTimeout(() => { bdSnd("big"); bdConfetti(); bdFlash("🔗 گروه «" + it.grpFa + "» کامل شد! +۱۵ آجر", 3200); }, 1200); }
+};
+const bdSheet0 = bdSheet;
+bdSheet = function (k) {
+  bdSheet0(k);
+  if (k !== "verbs") return;
+  const inn = $("#bdApp .bdsheet .bdsheetin"); if (!inn) return;
+  const b = bdSt(), on = (x) => b.it[x.id] && b.it[x.id][3] > 0;
+  const groups = BD_PV.map((g) => { const mem = pvItems().filter((x) => x.grp === g[0]); return { g, mem, on: mem.filter(on).length }; });
+  const open = BD.pOpen && groups.find((x) => x.g[0] === BD.pOpen);
+  const sec = document.createElement("div"); sec.className = "pvsec";
+  sec.innerHTML = `<h3>🔗 فعل + حرف اضافه <small>${num(b.pDone.length)} از ${num(BD_PV.length)} گروه کامل · ${num(pvItems().length)} فعل تا B2</small></h3>
+    <p class="mut">هر فعل حرف اضافهٔ ثابت خودش را دارد و بعد از آن اسم در حالت <span class="pvc A">Akk.</span> یا <span class="pvc D">Dat.</span> می‌آید. روی هر برج بزن تا فعل‌هایش را ببینی.</p>
+    <div class="bdrow"><button type="button" class="bdgo2" data-bds="pfocus">▶ فقط فعل + حرف اضافه تمرین کن</button></div>
+    ${open ? `<h4>${esc(open.g[1])}</h4><div class="bdvlist pv">${open.mem.map((m) => `<div class="${on(m) ? "on" : ""}"><button type="button" class="bdic" data-bds="say" data-say="${esc(m.de)}">🔊</button><span dir="ltr"><b>${esc(m.w)}</b></span><span class="pvc ${m.cas}">${pvCase(m)}</span><span>${esc(m.fa)}</span><span class="pvlv">${PV_CEFR[m.cefr]}</span><i dir="ltr">${esc(m.de)}</i></div>`).join("")}</div>` : ""}
+    <div class="bdfams v">${groups.map((x) => `<div class="bdft ${x.on === x.mem.length ? "done" : ""}" data-bds="popen" data-g="${esc(x.g[0])}"><div class="bdfl"><i class="root"></i>${x.mem.map((m) => `<i class="${on(m) ? "on" : ""}"></i>`).join("")}</div><b class="fa">${esc(x.g[1])}</b><small>${num(x.on)}/${num(x.mem.length)}</small></div>`).join("")}</div>`;
+  const firstH4 = [...inn.querySelectorAll("h4")].find((h) => h.textContent.trim() === "پیشوندها");
+  inn.insertBefore(sec, firstH4 || inn.lastElementChild);
+  if (BD.pOpen) sec.scrollIntoView({ block: "start" });
+};
+const bdSheetAct0 = bdSheetAct;
+bdSheetAct = function (k, el) {
+  if (k === "popen") { BD.pOpen = BD.pOpen === el.dataset.g ? null : el.dataset.g; return bdSheet("verbs"); }
+  if (k === "pfocus") { BD.focus = "prep"; el.closest(".bdsheet")?.remove(); BD.answered = true; bdHead(); bdShow(bdNext()); return; }
+  return bdSheetAct0(k, el);
+};
+const bdResult0 = bdResult;
+bdResult = function (ok, kind) {
+  const c = BD.cur;
+  if (c && c.item.t === "pv" && (c.kind === "pprep" || c.kind === "pcase")) {
+    const fill = c.kind === "pprep" ? c.item.prep : (c.item.ex.match(/\[([^/\]]+)\//) || [])[1];
+    $$("#bdApp .bdcard:not(.out) .bdgap").forEach((g) => { g.textContent = fill; g.classList.add("filled"); });
+  }
+  return bdResult0(ok, kind);
+};
+
+window.__nb = { pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
