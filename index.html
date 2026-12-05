@@ -1977,6 +1977,11 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 [data-theme=dark] .bdnav{border-color:color-mix(in srgb,var(--c) 60%,#fff 12%);box-shadow:0 1px 2px rgba(0,0,0,.4)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bdnav{border-color:color-mix(in srgb,var(--c) 60%,#fff 12%);box-shadow:0 1px 2px rgba(0,0,0,.4)}}
 @media (max-width:700px){.bdnav{min-width:0;flex:1 1 calc(50% - 10px)}}
+.paper .content > .fl[data-fk="img"] img{touch-action:pan-x pan-y pinch-zoom}
+.pgghost .gcap,.gcap.pflive{height:18px;line-height:18px;margin:0 0 6px;text-align:center;font-size:12px;color:var(--muted);opacity:.8;overflow:hidden;white-space:nowrap}
+.atts:not(:has(*)){margin-top:0}
+.fltools .flsz{display:inline-flex;gap:4px;margin-inline-end:6px;padding-inline-end:8px;border-inline-end:1px solid var(--line)}
+.fltools .flsz button{width:auto;min-width:0;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
 </style>
 
 <div class="app" id="app">
@@ -3243,8 +3248,8 @@ function insertFloatImage(id) {
   const spot = flTapSpot(0.5); c.append(el); flSet(el, { x: spot ? spot.x : 0.25, y: spot ? spot.y : midY / W_, w: 0.5, r: 0, k: "img" });
   hydrate(el); flSave();
   S.tool.mode = "type"; applyMode();
-  const img = el.querySelector("img"), sel = () => selectFloat(el);
-  img.complete ? sel() : img.addEventListener("load", sel, { once: true }); setTimeout(sel, 400);
+  const img = el.querySelector("img"), sel = () => { flKeepInPage(el); selectFloat(el); };
+  img.complete ? sel() : img.addEventListener("load", sel, { once: true }); setTimeout(() => selectFloat(el), 400);
 }
 /** Tap on empty paper below the text: start a text box right there (no more pressing space and enter). */
 function newTextBox(x, y) {
@@ -3286,7 +3291,7 @@ function drawFrame() {
     tb.addEventListener("pointerdown", (e) => e.preventDefault());
     tb.addEventListener("click", (e) => { const b = e.target.closest("[data-fla]"); if (b) floatAction(b.dataset.fla); });
   }
-  tb.innerHTML = `<button type="button" data-fla="exact">${ic("ruler")}<span>${esc(T("exactPlace"))}</span></button>
+  tb.innerHTML = `${img ? `<span class="flsz"><button type="button" data-fla="fitpage">${esc(T("flFitPage"))}</button><button type="button" data-fla="fitwide">${esc(T("flFitWide"))}</button><button type="button" data-fla="fithalf">${esc(T("flFitHalf"))}</button></span>` : ""}<button type="button" data-fla="exact">${ic("ruler")}<span>${esc(T("exactPlace"))}</span></button>
     ${img ? `<button type="button" data-fla="rot90" title="${esc(T("rotate90"))}">${ic("rotate")}</button>` : ""}
     <button type="button" data-fla="front" title="${esc(T("toFront"))}">${ic("front")}</button>
     <button type="button" data-fla="back" title="${esc(T("toBack"))}" style="transform:scale(-1,-1)">${ic("front")}</button>
@@ -3387,8 +3392,8 @@ function setupFloats(content) {
   content.addEventListener("pointerdown", (e) => {
     if (S.tool.mode !== "type" || content.getAttribute("contenteditable") !== "true") return;
     const fl = e.target.closest(".fl"), img = e.target.closest("img");
-    if (fl && fl.parentElement === content && fl.dataset.fk !== "text") { e.preventDefault(); const p = flPick(e, content) || fl; selectFloat(p); if (!p.dataset.flock) startFloatDrag(e, "move", p); return; }
-    if (!fl && img && content.contains(img)) { e.preventDefault(); const f = floatFromInline(img); selectFloat(f); startFloatDrag(e, "move", f); return; }
+    if (fl && fl.parentElement === content && fl.dataset.fk !== "text") { if (e.pointerType === "touch") { flTouchPick = { x: e.clientX, y: e.clientY, t: Date.now(), e }; return; } e.preventDefault(); const p = flPick(e, content) || fl; selectFloat(p); if (!p.dataset.flock) startFloatDrag(e, "move", p); return; }
+    if (!fl && img && content.contains(img)) { if (e.pointerType === "touch") { flTouchPick = { x: e.clientX, y: e.clientY, t: Date.now(), e, inline: img }; return; } e.preventDefault(); const f = floatFromInline(img); selectFloat(f); startFloatDrag(e, "move", f); return; }
     if (fl && fl.dataset.fk === "text") { selectFloat(fl); return; }
     if (flSel) deselectFloat();
   });
@@ -14557,7 +14562,7 @@ function pfGhost(n, side, idx, total) {
   const bgs = n.bgs || [], tpl = TEMPLATES.includes(n.pageStyle), c = paperColorOf(n), dark = c && lum(c) < 0.18;
   const st = `--pages:${Math.max(n.pages || 1, bgs.length)};--aspect:${aspectOf(n)};${c ? `--paper:${c};` : ""}${dark ? "--paper-ink:#eef1f6;--rule:#4a5463;--dot:#5d6878;" : ""}${tpl && !bgs.length ? `background-image:url(&quot;${templateSVG(n.pageStyle, aspectOf(n))}&quot;);` : ""}`;
   const html = n.locked ? `<p style="text-align:center;opacity:.6">🔒</p>` : sanitize(W(n).html || "");
-  el.innerHTML = `<div class="gcap">${num(idx + 1)} / ${num(total)} · <span dir="auto">${esc(titleOf(n))}</span></div><div class="paper ghostp ps-${bgs.length || tpl ? "blank" : esc(n.pageStyle)}" style="${st}"><div class="gdeco">${bgs.map((id, i) => `<img class="pbg" src="/_blob/${esc(id)}" alt="" draggable="false" style="top:calc(var(--ph) * ${i})">`).join("")}</div><div class="content" dir="${S.meta.settings.lang === "fa" ? "rtl" : "ltr"}">${html}</div><canvas class="gink"></canvas></div>`;
+  el.innerHTML = `<div class="gcap"><bdi dir="ltr">${num(idx + 1)} / ${num(total)}</bdi> · <span dir="auto">${esc(titleOf(n))}</span></div><div class="paper ghostp ps-${bgs.length || tpl ? "blank" : esc(n.pageStyle)}" style="${st}"><div class="gdeco">${bgs.map((id, i) => `<img class="pbg" src="/_blob/${esc(id)}" alt="" draggable="false" style="top:calc(var(--ph) * ${i})">`).join("")}</div><div class="content" dir="${S.meta.settings.lang === "fa" ? "rtl" : "ltr"}">${html}</div><canvas class="gink"></canvas></div>`;
   hydrate(el);
   el.querySelectorAll(".content > *").forEach((b) => { if (!b.getAttribute("dir")) b.setAttribute("dir", "auto"); }); // each line keeps its own direction, as on the open page
   el.addEventListener("click", (e) => { e.preventDefault(); pfGo(n.id, side, el); });
@@ -15006,11 +15011,11 @@ function pfSettle() {
   const sr = sc.getBoundingClientRect(), mid = sr.top + sc.clientHeight * 0.45;
   const tail = sc.querySelector(".pgtail.pfpull");
   if (tail && tail.getBoundingClientRect().top < sr.top + sc.clientHeight * 0.5) return pfAddEnd(tail);
-  const pr = paper.getBoundingClientRect(); if (pr.top <= mid && pr.bottom >= mid) return;
-  for (const g of sc.querySelectorAll(".pgghost")) {
-    const r = g.querySelector(".ghostp").getBoundingClientRect();
-    if (r.top - 30 <= mid && r.bottom + 30 >= mid) return pfGo(g.dataset.ghost, "", g);
-  }
+  const H = sc.clientHeight, vis = (r) => Math.max(0, Math.min(r.bottom, sr.top + H) - Math.max(r.top, sr.top));
+  const pv = vis(paper.getBoundingClientRect()); if (pv >= H * 0.55) return;
+  let best = null, bv = 0;
+  for (const g of sc.querySelectorAll(".pgghost")) { const v = vis(g.querySelector(".ghostp").getBoundingClientRect()); if (v > bv) { bv = v; best = g; } }
+  if (best && bv > pv + H * 0.2) return pfGo(best.dataset.ghost, "", best);
 }
 function pfAddEnd(tail) {
   const n = S.notes.get(S.activeId); if (!n || !pfCanAdd()) return;
@@ -15036,6 +15041,8 @@ function pfMount(n) {
     t.querySelector("button").addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); pfAddEnd(t); });
     after.after(t);
   }
+  sheet.querySelectorAll(".gcap.pflive").forEach((x) => x.remove());
+  { const cap = document.createElement("div"); cap.className = "gcap pflive"; cap.innerHTML = `<bdi dir="ltr">${num(i + 1)} / ${num(pages.length)}</bdi> · <span dir="auto">${esc(titleOf(n))}</span>`; paper.before(cap); }
   // keep the page where the eye was: set the place before the screen is painted, so nothing jumps
   if (pfMount.keep != null) { const y = pfMount.keep; pfMount.keep = null; sc.scrollTop = pfTopOf(paper, sc) - y; }
   else if (pages[i - 1] && sc.scrollTop < pfTopOf(paper, sc) - 40) sc.scrollTop = pfTopOf(paper, sc) - 16;
@@ -19183,7 +19190,105 @@ bdSheetAct = function (k, el) {
 };
 document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-bdh=kj]"); if (!a) return; bdOpen(); bdSheet("kj"); });
 
-window.__nb = { kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r88: a finger on a picture scrolls the page; a short tap (no movement) selects the picture ---- */
+let flTouchPick = null;
+document.addEventListener("pointerup", (e) => {
+  const p = flTouchPick; flTouchPick = null;
+  if (!p || e.pointerType !== "touch" || Date.now() - p.t > 450 || Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) return;
+  const c = $("#content"); if (!c) return;
+  if (p.inline) { if (p.inline.isConnected) selectFloat(floatFromInline(p.inline)); return; }
+  const f = flPick(p.e, c); if (f) selectFloat(f);
+}, true);
+document.addEventListener("pointercancel", () => { flTouchPick = null; }, true);
+
+/* ---- r88: picture sizes — fit in the page, whole width, half width; a new picture stays inside its page ---- */
+function flRatio(el) { const im = el.querySelector("img"); return im && im.naturalWidth ? im.naturalHeight / im.naturalWidth : (el.offsetHeight / Math.max(1, el.offsetWidth)) || 0.75; }
+function flPageAsp() { const n = S.notes.get(S.activeId); return n ? aspectOf(n) : 1.414; }
+function flKeepInPage(el) {
+  if (!el || !el.isConnected) return;
+  const a = flA(el), asp = flPageAsp(), q = flRatio(el);
+  if (a.w * q > asp * 0.92) { const w = (asp * 0.92) / q; a.x += (a.w - w) / 2; a.w = w; }
+  const h = a.w * q, page = Math.floor((a.y + 0.001) / asp), end = (page + 1) * asp;
+  if (a.y + h > end - 0.02) a.y = Math.max(page * asp + 0.02, end - 0.02 - h);
+  a.x = Math.min(Math.max(0, a.x), Math.max(0, 1 - a.w));
+  flSet(el, a); flSave(); if (flSel === el) drawFrame();
+}
+function flFit(el, how) {
+  const a = flA(el), asp = flPageAsp(), q = flRatio(el), h0 = a.w * q;
+  const page = Math.max(0, Math.floor((a.y + h0 / 2) / asp));
+  if (how === "page") { a.r = 0; a.w = Math.min(0.92, (asp * 0.92) / q); a.x = (1 - a.w) / 2; a.y = page * asp + (asp - a.w * q) / 2; }
+  else {
+    const w = how === "wide" ? 0.92 : 0.46, cx = a.x + a.w / 2; a.w = w;
+    a.x = how === "wide" ? 0.04 : Math.min(Math.max(0.02, cx - w / 2), 0.98 - w);
+    a.y = Math.max(page * asp + 0.02, a.y + (h0 - w * q) / 2);
+  }
+  flSet(el, a); if (how !== "page") flKeepInPage(el); flSave(); drawFrame();
+}
+const floatAction87 = floatAction;
+floatAction = function (act) {
+  if (/^fit(page|wide|half)$/.test(act) && flSel) { if (flSel.dataset.flock) return toast("🔒 " + T("flLock")); return flFit(flSel, act.slice(3)); }
+  return floatAction87(act);
+};
+Object.assign(I18N.fa, { flFitPage: "جا در صفحه", flFitWide: "تمام عرض", flFitHalf: "نصف عرض" });
+Object.assign(I18N.de, { flFitPage: "Auf Seite einpassen", flFitWide: "Ganze Breite", flFitHalf: "Halbe Breite" });
+Object.assign(I18N.en, { flFitPage: "Fit to page", flFitWide: "Full width", flFitHalf: "Half width" });
+
+/* ---- r88: one paste button for everything: a picture (screenshot, Smart Select) or text ---- */
+function pasteTextOnPage(text) {
+  const c = $("#content"); if (!c || !text.trim()) return false;
+  const html = plainToHtml(text.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n").trim());
+  if (S.tool.mode === "type" && savedRange && c.contains(savedRange.startContainer) && !savedRange.startContainer.closest?.(".fl[data-fk=img]")) {
+    c.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(savedRange);
+    document.execCommand("insertHTML", false, html); onContentInput(); return true;
+  }
+  // no cursor in the text: the text lands in a new box where the finger last touched (or at the top of what is on screen)
+  S.tool.mode = "type"; applyMode();
+  const W_ = paperW(), cr = c.getBoundingClientRect(), sr = $("#scroll").getBoundingClientRect();
+  const p = flLastTap && flLastTap.id === S.activeId && Date.now() - flLastTap.t < 300000 ? flLastTap : { x: W_ * 0.9, y: Math.max(20, sr.top + 80 - cr.top) };
+  const rtl = !/^[\s\P{L}]*\p{Script=Latin}/u.test(text);
+  S.typeDir = rtl ? "rtl" : "ltr";
+  newTextBox(rtl ? Math.max(p.x, W_ * 0.6) : Math.min(p.x, W_ * 0.3), p.y);
+  const box = flSel; if (!box) return false;
+  box.setAttribute("dir", rtl ? "rtl" : "ltr"); box.setAttribute("lang", rtl ? "fa" : "de");
+  const a = flA(box); a.w = Math.min(0.9, Math.max(a.w, 0.5)); a.x = Math.min(a.x, 1 - a.w); flSet(box, a);
+  box.innerHTML = html; flSave(); drawFrame(); return true;
+}
+async function pasteAny() {
+  if (!S.notes.get(S.activeId)) return;
+  const cb = navigator.clipboard; if (!cb) return toast(T("pasteImgNo"), { kind: "err" });
+  let text = "";
+  if (cb.read) {
+    try {
+      const items = await cb.read();
+      for (const it of items) {
+        const t = it.types.find((x) => /^image\//.test(x)); if (!t) continue;
+        const b = await it.getType(t); return uploadFiles([new File([b], "picture." + (t.split("/")[1] || "png").replace("jpeg", "jpg"), { type: t })], true);
+      }
+      for (const it of items) if (it.types.includes("text/plain")) { text = await (await it.getType("text/plain")).text(); break; }
+    } catch (e) { console.warn(e); }
+  }
+  if (!text && cb.readText) { try { text = await cb.readText(); } catch (e) { console.warn(e); } }
+  if (text && text.trim()) { pasteTextOnPage(text); toast(T("pastedText")); return; }
+  toast(T("pasteNothing"));
+}
+pastePicture = pasteAny;
+// a paste from the keyboard (or the system menu) while the pen is out also works: picture or text lands on the page
+document.addEventListener("paste", (e) => {
+  const c = $("#content"); if (!c || !$("#paper")) return;
+  // some Android keyboards put the picture only in "items", not in "files"
+  const itemPics = [...(e.clipboardData?.items || [])].filter((x) => x.kind === "file" && /^image\//.test(x.type)).map((x) => x.getAsFile()).filter(Boolean);
+  if (itemPics.length && !(e.clipboardData.files || []).length) { e.preventDefault(); e.stopImmediatePropagation(); return uploadFiles(itemPics, true); }
+  if (c.contains(e.target)) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || "") || e.target.isContentEditable) return;
+  const files = [...(e.clipboardData?.items || [])].filter((x) => x.kind === "file" && /^image\//.test(x.type)).map((x) => x.getAsFile()).filter(Boolean);
+  if (files.length) return; // the older handler already uploads pictures
+  const t = e.clipboardData?.getData("text/plain"); if (t && t.trim()) { e.preventDefault(); pasteTextOnPage(t); }
+}, true);
+Object.assign(I18N.fa, { pasteImg: "چسباندن (تصویر یا متن)", pastedText: "متن روی صفحه چسبید", pasteNothing: "حافظه خالی است. اول در Smart Select یا اسکرین‌شات «کپی» بزنید، بعد دوباره «چسباندن»." });
+Object.assign(I18N.de, { pasteImg: "Einfügen (Bild oder Text)", pastedText: "Text eingefügt", pasteNothing: "Die Zwischenablage ist leer. Erst „Kopieren“, dann noch einmal „Einfügen“." });
+Object.assign(I18N.en, { pasteImg: "Paste (picture or text)", pastedText: "Text pasted on the page", pasteNothing: "The clipboard is empty. Tap “Copy” first, then “Paste” again." });
+
+window.__nb = { pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
