@@ -1982,6 +1982,75 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .atts:not(:has(*)){margin-top:0}
 .fltools .flsz{display:inline-flex;gap:4px;margin-inline-end:6px;padding-inline-end:8px;border-inline-end:1px solid var(--line)}
 .fltools .flsz button{width:auto;min-width:0;padding:0 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.gqbar{position:relative;z-index:3;display:flex;flex-direction:column;border-bottom:1px solid var(--line);background:var(--panel)}
+.gqchips{display:flex;align-items:center;gap:8px;padding:8px 14px;overflow-x:auto;scrollbar-width:none}
+.gqchips::-webkit-scrollbar{display:none}
+.gqlab{font-size:15px;opacity:.6}
+.gqchip{flex:none;font:inherit;font-size:14px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s}
+.gqchip.main{border-color:color-mix(in srgb,#55387f 45%,var(--line))}
+.gqchip.on{background:#55387f;border-color:#55387f;color:#fff}
+.gqchip.nudge{animation:gqnudge .5s ease-in-out 4}
+@keyframes gqnudge{0%,100%{transform:none;box-shadow:none}50%{transform:translateY(-2px);box-shadow:0 0 0 4px color-mix(in srgb,#55387f 30%,transparent)}}
+.gqdrawer{position:absolute;top:100%;left:50%;translate:-50% 0;width:min(760px,calc(100% - 20px));max-height:min(62vh,640px);overflow:auto;margin-top:6px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 40px -12px rgba(15,23,42,.35);padding:12px 14px 10px;transition:opacity .2s,transform .22s cubic-bezier(.2,.8,.2,1);-webkit-user-select:text;user-select:text}
+.gqdrawer.in{opacity:0;transform:translateY(-10px)}
+.bdapp.gqpintop .gqdrawer{position:static;translate:none;width:auto;max-height:34vh;margin:0 10px 8px;box-shadow:none}
+.gqmain{flex:1;min-height:0;display:flex;position:relative}
+.gqmain>.bdstage{flex:1;min-width:0}
+.bdapp.gqpinside .gqmain>.gqdrawer{position:relative;top:auto;left:auto;translate:none;flex:none;width:min(400px,36vw);max-height:none;margin:10px 0 10px 10px;margin-inline:10px 0;box-shadow:none;align-self:stretch}
+.bdapp.gqpinside .bdside{display:none!important}
+.bdapp.gqpinside .bdcard:not(.out){translate:none!important}
+.bdapp.gqpinside:has(.bdside.on) .bdfoot .bdres{display:flex}
+.bdapp.gqpinside:has(.bdside.on) .bdfoot .next{display:inline-flex}
+.gqhd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.gqhd b{font-size:16px}.gqhd small{color:var(--muted);font-size:12.5px}
+.gqbtn{font:inherit;font-size:12.5px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.gqic{font:inherit;font-size:15px;width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:none;cursor:pointer;opacity:.75}
+.gqic.on{opacity:1;background:color-mix(in srgb,#55387f 14%,transparent);border-color:color-mix(in srgb,#55387f 40%,transparent)}
+.gqc{display:inline-block;padding:4px 9px;margin:2px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.35;transition:background .2s}
+.gqc.hot{background:color-mix(in srgb,#d64545 13%,var(--panel));border-color:color-mix(in srgb,#d64545 35%,var(--line))}
+.gqc.hot2{background:color-mix(in srgb,#d64545 26%,var(--panel));border-color:color-mix(in srgb,#d64545 55%,var(--line))}
+.gqc.tgt{background:#ede9fe;border:2px solid #55387f;color:#2e1d52;font-weight:700;animation:gqtg 1.2s ease-out 2}
+[data-theme=dark] .gqc.tgt{background:#3b2a5c;color:#f1ebff}
+@keyframes gqtg{0%{box-shadow:0 0 0 0 rgba(85,56,127,.5)}100%{box-shadow:0 0 0 10px rgba(85,56,127,0)}}
+.gqtab{border-collapse:separate;border-spacing:2px;margin:0 auto 6px}
+.gqtab th{font-size:12.5px;color:var(--muted);font-weight:600;padding:2px 6px;text-align:center}
+.gqtab td{padding:0;text-align:center}.gqtab td .gqc{min-width:64px}
+.gqtab.wide td .gqc{min-width:0}
+.gqtab tr.gqon th{color:var(--ink)}
+.gqgrid4,.gqgrid3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.gqgrid3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gqcol{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:6px;border-radius:10px;background:color-mix(in srgb,var(--line) 30%,transparent);text-align:center}
+.gqcol>b{font-size:13px;margin-bottom:4px}.gqcol>small{font-size:11px;color:var(--muted);margin:-2px 0 4px;direction:rtl}
+.gqstrip{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:4px 0}
+.gqstrip>b{font-size:12.5px;color:var(--muted);margin-inline-end:6px}
+.gqnote{font-size:13px;color:var(--muted);margin:8px 0 2px;line-height:1.7}
+.gqdoors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gqdoor,.gqpair,.gqvpg{padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--line) 30%,transparent)}
+.gqdoor>b,.gqpair>b,.gqvpg>b{display:block;font-size:13.5px}.gqdoor>small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.gqpair{margin-bottom:6px}.gqpl{display:flex;align-items:center;gap:8px;font-size:13px}.gqpl .gqc{min-width:70px;text-align:center;direction:ltr}
+.gqvps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gqvpg i{font-style:normal;font-size:12px}
+.gqvp{margin:0 0 8px}.gqvp>b{font-size:12.5px;color:var(--muted)}.gqvp>small{display:block;font-size:12px;color:var(--muted)}
+.gqvrow{display:flex;gap:4px;flex-wrap:wrap;margin:3px 0}
+.gqv{padding:4px 9px;border-radius:7px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.gqv.v{background:color-mix(in srgb,#b45309 16%,var(--panel));border-color:#b45309;font-weight:700}
+.gqv.v2{background:color-mix(in srgb,#b45309 8%,var(--panel));border:1px dashed #b45309;font-weight:600}
+.gqv.k{background:color-mix(in srgb,#55387f 14%,var(--panel));border-color:#55387f}
+.gqv.q{border-color:#2563a8}
+.gqbd.lens [data-row]:not(.gqon){display:none}
+.gqbd.lens .gqgrid4,.gqbd.lens .gqgrid3,.gqbd.lens .gqdoors,.gqbd.lens .gqvps{grid-template-columns:minmax(0,1fr)}
+.gqbd.lens .gqcol{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center}
+.gqbd.lens .gqcol>b{margin:0 8px 0 0}
+.gqbd.cover .gqc:not(.rev){color:transparent;background:repeating-linear-gradient(135deg,var(--line) 0 6px,transparent 6px 12px);cursor:pointer}
+.gqbd.cover .gqc:not(.rev) *{visibility:hidden}
+.gqleg{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px;align-items:center}
+.gqleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;vertical-align:-1px}
+.gqleg i.tg{background:#55387f}.gqleg i.ht{background:#e07a7a}
+.gqhelp{color:#55387f;font-weight:600}
+.bdcard .bdq .bdword{text-decoration:underline dotted color-mix(in srgb,var(--muted) 55%,transparent);text-decoration-thickness:1.5px;text-underline-offset:7px;cursor:help}
+@media (max-width:700px){.gqgrid4{grid-template-columns:repeat(2,minmax(0,1fr))}.gqdoors,.gqvps{grid-template-columns:minmax(0,1fr)}}
+.gqbd.lens table:not(:has(tr.gqon)){display:none}
+.bdapp.gqpinside .gqhd small{flex-basis:100%;order:9}
 </style>
 
 <div class="app" id="app">
@@ -18651,7 +18720,7 @@ document.addEventListener("click", (e) => {
   const f = e.target.closest("[data-bd=forgot]");
   if (f) { e.stopPropagation(); if (BD.answered) return; BD.cur.weak = !BD.cur.weak; f.classList.toggle("on", BD.cur.weak); f.textContent = BD.cur.weak ? "🤔 یادم نیامد ✓" : "🤔 یادم نیامد"; return; }
   if (!BD.veiled || !e.isTrusted || BD.answered) return;
-  if (e.target.closest(".bdhead, .bdsheet, .bdfe, [data-bd=say], [data-bd=know], [data-bd=heart]")) return;
+  if (e.target.closest(".bdhead, .gqbar, .gqdrawer, .bdq .bdword, .bdsheet, .bdfe, [data-bd=say], [data-bd=know], [data-bd=heart]")) return;
   e.stopPropagation(); e.preventDefault(); bdUnveil();
 }, true);
 addEventListener("keydown", (e) => {
@@ -19288,7 +19357,221 @@ Object.assign(I18N.fa, { pasteImg: "چسباندن (تصویر یا متن)", pa
 Object.assign(I18N.de, { pasteImg: "Einfügen (Bild oder Text)", pastedText: "Text eingefügt", pasteNothing: "Die Zwischenablage ist leer. Erst „Kopieren“, dann noch einmal „Einfügen“." });
 Object.assign(I18N.en, { pasteImg: "Paste (picture or text)", pastedText: "Text pasted on the page", pasteNothing: "The clipboard is empty. Tap “Copy” first, then “Paste” again." });
 
-window.__nb = { pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r89: grammar at hand — chips above the card open the table that fits this card, without leaving the practice ---- */
+const GQ = { open: null, full: false, cover: false };
+const GQ_T = {
+  prep: ["Präpositionen", "حروف اضافه و حالتی که می‌خواهند"],
+  pron: ["Personalpronomen", "ضمیر شخصی در سه حالت"],
+  art: ["Artikel", "آرتیکل در چهار حالت"],
+  kasus: ["Kasus", "چهار حالت: کی؟ کی را؟ به کی؟ مالِ کی؟"],
+  vpos: ["Verbstellung", "جای فعل در جمله"],
+  door: ["Konjunktionen", "ربط‌ها: کدام در؟ فعل کجا می‌رود؟"],
+  pair: ["Verwechslungen", "جفت‌های گیج‌کننده"],
+  pre: ["Präfixe", "پیشوند جداشدنی و جدانشدنی"],
+  vprep: ["Verb + Präposition", "فعل + حرف اضافه + حالت"],
+};
+const GQ_PRE = {
+  T: ["ab", "an", "auf", "aus", "bei", "ein", "fest", "fort", "her", "hin", "hoch", "los", "mit", "nach", "vor", "voran", "weg", "weiter", "zu", "zurück", "zusammen", "herum"],
+  U: ["be", "emp", "ent", "er", "ge", "miss", "ver", "zer"],
+  B: ["durch", "über", "um", "unter", "wider", "wieder", "hinter", "voll"],
+};
+const GQ_DOORS = [["0", "دروازه · جایگاه ۰", "فعل در ۲، مثل جملهٔ معمولی"], ["1", "اتاق اول · جایگاه ۱", "بعدش فوراً فعل، بعد فاعل"], ["E", "پایهٔ چپ · فعل به آخر", "فعل صرف‌شده آخر جمله"], ["N", "وسط دهانه", "هیچ‌وقت اول جمله نیست"], ["Z", "zu + مصدر", "بدون فاعل؛ zu + مصدر آخر"], ["D", "دوتایی", "دو بخش با هم می‌آیند"]];
+function gqCtx(it) {
+  if (!it) return { sets: ["art", "kasus", "vpos"], main: "art" };
+  if (it.t === "fw") { const c = it.cell; return { sets: ["prep", "pron", "art"], main: /^(pr|pos|ref|mn):/.test(c) ? "pron" : /^ar:/.test(c) ? "art" : "prep", cell: c }; }
+  if (it.t === "kj") return { sets: ["door", "pair", "vpos"], main: it.k === "kjgap" ? "pair" : "door", konj: it.k === "kjgap" ? "" : it.konj, pair: it.pair, ans: it.ans };
+  if (it.t === "pv") return { sets: ["vprep", "kasus", "prep"], main: "vprep", pv: it.id, prepCas: it.prep + "|" + it.cas, cell: it.prep };
+  if (it.t === "vp" || it.t === "pt") return { sets: ["pre", "vprep", "vpos"], main: "pre", pre: String(it.pre || "").toLowerCase() };
+  if (it.t === "n" || it.t === "f") return { sets: ["art", "kasus", "vpos"], main: "art", gen: { der: "m", die: "f", das: "n" }[it.art] };
+  if (it.t === "s") return { sets: ["vpos", "kasus", "art"], main: "vpos" };
+  return { sets: ["art", "kasus", "vpos"], main: "art" };
+}
+/* where the learner goes wrong: share of wrong answers over all answers of these cards */
+function gqHeat(ids) {
+  const b = bdSt(); let seen = 0, right = 0;
+  for (const id of ids) { const s = b.it[id]; if (s) { seen += s[2] || 0; right += s[3] || 0; } }
+  const wr = seen - right; if (seen < 1 || wr < 1) return "";
+  const r = wr / seen; return r >= 0.6 ? " hot2" : r >= 0.25 ? " hot" : "";
+}
+const gqFwIds = (cell) => fwItems().filter((x) => x.cell === cell).map((x) => x.id);
+const gqCell = (txt, o = {}) => `<span class="gqc${o.tgt ? " tgt" : ""}${o.heat || ""}${o.cls ? " " + o.cls : ""}"${o.title ? ` title="${esc(o.title)}"` : ""}>${txt}</span>`;
+function gqBody(k, cx) {
+  const show = BD.answered, T = (cond) => show && cond;
+  if (k === "prep") {
+    const col = (cas, head, cls) => `<div class="gqcol${cx.cell && BD_FW.some((r) => r[0] === "P" && r[1] === cx.cell && r[2] === cas) ? " gqon" : ""}" data-row><b class="${cls}">${head}</b>${BD_FW.filter((r) => r[0] === "P" && r[2] === cas).map((r) => gqCell(esc(r[1]), { tgt: T(r[1] === cx.cell), heat: gqHeat(gqFwIds(r[1])), title: r[3] })).join("")}</div>`;
+    return `<div class="gqgrid4" dir="ltr">${col("A", "+ Akk.", "ga")}${col("D", "+ Dat.", "gd")}${col("W", "Akk./Dat.", "")}${col("G", "+ Gen.", "")}</div>
+      <p class="gqnote">Akk./Dat.: <b>wohin?</b> (حرکت به) ← Akk. · <b>wo?</b> (جای ثابت) ← Dat. · <span dir="ltr">zum · zur · im · ins · am · beim · vom</span></p>`;
+  }
+  if (k === "pron") {
+    const rows = FW_PERS.map(([key, n, a, d]) => {
+      const on = cx.cell && (cx.cell === "pr:A:" + key || cx.cell === "pr:D:" + key);
+      return `<tr data-row class="${on ? "gqon" : ""}"><th>${esc(n)}</th><td>${gqCell(esc(n.replace(" (Pl.)", "")))}</td><td>${gqCell(esc(a), { tgt: T(cx.cell === "pr:A:" + key), heat: gqHeat(gqFwIds("pr:A:" + key)) })}</td><td>${gqCell(esc(d), { tgt: T(cx.cell === "pr:D:" + key), heat: gqHeat(gqFwIds("pr:D:" + key)) })}</td></tr>`;
+    }).join("");
+    const strip = (lab, list) => `<div class="gqstrip${list.some(([c]) => c === cx.cell) ? " gqon" : ""}" data-row dir="ltr"><b>${lab}</b>${list.map(([c, t]) => gqCell(t, { tgt: T(c === cx.cell), heat: gqHeat(gqFwIds(c)) })).join("")}</div>`;
+    return `<table class="gqtab" dir="ltr"><tr><th></th><th>Nom.</th><th class="ga">Akk.</th><th class="gd">Dat.</th></tr>${rows}</table>
+      ${strip("Possessiv", [["pos:sein", "sein"], ["pos:ihr", "ihr"], ["pos:Ihr", "Ihr"], ["pos:euer", "euer"], ["pos:unser", "unser"], ["pos:meinA", "meinen (Akk.)"], ["pos:meinD", "meinem (Dat.)"]])}
+      ${strip("Reflexiv", [["ref:A", "mich"], ["ref:D", "mir"], ["ref:sich", "sich"]])}
+      ${strip("چند معنا", [["mn:ihr", "ihr"], ["mn:Ihr", "Ihr"], ["mn:sie", "sie / Sie"], ["mn:es", "es"], ["mn:um", "um"]])}`;
+  }
+  if (k === "art") {
+    const rows = FW_ART.map(([g, n, a, d, ge]) => {
+      const on = (cx.cell && cx.cell.startsWith("ar:") && cx.cell.endsWith(":" + g)) || cx.gen === g;
+      const c = (cas, t) => `<td>${gqCell(esc(t), { tgt: T(cx.cell === "ar:" + cas + ":" + g || (cas === "N" && cx.gen === g)), heat: gqHeat(gqFwIds("ar:" + cas + ":" + g)) })}</td>`;
+      return `<tr data-row class="${on ? "gqon" : ""}"><th class="g${g === "m" ? "der" : g === "f" ? "die" : g === "n" ? "das" : ""}">${g === "p" ? "Plural" : n}</th>${c("N", n.replace(" (Pl.)", ""))}${c("A", a)}${c("D", d)}${c("G", ge)}</tr>`;
+    }).join("");
+    return `<table class="gqtab" dir="ltr"><tr><th></th><th>Nom.</th><th class="ga">Akk.</th><th class="gd">Dat.</th><th>Gen.</th></tr>${rows}</table>
+      <div class="gqstrip${cx.cell === "ar:kein" ? " gqon" : ""}" data-row dir="ltr"><b>ein / kein</b>${gqCell("ein · eine · einen · einem · einer", { tgt: T(cx.cell === "ar:kein"), heat: gqHeat(gqFwIds("ar:kein")) })}</div>
+      <p class="gqnote">فقط مذکر (der) در Akk. عوض می‌شود: der ← den. در Dat. جمع یک <b dir="ltr">-n</b> هم به اسم می‌چسبد: mit den Kinder<b>n</b>.</p>`;
+  }
+  if (k === "kasus") {
+    const R = [["Nom.", "wer? was?", "کی؟ چی؟", "فاعل", "der · die · das", ""], ["Akk.", "wen? was?", "کی را؟ چی را؟", "مفعول مستقیم", "den · die · das", "ga"], ["Dat.", "wem?", "به کی؟", "مفعول غیرمستقیم", "dem · der · dem · den", "gd"], ["Gen.", "wessen?", "مالِ کی؟", "مالکیت", "des · der · des", ""]];
+    return `<table class="gqtab wide" dir="ltr"><tr><th></th><th>Frage</th><th>فارسی</th><th>نقش</th><th>Artikel</th></tr>${R.map(([c, q, f, r, a, cls]) => `<tr data-row><th class="${cls}">${c}</th><td>${gqCell(q)}</td><td dir="rtl">${gqCell(f)}</td><td dir="rtl">${gqCell(r)}</td><td>${gqCell(a)}</td></tr>`).join("")}</table>
+      <div class="gqstrip" dir="ltr"><b class="ga">Akk.</b>${gqCell("durch · für · gegen · ohne · um · bis")}${gqCell("haben · sehen · brauchen · kennen")}</div>
+      <div class="gqstrip" dir="ltr"><b class="gd">Dat.</b>${gqCell("aus · bei · mit · nach · seit · von · zu")}${gqCell("helfen · danken · gehören · gefallen")}</div>
+      <p class="gqnote" dir="ltr">Ich gebe <b class="gd">dem Mann</b> <b class="ga">den Schlüssel</b>. — <span dir="rtl">به مرد (Dat.) کلید را (Akk.) می‌دهم.</span></p>`;
+  }
+  if (k === "vpos") {
+    const row = (lab, cells, fa) => `<div class="gqvp" data-row><b>${lab}</b><div class="gqvrow" dir="ltr">${cells.map(([t, c]) => `<span class="gqv ${c || ""}">${t}</span>`).join("")}</div><small>${fa}</small></div>`;
+    return row("Aussagesatz · جای ۲", [["Heute", ""], ["gehe", "v"], ["ich", ""], ["nach Hause.", ""]], "فعل همیشه دومین قطعه است، هر چه اول بیاید.")
+      + row("W-Frage · جای ۲", [["Wann", "q"], ["kommst", "v"], ["du?", ""]], "کلمهٔ پرسشی اول، فعل دوم.")
+      + row("Ja/Nein-Frage · جای ۱", [["Kommst", "v"], ["du", ""], ["morgen?", ""]], "فعل اول جمله.")
+      + row("Nebensatz · آخر", [["…, weil", "k"], ["ich", ""], ["krank", ""], ["bin.", "v"]], "بعد از weil، dass، wenn … فعل صرف‌شده آخر می‌رود.")
+      + row("Satzklammer · دو تکه", [["Ich", ""], ["habe", "v"], ["das Buch", ""], ["gelesen.", "v2"]], "Perfekt، فعل کمکی، پیشوند جداشدنی: تکهٔ دوم آخر جمله.")
+      + row("Nebensatz + Klammer", [["…, dass", "k"], ["ich", ""], ["das Buch", ""], ["gelesen", "v2"], ["habe.", "v"]], "در جملهٔ فرعی، فعل صرف‌شده آخرِ آخر می‌نشیند.");
+  }
+  if (k === "door") {
+    const K = BD_KJ.filter((r) => r[0] === "K");
+    return `<div class="gqdoors">${GQ_DOORS.map(([d, t, r]) => {
+      const list = K.filter((x) => x[2] === d); if (!list.length) return "";
+      const on = list.some((x) => x[1] === cx.konj);
+      return `<div class="gqdoor${on ? " gqon" : ""}" data-row><b>${t}</b><small>${r}</small><div dir="ltr">${list.map((x) => gqCell(esc(x[1]), { tgt: T(x[1] === cx.konj), title: x[4], heat: gqHeat(kjItems().filter((y) => y.konj === x[1] && y.k !== "kjgap").map((y) => y.id)) })).join("")}</div></div>`;
+    }).join("")}</div>`;
+  }
+  if (k === "pair") {
+    const G = BD_KJ.filter((r) => r[0] === "G"), groups = [...new Set(G.map((r) => r[1]))];
+    return groups.map((p) => {
+      const rows = G.filter((r) => r[1] === p), seen = new Set(), on = p === cx.pair;
+      const lines = rows.filter((r) => { const key = r[3].toLowerCase() + "|" + r[6]; if (seen.has(key)) return false; seen.add(key); return true; })
+        .map((r) => `<div class="gqpl">${gqCell(esc(r[3]), { tgt: T(on && r[3] === cx.ans), heat: gqHeat(["kjg:" + r[2]]), cls: "de" })}<span>${esc(r[6].replace(/\s*←\s*\S+\s*$/, ""))}</span></div>`).join("");
+      return `<div class="gqpair${on ? " gqon" : ""}" data-row><b dir="ltr">${esc(p.replace("-", " / ").replace("umzu", "um … zu").replace("alsob", "als ob").replace("dual", "zweiteilig").replace("waehrend", "während"))}</b>${lines}</div>`;
+    }).join("");
+  }
+  if (k === "pre") {
+    const ids = (p) => bdItems().filter((x) => x.t === "vp" && String(x.pre).toLowerCase() === p).map((x) => x.id);
+    const col = (key, head, sub) => `<div class="gqcol${GQ_PRE[key].includes(cx.pre) ? " gqon" : ""}" data-row><b>${head}</b><small>${sub}</small>${GQ_PRE[key].map((p) => gqCell(p + "-", { tgt: T(p === cx.pre), heat: gqHeat(ids(p)) })).join("")}</div>`;
+    return `<div class="gqgrid3" dir="ltr">${col("T", "trennbar", "تأکید روی پیشوند · جدا می‌شود")}${col("U", "untrennbar", "بی‌تأکید · هرگز جدا نمی‌شود")}${col("B", "beides", "هر دو، با دو معنا")}</div>
+      <p class="gqnote" dir="ltr">Ich <b>rufe</b> dich morgen <b>an</b>. · Ich <b>verstehe</b> das. · Ich habe <b>an</b>ge<b>rufen</b> / <b>verstanden</b> (ohne ge-).</p>`;
+  }
+  if (k === "vprep") {
+    const P = pvItems(), keys = [...new Set(P.map((x) => x.prep + "|" + x.cas))].sort();
+    return `<div class="gqvps">${keys.map((key) => {
+      const [p, c] = key.split("|"), list = P.filter((x) => x.prep + "|" + x.cas === key), on = key === cx.prepCas;
+      return `<div class="gqvpg${on ? " gqon" : ""}" data-row><b dir="ltr">${esc(p)} <i class="${c === "A" ? "ga" : "gd"}">+ ${c === "A" ? "Akk." : "Dat."}</i></b><div dir="ltr">${list.map((x) => gqCell(esc(x.verb), { tgt: T(x.id === cx.pv), heat: gqHeat([x.id]), title: x.fa })).join("")}</div></div>`;
+    }).join("")}</div>`;
+  }
+  return "";
+}
+function gqTarget(cx) { return !!(cx.cell || cx.konj || cx.pair || cx.pre || cx.pv || cx.gen); }
+function gqBar() {
+  const app = $("#bdApp"); if (!app || !BD.cur) return;
+  let bar = app.querySelector(".gqbar");
+  if (!bar) { bar = document.createElement("div"); bar.className = "gqbar"; bar.innerHTML = `<div class="gqchips"></div>`; app.querySelector(".bdhead").after(bar); }
+  const cx = gqCtx(BD.cur.item);
+  bar.querySelector(".gqchips").innerHTML = `<span class="gqlab">📐</span>` + cx.sets.map((k) => `<button type="button" class="gqchip${GQ.open === k ? " on" : ""}${k === cx.main ? " main" : ""}" data-gq="${k}" title="${esc(GQ_T[k][1])}" dir="ltr">${esc(GQ_T[k][0])}</button>`).join("");
+}
+function gqMain() {
+  const app = $("#bdApp"); if (!app) return null;
+  let m = app.querySelector(".gqmain");
+  if (!m) { m = document.createElement("div"); m.className = "gqmain"; const st = app.querySelector(".bdstage"); st.before(m); m.append(st); }
+  return m;
+}
+const gqPinned = () => !!bdSt().gqpin;
+function gqLayout() {
+  const app = $("#bdApp"); if (!app) return;
+  const side = gqPinned() && GQ.open && innerWidth >= 1000 && innerWidth > innerHeight;
+  app.classList.toggle("gqpinside", side); app.classList.toggle("gqpintop", gqPinned() && !!GQ.open && !side);
+}
+function gqRender() {
+  const app = $("#bdApp"); if (!app) return;
+  let d = app.querySelector(".gqdrawer");
+  if (!GQ.open) { d?.remove(); gqLayout(); gqBar(); return; }
+  const cx = gqCtx(BD.cur && BD.cur.item), k = GQ.open, body = gqBody(k, cx);
+  const canLens = gqTarget(cx) && /class="[^"]*\bgqon\b/.test(body), lens = canLens && !GQ.full;
+  if (!d) { d = document.createElement("div"); d.className = "gqdrawer in"; requestAnimationFrame(() => d.classList.remove("in")); }
+  gqLayout();
+  const side = app.classList.contains("gqpinside"), m = gqMain();
+  if (!app.querySelector(".gqbar")) gqBar();
+  if (side) { if (d.parentElement !== m) m.prepend(d); } else { const bar = app.querySelector(".gqbar"); if (d.parentElement !== bar) bar.append(d); }
+  d.classList.toggle("pinned", gqPinned());
+  d.innerHTML = `<div class="gqhd"><b dir="ltr">${esc(GQ_T[k][0])}</b><small>${esc(GQ_T[k][1])}</small><span class="bdsp"></span>
+      ${canLens ? `<button type="button" class="gqbtn" data-gqa="full">${GQ.full ? "فقط ردیف این کارت" : "جدول کامل"}</button>` : ""}
+      <button type="button" class="gqic${GQ.cover ? " on" : ""}" data-gqa="cover" title="خودآزمایی: خانه‌ها را بپوشان، با لمس هر خانه جوابش را ببین">👁</button>
+      <button type="button" class="gqic${gqPinned() ? " on" : ""}" data-gqa="pin" title="سنجاق: جدول باز بماند">📌</button>
+      <button type="button" class="gqic" data-gqa="close" aria-label="بستن">✕</button></div>
+    <div class="gqbd${lens ? " lens" : ""}${GQ.cover ? " cover" : ""}">${body}</div>
+    <div class="gqleg"><span><i class="tg"></i>این کارت</span><span><i class="ht"></i>جای اشتباه‌های شما</span>${gqPinned() ? `<span class="gqhelp">📌 تمرین با کمک: جعبهٔ کارت‌ها عوض نمی‌شود</span>` : ""}</div>`;
+  gqBar();
+}
+function gqOpen(k) {
+  if (!BD.cur) return;
+  if (gqPinned()) { GQ.open = k; bdSt().gqpin = k; bdSave(); } else GQ.open = GQ.open === k ? null : k;
+  GQ.full = false;
+  if (GQ.open && !BD.answered && !gqPinned()) gqPeek();
+  gqRender();
+}
+function gqClose() { GQ.open = null; gqRender(); }
+/* opening a table before answering = a hint: the card counts as "did not remember" */
+function gqPeek() {
+  const c = BD.cur; if (!c || BD.answered || c.weak) return;
+  c.weak = true; c.peek = true;
+  const f = $("#bdApp .bdforgot"); if (f) { f.classList.add("on"); f.textContent = "🤔 یادم نیامد ✓ (جدول دیدی)"; }
+}
+const bdUnveil89 = bdUnveil;
+bdUnveil = function () { bdUnveil89(); const c = BD.cur, f = $("#bdApp .bdforgot"); if (c && c.peek && f) { f.classList.add("on"); f.textContent = "🤔 یادم نیامد ✓ (جدول دیدی)"; } };
+const bdShow89 = bdShow;
+bdShow = function (c) {
+  bdShow89(c);
+  const pin = bdSt().gqpin;
+  if (pin) { const cx = gqCtx(c.item); GQ.open = cx.main; c.helped = true; }
+  else if (GQ.open) GQ.open = null;
+  gqMain(); gqRender();
+};
+const bdResult89 = bdResult;
+bdResult = function (ok, kind) {
+  const c = BD.cur, b = bdSt(), id = c && c.item.id, old = id && b.it[id] ? [b.it[id][0], b.it[id][1]] : null;
+  bdResult89(ok, kind);
+  if (c && c.helped) {
+    const s = b.it[id]; if (s) { if (old) { s[0] = old[0]; s[1] = old[1]; } else { s[0] = 0; s[1] = Date.now() + BD_BOX[1]; } bdSave(); }
+    $$("#bdApp .bdres").forEach((r) => r.insertAdjacentHTML("beforeend", `<small class="bdweak">📌 با جدولِ باز جواب دادی — جعبهٔ کارت عوض نشد</small>`));
+  }
+  if (GQ.open) gqRender();
+  if (!ok && !GQ.open) { const ch = $("#bdApp .gqchip.main"); if (ch) { ch.classList.remove("nudge"); void ch.offsetWidth; ch.classList.add("nudge"); setTimeout(() => ch.classList.remove("nudge"), 2600); } }
+};
+document.addEventListener("click", (e) => {
+  const app = $("#bdApp"); if (!app || !app.contains(e.target) || app.querySelector(".bdsheet")) return;
+  const chip = e.target.closest("[data-gq]");
+  if (chip) { e.stopPropagation(); return gqOpen(chip.dataset.gq); }
+  const a = e.target.closest("[data-gqa]");
+  if (a) {
+    e.stopPropagation(); const k = a.dataset.gqa;
+    if (k === "close") { if (gqPinned()) { bdSt().gqpin = false; bdSave(); } return gqClose(); }
+    if (k === "full") { GQ.full = !GQ.full; return gqRender(); }
+    if (k === "cover") { GQ.cover = !GQ.cover; return gqRender(); }
+    if (k === "pin") { const b = bdSt(); b.gqpin = b.gqpin ? false : GQ.open; bdSave(); if (b.gqpin && BD.cur && !BD.answered) BD.cur.helped = true; return gqRender(); }
+    return;
+  }
+  const cell = e.target.closest(".gqbd.cover .gqc");
+  if (cell) { e.stopPropagation(); cell.classList.toggle("rev"); return; }
+  if (e.target.closest(".gqdrawer")) { e.stopPropagation(); return; }
+  const w = e.target.closest(".bdcard:not(.out) .bdq .bdword");
+  if (w && BD.cur) { e.stopPropagation(); e.preventDefault(); const k = gqCtx(BD.cur.item).main; GQ.open = null; return gqOpen(k); }
+  if (GQ.open && !gqPinned()) gqClose();
+}, true);
+addEventListener("resize", () => { if ($("#bdApp") && GQ.open) gqRender(); });
+const bdClose89 = bdClose;
+bdClose = function () { GQ.open = null; GQ.full = false; GQ.cover = false; return bdClose89(); };
+
+window.__nb = { GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
