@@ -2051,6 +2051,38 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 @media (max-width:700px){.gqgrid4{grid-template-columns:repeat(2,minmax(0,1fr))}.gqdoors,.gqvps{grid-template-columns:minmax(0,1fr)}}
 .gqbd.lens table:not(:has(tr.gqon)){display:none}
 .bdapp.gqpinside .gqhd small{flex-basis:100%;order:9}
+.kjr{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.kjrctx{direction:ltr;text-align:center;color:var(--muted);font-size:16px}
+.kjrctx small{display:block;direction:rtl;font-size:12.5px}
+.kjrrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;direction:ltr}
+.rc{display:inline-flex;flex-direction:column;align-items:center;min-width:76px;border-radius:12px;padding:7px 9px 6px;border:1.5px solid;text-align:center;line-height:1.25}
+.rc b{font-size:20px;font-weight:700}
+.rc i{font-style:normal;font-size:11.5px;font-weight:600;margin-top:2px;font-family:Inter,-apple-system,"Segoe UI",sans-serif}
+.rc s{text-decoration:none;font-size:11.5px;direction:rtl;opacity:.85}
+.rc u{text-decoration:none;font-size:12.5px;direction:rtl;margin-top:4px;padding-top:3px;border-top:1px dashed currentColor;color:var(--muted);align-self:stretch}
+.rc u:empty{display:none}
+.rc.k{background:#f1edfb;border-color:#6d4fb0;color:#46307e}
+.rc.s{background:#f4f3f0;border-color:#a9a59c;color:#2d2f36}
+.rc.t{background:#e6f4ee;border-color:#2c8564;color:#155b43}
+.rc.p{background:#eef6f2;border-color:#5f9f86;color:#2b5e4c}
+.rc.a{background:#e8f0fa;border-color:#2563a8;color:#1b4a80}
+.rc.d{background:#f9e9f3;border-color:#9b3a83;color:#6f2560}
+.rc.v{background:#fbefdd;border-color:#b45309;color:#7a3a07}
+.rc.v2{background:#fdf6ec;border:1.5px dashed #b45309;color:#8a4a10}
+.rc.n{background:#fbeaea;border-color:#b4374a;color:#7d1f2e}
+[data-theme=dark] .rc.k{background:#2e2547;color:#d9ccff}[data-theme=dark] .rc.s{background:#2a2c33;color:#e5e3dd}
+[data-theme=dark] .rc.t,[data-theme=dark] .rc.p{background:#1d3a30;color:#bfe8d6}[data-theme=dark] .rc.a{background:#1d3150;color:#c6dcff}
+[data-theme=dark] .rc.d{background:#40213a;color:#f3c9e6}[data-theme=dark] .rc.v,[data-theme=dark] .rc.v2{background:#43301a;color:#ffd9a8}[data-theme=dark] .rc.n{background:#46222a;color:#ffc9d0}
+.kjrrow.sm .rc{min-width:58px;padding:4px 7px}.kjrrow.sm .rc b{font-size:15px}.kjrrow.sm .rc u{font-size:11.5px}
+.rc.sw{min-width:0;padding:3px 8px;border-radius:8px}.rc.sw b{font-size:13px}
+.gqglied>div{display:grid;grid-template-columns:150px 1fr 1fr;gap:8px;align-items:center;padding:3px 0;font-size:13.5px}
+.bdopt.kj2{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Inter,-apple-system,"Segoe UI",sans-serif}
+.bdopt.kj2 b{font-weight:650}.bdopt.kj2 small{font-size:12.5px;color:var(--muted);font-family:inherit}
+.kjrex{margin:10px 0 4px}.kjrex>b{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.grnote.cmp{background:color-mix(in srgb,#2563a8 8%,transparent)}
+.grnote .vb,.kjrules .vb{color:#b45309}
+.bdside .kjr .rc{min-width:60px;padding:5px 7px}.bdside .kjr .rc b{font-size:16px}
+.bdapp .bdside:has(.kjx){top:12px;bottom:12px;transform:none!important;overflow:auto;justify-content:flex-start}
 </style>
 
 <div class="app" id="app">
@@ -15545,7 +15577,7 @@ async function r63Start() {
     try {
       const q = new URLSearchParams(location.search).get("new"), first = !sessionStorage.getItem("babak-started");
       sessionStorage.setItem("babak-started", "1");
-      const what = q || (first ? S.meta.settings.startWith || "home" : "home");
+      const what = q || (first && !rsHas() ? S.meta.settings.startWith || "home" : "home");
       if (q) history.replaceState(null, "", location.pathname + location.hash);
       if (what === "survey") newCanvas({ survey: true });
       else if (what === "note") newNote({ folder: "" });
@@ -16840,7 +16872,7 @@ function setTabHtml(k) {
         + `<div class="setbtns">${S.mode === "local" || S.mode === "server" ? setBtn("sync", "☁️ " + esc(T("syncTitle"))) : ""}${S.mode === "cloud" && S.mcp ? setBtn("gdrive", "📁 " + esc(T("gdTitle"))) : ""}${S.web ? setBtn("install", "📲 " + esc(T("installApp"))) : ""}</div>`;
     }
     case "ai": return `<button type="button" class="acctcard" data-sx="ai"><span class="ai">✨</span><span><b>${esc(T("aiTitle"))}</b><small>${esc(aiReady() ? AI_PROVIDERS[aiCfg().provider]?.name + " · " + (aiCfg().model || AI_PROVIDERS[aiCfg().provider]?.def) : T("aiSub"))}</small></span><span class="go">›</span></button><p class="msg">${esc(T("setAiHint"))}</p>`;
-    case "about": return `<div class="setcard big"><b>📓 ${esc(T("appName"))}</b><span>${esc(T("versionLabel"))}: <b id="setVer" dir="ltr">…</b></span>${setBtn("upd", "🔄 " + esc(T("setCheckUpd")))}<span id="setUpdMsg" class="msg"></span></div>${S.mode !== "cloud" ? `<p class="msg" style="font-size:12.5px;line-height:1.8">${esc(T("aboutText"))}</p>` : ""}`;
+    case "about": return `<div class="setcard big"><b>📓 ${esc(T("appName"))}</b><span>${esc(T("versionLabel"))}: <b id="setVer" dir="ltr">…</b></span>${setBtn("upd", "🔄 " + esc(T("setCheckUpd")))}<span id="setUpdMsg" class="msg"></span></div><div class="setcard"><button type="button" class="btn" data-rstest>${esc(T("rsTest"))}</button>${T("rsHint") ? `<span class="msg">${esc(T("rsHint"))}</span>` : ""}</div>${S.mode !== "cloud" ? `<p class="msg" style="font-size:12.5px;line-height:1.8">${esc(T("aboutText"))}</p>` : ""}`;
   }
   return "";
 }
@@ -18001,7 +18033,7 @@ function bdHead() {
     <button type="button" class="bdchip fire" data-bd="streak" title="روزهای پشت‌سرهم">🔥 <b>${num(b.streak.n)}</b></button>
     <div class="bdring" title="هدف امروز" style="--p:${dayPct}"><span>${num(b.day.cards)}/${num(b.goal)}</span></div>
     <button type="button" class="bdchip combo ${BD.combo >= 3 ? "hot" : ""}" data-bd="combo">×<b>${num(BD.combo)}</b></button>
-    ${BD.focus ? `<button type="button" class="bdfocus" data-bd="unfocus">${BD.focus === "verb" ? "🧩 فقط فعل‌های پیشوندی" : BD.focus === "prep" ? "🔗 فقط فعل + حرف اضافه" : BD.focus === "fw" ? "🔤 فقط کلمه‌های کوچک" : BD.focus === "kj" ? "🌉 فقط پل جمله" : "📘 " + esc(BD.focus === "bsk" ? "Berufssprachkurs B1" : (bskPacks().find((p) => "bsk:" + p.id === BD.focus) || {}).title || "درس")} ✕</button>` : ""}<span class="bdsp"></span>
+    ${BD.focus ? `<button type="button" class="bdfocus" data-bd="unfocus">${BD.focus === "verb" ? "🧩 فقط فعل‌های پیشوندی" : BD.focus === "prep" ? "🔗 فقط فعل + حرف اضافه" : BD.focus === "fw" ? "🔤 فقط کلمه‌های کوچک" : BD.focus === "kj" ? "🌉 فقط Konjunktionen" : "📘 " + esc(BD.focus === "bsk" ? "Berufssprachkurs B1" : (bskPacks().find((p) => "bsk:" + p.id === BD.focus) || {}).title || "درس")} ✕</button>` : ""}<span class="bdsp"></span>
     <button type="button" class="bdchip" data-bd="tasks" title="سفارش کار امروز">📋 <b>${num(Object.entries(b.day.tasks).filter(([k, v]) => v >= BD_TASKS[k][1]).length)}/${num(3)}</b></button>
     <button type="button" class="bdbuild" data-bd="build" title="${esc(bl.fa)}"><span class="bdmini">${bdSvg(bl, have, true)}</span><span class="bdbt"><b id="bdBricks">🧱 ${num(b.bricks)}</b><i style="--p:${pct}"></i></span></button>`;
 }
@@ -18497,7 +18529,7 @@ function bdTabFill() {
     <div class="bdtabmain">
       <div class="bdtabhead"><div><h2>کارگاه آلمانی <small dir="ltr">Baustelle Deutsch</small></h2>
         <p class="mut">${started ? (b.day.fe ? "هدف امروز انجام شد — Feierabend! 🍺" : `امروز ${num(b.day.cards)} از ${num(b.goal)} کارت`) : "هر جواب درست یک آجر است. ساختمانت را بساز!"}</p></div>
-        <span class="bdnavrow"><button type="button" class="bdnav bsk" data-bdh="bsk"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Berufssprachkurs B1</b><small>درس‌های کتاب</small></span></button><button type="button" class="bdnav pre" data-bdh="verbs"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="1.6"/><rect x="7" y="4" width="10" height="6.5" rx="1.6"/><path d="M12 10.5V13"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Präfixverben</b><small>فعل‌های پیشوندی</small></span></button><button type="button" class="bdnav fw" data-bdh="fw"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 7.5 6 12 18M4.8 13.8h5.4"/><circle cx="17" cy="15" r="3"/><path d="M20 11.5V18"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Funktionswörter</b><small>حرف اضافه، ضمیر، آرتیکل</small></span></button><button type="button" class="bdnav kj" data-bdh="kj"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M5 18v-5M19 18v-5"/><path d="M2 12.5C6 12.5 8 7 12 7s6 5.5 10 5.5"/><path d="M9 18v-7.5M15 18v-7.5"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Konjunktionen</b><small>پل جمله — جای فعل</small></span></button><button type="button" class="bdnav go" data-bdh="go"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">${started ? "Weiter" : "Los geht’s"}</b><small>${started ? "ادامه بده" : "شروع کن"}</small></span></button></span></div>
+        <span class="bdnavrow"><button type="button" class="bdnav bsk" data-bdh="bsk"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Berufssprachkurs B1</b><small>درس‌های کتاب</small></span></button><button type="button" class="bdnav pre" data-bdh="verbs"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="1.6"/><rect x="7" y="4" width="10" height="6.5" rx="1.6"/><path d="M12 10.5V13"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Präfixverben</b><small>فعل‌های پیشوندی</small></span></button><button type="button" class="bdnav fw" data-bdh="fw"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 7.5 6 12 18M4.8 13.8h5.4"/><circle cx="17" cy="15" r="3"/><path d="M20 11.5V18"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Funktionswörter</b><small>حرف اضافه، ضمیر، آرتیکل</small></span></button><button type="button" class="bdnav kj" data-bdh="kj"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M5 18v-5M19 18v-5"/><path d="M2 12.5C6 12.5 8 7 12 7s6 5.5 10 5.5"/><path d="M9 18v-7.5M15 18v-7.5"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Konjunktionen</b><small>Satzbau · جای فعل و اجزای جمله</small></span></button><button type="button" class="bdnav go" data-bdh="go"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">${started ? "Weiter" : "Los geht’s"}</b><small>${started ? "ادامه بده" : "شروع کن"}</small></span></button></span></div>
       <div class="bdtabgrid">
         <div class="bdtabbuild" data-bdh="build"><div class="bdbig">${bdSvg(bl, have)}</div>
           <b>${esc(bl.fa)} <small dir="ltr">${esc(bl.de)}</small></b>
@@ -19571,7 +19603,241 @@ addEventListener("resize", () => { if ($("#bdApp") && GQ.open) gqRender(); });
 const bdClose89 = bdClose;
 bdClose = function () { GQ.open = null; GQ.full = false; GQ.cover = false; return bdClose89(); };
 
-window.__nb = { GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r90: every tab remembers where it was — Chrome may unload a tab in the background; on return it comes back to the same place ---- */
+const RS_KEY = "babak-tabstate:";
+function rsTabId() {
+  let id = null;
+  try { id = sessionStorage.getItem("babak-tabid"); } catch {}
+  if (!id) { const m = /(?:^|\|)nbtab:([a-z0-9]+)/.exec(window.name || ""); if (m) id = m[1]; }
+  if (!id) id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  try { sessionStorage.setItem("babak-tabid", id); } catch {}
+  if (!/nbtab:/.test(window.name || "")) { try { window.name = (window.name ? window.name + "|" : "") + "nbtab:" + id; } catch {} }
+  return id;
+}
+const RS_ID = rsTabId();
+let rsReady = false, rsRestoring = false;
+function rsRead() {
+  let st = null;
+  try { st = JSON.parse(sessionStorage.getItem("babak-tabstate") || "null"); } catch {}
+  if (!st) { try { st = JSON.parse(localStorage.getItem(RS_KEY + RS_ID) || "null"); } catch {} }
+  return st && st.v === 1 ? st : null;
+}
+function rsHas() { return !!rsRead(); }
+/* what this tab shows right now */
+function rsSnap() {
+  const st = { v: 1, t: Date.now(), screen: S.screen, view: S.view, query: S.query || "", note: S.screen === "editor" ? S.activeId : null, thTab: lsGet("babak-th-tab", null) };
+  const sc = $("#scroll");
+  if (sc) {
+    const paper = S.screen === "editor" ? $("#paper") : null;
+    if (paper) st.off = Math.round(sc.getBoundingClientRect().top - paper.getBoundingClientRect().top);
+    else st.top = Math.round(sc.scrollTop);
+  }
+  const app = $("#bdApp");
+  if (app && BD.cur) {
+    st.bd = { focus: BD.focus || null, id: BD.cur.item.id, kind: BD.cur.kind, answered: !!BD.answered, weak: !!BD.cur.weak, gq: GQ.open || null, gqFull: !!GQ.full, sheet: app.querySelector(".bdsheet")?.dataset.k || null };
+  }
+  return st;
+}
+function rsSave() {
+  if (!rsReady || rsRestoring || !S.loaded) return;
+  let st; try { st = rsSnap(); } catch (e) { return; }
+  const j = JSON.stringify(st);
+  try { sessionStorage.setItem("babak-tabstate", j); } catch {}
+  try { localStorage.setItem(RS_KEY + RS_ID, j); } catch {}
+}
+function rsPrune() {
+  try {
+    const cut = Date.now() - 21 * 864e5;
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i); if (!k || !k.startsWith(RS_KEY) || k === RS_KEY + RS_ID) continue;
+      let t = 0; try { t = JSON.parse(localStorage.getItem(k)).t || 0; } catch {}
+      if (t < cut) localStorage.removeItem(k);
+    }
+  } catch {}
+}
+const rsWait = (ms) => new Promise((r) => setTimeout(r, ms));
+/* put the scroll back; pictures may still be loading, so it is checked a few times */
+async function rsScroll(st) {
+  for (const ms of [0, 120, 300, 700, 1400]) {
+    await rsWait(ms);
+    const sc = $("#scroll"); if (!sc) continue;
+    if (st.off != null) {
+      const paper = $("#paper"); if (!paper) continue;
+      const cur = sc.getBoundingClientRect().top - paper.getBoundingClientRect().top;
+      if (Math.abs(cur - st.off) > 2) { try { pfLock = Math.max(pfLock, Date.now() + 600); } catch {} sc.scrollTop += st.off - cur; }
+    } else if (st.top != null && Math.abs(sc.scrollTop - st.top) > 2) sc.scrollTop = st.top;
+  }
+}
+async function rsRestore() {
+  await whenLoaded();
+  const st = rsRead();
+  if (!st || /^#note=/.test(location.hash || "")) { rsReady = true; rsPrune(); return; }
+  rsRestoring = true;
+  try {
+    if (st.thTab) lsSet("babak-th-tab", st.thTab);
+    if (st.view && st.view !== S.view) { S.view = st.view; lsSet("babak-sa-view", S.view); }
+    if (st.query) { S.query = st.query; const q = $("#search"); if (q) q.value = st.query; }
+    if (st.screen === "editor" && st.note && S.notes.has(st.note) && !S.notes.get(st.note).trashed) openNote(st.note);
+    else { S.screen = "library"; renderMain(); renderSide(); }
+    const scrolled = rsScroll(st);
+    if (st.bd && typeof bdOpen === "function") {
+      bdOpen(st.bd.focus || undefined);
+      const it = bdItems().find((x) => x.id === st.bd.id);
+      if (it && !st.bd.answered) { bdShow({ item: it, kind: st.bd.kind || it.k, gold: false }); if (st.bd.weak && BD.cur) BD.cur.weak = true; }
+      if (st.bd.gq) { GQ.open = st.bd.gq; GQ.full = st.bd.gqFull; gqRender(); }
+      if (st.bd.sheet) { try { bdSheet(st.bd.sheet); } catch {} }
+    }
+    await scrolled;
+  } catch (e) { console.warn("restore", e); }
+  rsRestoring = false; rsReady = true; rsPrune(); rsSave();
+}
+rsRestore();
+addEventListener("pagehide", rsSave);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") rsSave(); });
+setInterval(() => { if (document.visibilityState === "visible") rsSave(); }, 2500);
+document.addEventListener("scroll", () => { clearTimeout(rsSave.t); rsSave.t = setTimeout(rsSave, 400); }, true);
+document.addEventListener("click", () => { clearTimeout(rsSave.t); rsSave.t = setTimeout(rsSave, 400); }, true);
+/* a test: unload and reload this tab the way Chrome does, to see that everything comes back */
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-rstest]"); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  toast("🧪 " + T("rsTesting"));
+  setTimeout(() => { rsSave(); location.reload(); }, 900);
+}, true);
+Object.assign(I18N.fa, { rsTest: "🧪 آزمایش برگشت (مثل وقتی Chrome زبانه را خالی می‌کند)", rsTesting: "زبانه دوباره بارگذاری می‌شود… باید همین‌جا برگردد", rsHint: "اول به جایی بروید که می‌خواهید (یک صفحهٔ دفترچه یا تمرین زبان)، بعد از تنظیمات این دکمه را بزنید." });
+Object.assign(I18N.de, { rsTest: "🧪 Rückkehr testen (wie wenn Chrome den Tab entlädt)", rsTesting: "Der Tab wird neu geladen … er sollte genau hierher zurückkommen", rsHint: "" });
+Object.assign(I18N.en, { rsTest: "🧪 Test return (as when Chrome unloads the tab)", rsTesting: "Reloading this tab … it should come back right here", rsHint: "" });
+
+const BD_KJR = [["und", "K:und~و ; S:du~تو ; V:lernst~یاد می‌گیری ; A:Deutsch.~آلمانی را.", ""], ["aber", "K:aber~اما ; S:sie~آن ; V:ist~هست ; AD:sehr~خیلی ; PR:schön.~زیبا.", ""], ["oder", "K:oder~یا ; S:wir~ما ; V:fahren~می‌رویم ; T:morgen.~فردا.", ""], ["denn", "K:denn~چون ; S:ich~من ; V:bin~هستم ; PR:krank.~بیمار.", ""], ["sondern", "K:sondern~بلکه ; S:ich~من ; V:komme~می‌آیم ; T:morgen.~فردا.", ""], ["doch", "K:doch~اما ; S:ich~من ; V:hatte~داشتم ; A:keine Zeit.~هیچ وقتی را.", ""], ["jedoch", "K:jedoch~اما ; S:es~آن ; V:ist~هست ; AD:zu~بیش از حد ; PR:teuer.~گران.", ""], ["es sei denn", "K:es sei denn,~مگر اینکه ; S:ich~من ; V:bin~هستم ; PR:krank.~بیمار.", ""], ["weil", "K:weil~چون ; S:ich~من ; PR:krank~بیمار ; V:bin.~هستم.", ""], ["da", "K:Da~چون ; S:es~آن ; V:regnet,~باران می‌بارد،", "V:bleiben~می‌مانیم ; S:wir~ما ; T:heute~امروز ; L:zu Hause.~در خانه."], ["zumal", "K:zumal~به‌ویژه چون ; S:sie~آن ; AD:sehr~خیلی ; PR:günstig~ارزان ; V:ist.~هست.", ""], ["sodass", "K:sodass~طوری که ; S:ich~من ; T:zu spät~خیلی دیر ; V:kam.~آمدم.", ""], ["wenn", "K:Wenn~اگر ; S:ich~من ; A:Zeit~وقت را ; V:habe,~دارم،", "V:helfe~کمک می‌کنم ; S:ich~من ; D:dir.~به تو."], ["falls", "K:Falls~در صورتی که ; S:Sie~شما ; A:Fragen~سؤال‌هایی را ; V:haben,~دارید،", "V:rufen~زنگ بزنید ; S:Sie~شما ; A:mich~مرا ; AD:bitte~لطفاً ; VX:an.~[پیشوند]."], ["sofern", "K:sofern~به شرطی که ; S:das Wetter~هوا ; PR:gut~خوب ; V:ist.~هست.", ""], ["vorausgesetzt, dass", "K:vorausgesetzt, dass~به شرط اینکه ; S:das Material~مصالح ; V:kommt.~می‌آید.", ""], ["obwohl", "K:obwohl~با اینکه ; S:ich~من ; PR:krank~بیمار ; V:bin.~هستم.", ""], ["obgleich", "K:obgleich~هرچند ; S:sein Angebot~پیشنهادش ; PR:teurer~گران‌تر ; V:war.~بود.", ""], ["während", "K:während~در حالی که ; S:du~تو ; A:den Tisch~میز را ; V:deckst.~می‌چینی.", ""], ["wohingegen", "K:wohingegen~در حالی که ; S:der Neubau~ساختمان نو ; PR:warm~گرم ; V:ist.~هست.", ""], ["außer wenn", "K:außer wenn~مگر وقتی که ; S:ich~من ; PR:krank~بیمار ; V:bin.~هستم.", ""], ["nur dass", "K:nur dass~فقط اینکه ; S:sie~آن ; A:keinen Balkon~هیچ بالکنی را ; V:hat.~دارد.", ""], ["als", "K:Als~وقتی که ; S:ich~من ; PR:ein Kind~یک بچه ; V:war,~بودم،", "V:wohnte~زندگی می‌کردم ; S:ich~من ; L:in Teheran.~در تهران."], ["bevor", "K:Bevor~قبل از اینکه ; S:ich~من ; V:bohre,~سوراخ می‌کنم،", "V:schalte~قطع می‌کنم ; S:ich~من ; A:den Strom~برق را ; VX:ab.~[پیشوند]."], ["ehe", "K:ehe~پیش از آنکه ; S:Sie~شما ; V:unterschreiben.~امضا می‌کنید.", ""], ["nachdem", "K:Nachdem~بعد از اینکه ; S:wir~ما ; VP:gegessen~خورده ; V:hatten,~[کمکی گذشته]،", "V:sind~[کمکی] ; S:wir~ما ; L:nach Hause~به خانه ; VP:gegangen.~رفته."], ["bis", "K:bis~تا وقتی که ; S:ich~من ; PR:fertig~آماده ; V:bin.~هستم.", ""], ["seit", "K:Seit~از وقتی که ; S:ich~من ; A:Sport~ورزش را ; V:mache,~می‌کنم،", "V:geht~می‌رود ; S:es~آن ; D:mir~به من ; M:besser.~بهتر."], ["seitdem", "K:Seitdem~از آن وقتی که ; S:ich~من ; L:hier~اینجا ; V:wohne,~زندگی می‌کنم،", "V:lerne~یاد می‌گیرم ; S:ich~من ; T:jeden Tag~هر روز ; A:Deutsch.~آلمانی را."], ["sobald", "K:Sobald~به‌محض اینکه ; S:ich~من ; PR:fertig~آماده ; V:bin,~هستم،", "V:rufe~زنگ می‌زنم ; S:ich~من ; A:dich~تو را ; VX:an.~[پیشوند]."], ["solange", "K:solange~تا زمانی که ; S:du~تو ; V:willst.~می‌خواهی.", ""], ["damit", "K:damit~تا اینکه ; S:du~تو ; A:mich~مرا ; V:verstehst.~می‌فهمی.", ""], ["indem", "K:indem~با این کار که ; S:man~آدم ; M:viel~زیاد ; V:spricht.~حرف می‌زند.", ""], ["dadurch, dass", "K:dadurch, dass~از این راه که ; S:wir~ما ; A:das Dach~سقف را ; V:dämmen.~عایق می‌کنیم.", ""], ["als dass", "K:als dass~که ; S:wir~ما ; L:draußen~بیرون ; VI:arbeiten~کار کنیم ; V:könnten.~می‌توانستیم.", ""], ["dass", "K:dass~که ; S:du~تو ; A:recht~حق را ; V:hast.~داری.", ""], ["ob", "K:ob~آیا ; S:ich~من ; T:morgen~فردا ; M:frei~آزاد (مرخصی) ; V:habe.~دارم.", ""], ["wann", "W:wann~کی ; S:der Kurs~دوره ; V:beginnt?~شروع می‌شود؟", ""], ["wo", "W:wo~کجا ; S:er~او ; V:wohnt.~زندگی می‌کند.", ""], ["warum", "W:warum~چرا ; S:du~تو ; T:so spät~این‌قدر دیر ; V:kommst.~می‌آیی.", ""], ["wie", "W:wie~چگونه ; S:das Gerät~دستگاه ; V:funktioniert?~کار می‌کند؟", ""], ["was", "W:was~چه چیزی ; S:Sie~شما ; V:meinen.~منظور دارید.", ""], ["ohne dass", "K:ohne dass~بدون اینکه ; S:wir~ما ; A:es~آن را ; VP:gemerkt~متوجه‌شده ; V:haben.~[کمکی].", ""], ["statt dass", "K:statt dass~به‌جای اینکه ; S:ich~من ; D:ihm~به او ; V:helfe.~کمک می‌کنم.", ""], ["als ob", "K:als ob~انگار که ; S:er~او ; A:alles~همه‌چیز را ; V:wüsste.~می‌دانست (Konjunktiv II).", ""], ["je nachdem", "K:je nachdem, wie~بسته به اینکه چطور ; S:das Wetter~هوا ; V:ist.~هست.", ""], ["soweit", "K:Soweit~تا جایی که ; S:ich~من ; V:weiß,~می‌دانم،", "V:ist~هست ; S:alles~همه‌چیز ; PR:in Ordnung.~مرتب."], ["wobei", "K:wobei~البته ; S:die Miete~اجاره ; AD:etwas~کمی ; PR:hoch~بالا ; V:ist.~هست.", ""], ["weshalb", "K:weshalb~به همین دلیل ; S:ich~من ; A:den Termin~وقت را ; VP:verpasst~از دست داده ; V:habe.~[کمکی].", ""], ["um … zu", "K:um~برای اینکه ; L:in Deutschland~در آلمان ; VZ:zu arbeiten.~کار کنم (zu + مصدر).", ""], ["ohne … zu", "K:ohne~بدون اینکه ; A:etwas~چیزی را ; VZ:zu sagen.~بگوید (zu + مصدر).", ""], ["statt … zu", "K:Statt~به‌جای اینکه ; M:mit dem Auto~با ماشین ; VZ:zu fahren,~برانم (zu + مصدر)،", "V:nehme~می‌گیرم ; S:ich~من ; A:den Bus.~اتوبوس را."], ["deshalb", "K1:deshalb~برای همین ; V:bleibe~می‌مانم ; S:ich~من ; L:zu Hause.~در خانه.", ""], ["deswegen", "K1:deswegen~به همین دلیل ; V:nehme~می‌گیرم ; S:ich~من ; A:ein Taxi.~یک تاکسی را.", ""], ["darum", "K1:darum~برای همین ; V:lerne~یاد می‌گیرم ; S:ich~من ; T:heute~امروز ; M:viel.~زیاد.", ""], ["daher", "K1:daher~از این رو ; V:müssen~باید ; S:wir~ما ; A:einen Umweg~یک راه انحرافی را ; VI:fahren.~برانیم.", ""], ["also", "K1:also~پس ; V:gehst~می‌روی ; S:du~تو ; T:jetzt~حالا ; L:ins Bett.~به تخت.", ""], ["folglich", "K1:folglich~در نتیجه ; V:konnten~توانستیم ; S:wir~ما ; N:nicht~نه ; VI:anfangen.~شروع کنیم.", ""], ["somit", "K1:somit~بنابراین ; V:ist~هست ; S:der Antrag~درخواست ; PR:vollständig.~کامل.", ""], ["infolgedessen", "K1:infolgedessen~در نتیجهٔ آن ; V:ist~[کمکی] ; S:der Keller~زیرزمین ; PR:nass~خیس ; VP:geworden.~شده.", ""], ["trotzdem", "K1:trotzdem~با این حال ; V:arbeiten~کار می‌کنیم ; S:wir~ما ; L:draußen.~بیرون.", ""], ["dennoch", "K1:dennoch~با این وجود ; V:macht~درست می‌کند ; S:sie~آن ; D:mir~به من ; A:Spaß.~لذت را.", ""], ["allerdings", "K1:allerdings~البته ; V:ist~هست ; S:sie~آن ; AD:sehr~خیلی ; PR:klein.~کوچک.", ""], ["dann", "K1:dann~سپس ; V:gehe~می‌روم ; S:ich~من ; L:nach Hause.~به خانه.", ""], ["zuerst", "K1:Zuerst~اول ; V:messen~اندازه می‌گیریم ; S:wir~ما ; A:den Raum~اتاق را ; VX:aus.~[پیشوند].", ""], ["zunächst", "K1:Zunächst~ابتدا ; V:prüfe~بررسی می‌کنم ; S:ich~من ; A:Ihre Unterlagen.~مدارک شما را.", ""], ["danach", "K1:danach~بعد از آن ; V:arbeiten~کار می‌کنیم ; S:wir~ما ; VX:weiter.~ادامه [پیشوند].", ""], ["anschließend", "K1:anschließend~سپس ; V:unterschreiben~امضا می‌کنیم ; S:wir~ما ; A:den Vertrag.~قرارداد را.", ""], ["vorher", "K1:vorher~قبل از آن ; V:rufe~زنگ می‌زنم ; S:ich~من ; M:kurz~کوتاه ; VX:an.~[پیشوند].", ""], ["zuvor", "K1:zuvor~پیش از آن ; V:muss~باید ; S:der Putz~اندود ; PR:trocken~خشک ; VI:sein.~باشد.", ""], ["inzwischen", "K1:inzwischen~در این فاصله ; V:deckst~می‌چینی ; S:du~تو ; A:den Tisch.~میز را.", ""], ["währenddessen", "K1:währenddessen~در همین حین ; V:streichen~رنگ می‌زنیم ; S:wir~ما ; A:die Decke.~سقف را.", ""], ["gleichzeitig", "K1:gleichzeitig~همزمان ; V:lernt~یاد می‌گیرد ; S:er~او ; A:Deutsch.~آلمانی را.", ""], ["schließlich", "K1:schließlich~سرانجام ; V:haben~[کمکی] ; S:wir~ما ; A:eine Wohnung~یک آپارتمان را ; VP:gefunden.~پیدا کرده.", ""], ["zuletzt", "K1:zuletzt~در آخر ; V:putzen~تمیز می‌کنیم ; S:wir~ما ; A:die Fenster.~پنجره‌ها را.", ""], ["außerdem", "K1:außerdem~علاوه بر این ; V:liegt~قرار دارد ; S:sie~آن ; L:zentral.~مرکزی.", ""], ["zudem", "K1:zudem~افزون بر این ; V:ist~هست ; S:es~آن ; PR:leicht.~سبک.", ""], ["ferner", "K1:Ferner~همچنین ; V:benötigen~لازم داریم ; S:wir~ما ; A:eine Kopie Ihres Ausweises.~یک کپی کارت شناسایی شما را.", ""], ["darüber hinaus", "K1:darüber hinaus~فراتر از آن ; V:kann~می‌تواند ; S:er~او ; A:Englisch.~انگلیسی را.", ""], ["sonst", "K1:sonst~وگرنه ; V:verpasst~از دست می‌دهی ; S:du~تو ; A:den Bus.~اتوبوس را.", ""], ["andernfalls", "K1:andernfalls~در غیر این صورت ; V:kommt~می‌آید ; S:eine Mahnung.~یک اخطاریه.", ""], ["ansonsten", "K1:ansonsten~وگرنه ; V:rufen~زنگ بزنید ; S:Sie~شما ; A:mich~مرا ; VX:an.~[پیشوند].", ""], ["dagegen", "K1:dagegen~در مقابل ; V:ist~هست ; S:meine Schwester~خواهرم ; PR:ruhig.~آرام.", ""], ["hingegen", "K1:hingegen~برعکس ; V:ist~هست ; S:der Neubau~ساختمان نو ; AD:gut~خوب ; PR:gedämmt.~عایق‌شده.", ""], ["stattdessen", "K1:stattdessen~به‌جای آن ; V:nehmen~می‌گیریم ; S:wir~ما ; A:den Bus.~اتوبوس را.", ""], ["daraufhin", "K1:daraufhin~در پی آن ; V:hat~[کمکی] ; S:der Chef~رئیس ; A:ihn~او را ; VP:angerufen.~زنگ‌زده.", ""], ["immerhin", "K1:immerhin~دست‌کم ; V:hat~دارد ; S:sie~آن ; A:einen Balkon.~یک بالکن را.", ""], ["nämlich", "S:ich~من ; V:bin~هستم ; KN:nämlich~آخر (چون) ; PR:krank.~بیمار.", ""]];
+/* ---- r91: Satzbau with class terms — every part of the sentence carries its grammar name (German + Persian) instead of the bridge picture ---- */
+BD_TH.kj = "Konjunktionen";
+const KJR_ROLE = {
+  K: ["Konjunktion", "حرف ربط", "k"], K1: ["Konjunktionaladverb", "قید ربطی", "k"], W: ["Fragewort", "کلمهٔ پرسشی", "k"], KN: ["Adverb", "قید · هرگز اول نیست", "k"],
+  S: ["Subjekt", "فاعل", "s"], V: ["Verb", "فعل صرف‌شده", "v"], VP: ["Partizip II", "تکهٔ دوم فعل", "v2"], VI: ["Infinitiv", "مصدر · تکهٔ دوم فعل", "v2"],
+  VZ: ["zu + Infinitiv", "zu + مصدر", "v2"], VX: ["Präfix", "پیشوند جداشدنی", "v2"],
+  A: ["Akkusativobjekt", "مفعول · چه/که را؟", "a"], D: ["Dativobjekt", "مفعول · به چه/که؟", "d"], PR: ["Prädikativ", "صفت/اسمِ حالت", "p"],
+  T: ["Temporalangabe", "قید زمان", "t"], L: ["Lokalangabe", "قید مکان", "t"], M: ["Modalangabe", "قید حالت", "t"], AD: ["Adverb", "قید", "t"], N: ["Negation", "نفی", "n"],
+};
+const kjrParse = (s) => String(s || "").split(" ; ").filter((x) => x.trim()).map((x) => { const i = x.indexOf(":"), [de, fa = ""] = x.slice(i + 1).split("~"); return { r: x.slice(0, i).trim(), de: de.trim(), fa: fa.trim() }; });
+const KJR = {}; for (const [w, c, t] of BD_KJR) KJR[w] = { c: kjrParse(c), t: kjrParse(t) };
+const kjrIsEnd = (L) => L.door === "E" || L.door === "Z";
+function kjrChip(ch, vLab) {
+  const R = KJR_ROLE[ch.r] || ["", "", "s"];
+  const de = ch.r === "V" ? vLab : R[0], fa = ch.r === "V" ? (vLab.includes("Ende") ? "فعل · آخر جمله" : vLab.includes("Position 1") ? "فعل · جایگاه ۱" : "فعل · جایگاه ۲") : R[1];
+  return `<span class="rc ${R[2]}"><b>${esc(ch.de)}</b><i>${esc(de)}</i><s>${esc(fa)}</s><u>${esc(ch.fa)}</u></span>`;
+}
+function kjrVerb(L) { const c = (KJR[L.w] || { c: [] }).c; return c.find((x) => x.r === "V") || c.find((x) => x.r === "VZ"); }
+/* the sentence, part by part: same name for the old bridge function, so every place that drew a bridge now draws this */
+kjBridge = function (L, opt = {}) {
+  const R = KJR[L.w]; if (!R) return "";
+  const vLab = kjrIsEnd(L) ? "Verb · am Ende" : "Verb · Position 2", hv = opt.hideVerb && kjrVerb(L);
+  const row = (list, lab) => `<div class="kjrrow" dir="ltr">${list.filter((x) => x !== hv).map((x) => kjrChip(x, lab)).join("")}</div>`;
+  const ctx = (p) => p.de ? `<div class="kjrctx"><b dir="ltr">${esc(p.de)}</b><small>${esc(p.fa)}</small></div>` : "";
+  return `<div class="kjb kjr">${ctx(L.lead)}${row(R.c, vLab)}${R.t.length ? row(R.t, "Verb · Position 2") : ctx(L.tail)}</div>`;
+};
+const KJ_RULE91 = {
+  0: (w) => `<b dir="ltr">${w}</b> = <b>Konjunktion</b> (حرف ربط هم‌پایه) روی Position 0. چیزی جابه‌جا نمی‌شود: Subjekt، بعد <b>Verb روی Position 2</b>.`,
+  1: (w) => `<b dir="ltr">${w}</b> = <b>Konjunktionaladverb</b> (قید ربطی). خودش Position 1 را می‌گیرد، پس <b>Verb فوراً بعدش (Position 2)</b> و Subjekt بعد از Verb می‌آید.`,
+  E: (w) => `<b dir="ltr">${w}</b> جملهٔ فرعی می‌سازد (<b>Nebensatz</b>). در Nebensatz فعل صرف‌شده به آخرِ آخر می‌رود: <b>Verb am Ende</b>.`,
+  W: (w) => `<b dir="ltr">${w}</b> = <b>Fragewort</b> در جملهٔ فرعی (indirekte Frage). مثل هر Nebensatz: <b>Verb am Ende</b>.`,
+  N: (w) => `<b dir="ltr">${w}</b> هیچ‌وقت اول جمله نمی‌آید؛ بعد از Verb می‌نشیند. جمله معمولی است: <b>Verb روی Position 2</b>.`,
+  Z: (w) => `<b dir="ltr">${w}</b>: جمله فاعل ندارد. «<b>zu + Infinitiv</b>» (zu + مصدر) آخر جمله می‌آید.`,
+  D: (w) => `<b dir="ltr">${w}</b>: ربط دوتایی؛ دو بخش آن با هم می‌آیند.`,
+};
+const KJ_CMP = {
+  E: `مقایسه: <span dir="ltr">Ich bin krank, deshalb <b class="vb">bleibe</b> ich zu Hause.</span> ← deshalb روی Position 1، فعل Position 2.`,
+  1: `مقایسه: <span dir="ltr">Ich bleibe zu Hause, weil ich krank <b class="vb">bin</b>.</span> ← weil = Nebensatz، فعل am Ende.`,
+  0: `مقایسه: <span dir="ltr">… denn ich <b class="vb">bin</b> krank.</span> ولی <span dir="ltr">… weil ich krank <b class="vb">bin</b>.</span> ← هر دو «چون»؛ فقط weil فعل را به آخر می‌فرستد.`,
+};
+kjExtraHtml = function (it) {
+  const L = it.line !== undefined ? kjLines()[it.line] : kjLines().find((x) => x.w === it.konj);
+  if (it.k === "kjgap") return `<span class="bdextra kjx"><span class="ln" dir="ltr">${esc(it.w).replace("___", `<b class="fwfill">${esc(it.ans)}</b>`)}</span><span class="ln kjfa">${esc(it.fa)}</span><span class="ln grnote">${esc(it.note)}</span></span>`;
+  let h = `<span class="ln"><b dir="ltr">${esc(it.w)}</b> = ${esc(it.fa)}</span>`;
+  if (L) h += `<span class="ln kjfa" dir="ltr">${esc(kjFull(L))}</span><span class="ln kjfa">${esc(kjJoin(L.lead.fa, kjClauseFa(L), L.tail.fa))}</span>`;
+  const R = L && KJR[L.w], isW = R && R.c[0] && R.c[0].r === "W";
+  if (it.door) h += `<span class="ln grnote">${(KJ_RULE91[isW ? "W" : it.door] || KJ_RULE91[0])(esc(it.konj || it.w))}</span>`;
+  if (R && R.t.length) { const v = R.t.find((x) => x.r === "V"); h += `<span class="ln grnote">Nebensatz اول آمده، پس کلِ آن <b>Position 1</b> جملهٔ اصلی است ← فعل اصلی فوراً بعد از ویرگول: <b dir="ltr">${esc(v ? v.de : "")}</b> (Position 2)، بعد Subjekt.</span>`; }
+  if (R) {
+    const all = [...R.c, ...R.t], has = (r) => all.some((x) => x.r === r), both = [R.c, R.t].some((l) => l.some((x) => x.r === "D") && l.some((x) => x.r === "A"));
+    if (both) h += `<span class="ln grnote">Dativobjekt قبل از Akkusativobjekt (وقتی هر دو اسم‌اند). اگر هر دو ضمیر باشند برعکس: <span dir="ltr">ich gebe es ihm</span>.</span>`;
+    if (has("VP") || has("VI") || has("VX")) h += `<span class="ln grnote">تکهٔ دوم فعل (${has("VP") ? "Partizip II" : has("VI") ? "Infinitiv" : "Präfix"}) همیشه آخر جمله می‌نشیند — <b>Satzklammer</b> (گیرهٔ جمله).</span>`;
+  }
+  if (KJ_CMP[it.door]) h += `<span class="ln grnote cmp">${KJ_CMP[it.door]}</span>`;
+  return `<span class="bdextra kjx">${h}</span>`;
+};
+const KJ_SORT = { 0: ["Konjunktion · Position 0", "فعل همان Position 2 می‌ماند"], 1: ["Konjunktionaladverb · Position 1", "فعل فوراً بعدش، فاعل بعد از فعل"], E: ["Nebensatz · Verb am Ende", "فعل صرف‌شده آخر جمله"], N: ["nie am Satzanfang", "بعد از فعل؛ هیچ‌وقت اول جمله"] };
+const KJ_VPOS = [["p2", "Verb · Position 2", "فعل در جایگاه دوم"], ["end", "Verb am Ende", "فعل آخر جمله"], ["p1", "Verb · Position 1", "فعل اولِ جمله"]];
+const kjBtn2 = (v, de, fa) => `<button type="button" class="bdopt kj2" data-ans="${esc(v)}"><b dir="ltr">${esc(de)}</b><small>${esc(fa)}</small></button>`;
+const bdCardHtml91 = bdCardHtml;
+bdCardHtml = function (c) {
+  const it = c.item;
+  if (it.t === "kj" && c.kind === "kjsort") return bdTop(c, "این کلمه با فعل چه می‌کند؟") + `<div class="bdq"><div class="bdword" dir="ltr">${esc(it.w)}</div><div class="bdfa">${esc(it.fa)}</div></div>`
+    + `<div class="bdopts">${Object.entries(KJ_SORT).map(([k, [de, fa]]) => kjBtn2(k === it.door ? it.id : "x:" + k, de, fa)).join("")}</div>`;
+  if (it.t === "kj" && c.kind === "kjverb") {
+    const L = kjLines()[it.line], v = kjrVerb(L), right = kjrIsEnd(L) ? "end" : "p2";
+    return bdTop(c, "Wo steht das Verb? · فعل کجا می‌رود؟") + `<div class="bdq"><div class="kjverbtile" dir="ltr">${esc((v ? v.de : "").replace(/[,.?!]+$/, ""))}</div>${kjBridge(L, { hideVerb: true })}</div>`
+      + `<div class="bdopts">${bdShuffle(KJ_VPOS).map(([k, de, fa]) => kjBtn2(k === right ? it.id : "x:" + k, de, fa)).join("")}</div>`;
+  }
+  return bdCardHtml91(c);
+};
+/* the overview page */
+const bdSheet91 = bdSheet;
+bdSheet = function (k) {
+  if (k !== "kj") return bdSheet91(k);
+  bdSheet91(k);
+  const s = $("#bdApp .bdsheet[data-k=kj] .kjsheet"); if (!s) return;
+  const K = BD_KJ.filter((r) => r[0] === "K"), col = (d) => K.filter((r) => r[2] === d).map((r) => `<span class="fwc ${kjKnown(r[1]) ? "on" : ""}">${esc(r[1])}</span>`).join("");
+  const ex = ["denn", "deshalb", "weil"].map((w) => kjLines().find((L) => L.w === w));
+  s.querySelector("h3").innerHTML = `<span dir="ltr">Konjunktionen · Satzbau</span> <small>${num(K.filter((r) => kjKnown(r[1])).length)} از ${num(K.length)} ربط</small>`;
+  s.querySelectorAll(":scope > p.mut, :scope > .kjb, :scope > .kjrules").forEach((x) => x.remove());
+  s.querySelector(".kjarch").insertAdjacentHTML("afterend", `<p class="mut">هر قطعهٔ جمله اسم دستوری‌اش را دارد، همان کلمه‌هایی که در کلاس می‌شنوید. مهم‌ترین قانون: <b>Verb روی Position 2</b>، مگر در <b>Nebensatz</b> که <b>Verb am Ende</b> است. هر ربط یکی از این سه کار را می‌کند:</p>
+    ${ex.map((L) => `<div class="kjrex"><b>${{ denn: "Konjunktion · Position 0", deshalb: "Konjunktionaladverb · Position 1", weil: "Nebensatz · Verb am Ende" }[L.w]}</b>${kjBridge(L)}</div>`).join("")}
+    <ul class="kjrules"><li><b dir="ltr">Konjunktion</b> (Position 0): <span dir="ltr">und, aber, oder, denn …</span> ← Subjekt + Verb (Position 2)، چیزی عوض نمی‌شود.</li><li><b dir="ltr">Konjunktionaladverb</b> (Position 1): <span dir="ltr">deshalb, trotzdem, dann …</span> ← Verb فوراً بعدش، Subjekt بعد از Verb.</li><li><b dir="ltr">Subjunktion → Nebensatz</b>: <span dir="ltr">weil, dass, wenn, obwohl …</span> ← Verb am Ende.</li></ul>`);
+  const steps = s.querySelectorAll(".kjsteps [data-kk]"), lab = { kjsort: "۱ · این کلمه با فعل چه می‌کند؟", kjverb: "۲ · Wo steht das Verb?", kjorder: "۳ · کدام ترتیب درست است؟", kjmean: "۴ · معنی", kjgap: "۵ · جفت‌ها و دوتایی‌ها" };
+  steps.forEach((b) => { if (lab[b.dataset.kk]) b.textContent = lab[b.dataset.kk]; });
+  const rows = s.querySelectorAll(".fwrow"); const heads = ["Position 0", "Position 1", "Verb am Ende", "zweiteilig"];
+  rows.forEach((r, i) => { const b = r.querySelector("b"); if (b && heads[i]) b.textContent = heads[i]; });
+};
+/* grammar drawer: the same names everywhere */
+GQ_T.door = ["Konjunktionen", "کدام ربط فعل را کجا می‌فرستد؟"];
+GQ_T.glied = ["Satzglieder", "اجزای جمله: نام آلمانی، پرسش، فارسی"];
+GQ_DOORS.splice(0, GQ_DOORS.length, ["0", "Konjunktion · Position 0", "فعل در Position 2 می‌ماند"], ["1", "Konjunktionaladverb · Position 1", "فعل فوراً بعدش، فاعل بعد از فعل"], ["E", "Nebensatz · Verb am Ende", "فعل صرف‌شده آخر جمله"], ["N", "nie am Satzanfang", "بعد از فعل"], ["Z", "zu + Infinitiv", "بدون فاعل؛ zu + مصدر آخر"], ["D", "zweiteilig", "دو بخش با هم می‌آیند"]);
+const gqCtx91 = gqCtx;
+gqCtx = function (it) {
+  const cx = gqCtx91(it);
+  if (it && it.t === "kj") cx.sets = it.k === "kjgap" ? ["pair", "door", "glied"] : ["door", "glied", "vpos"];
+  if (it && it.t === "s") cx.sets = ["vpos", "glied", "kasus"];
+  return cx;
+};
+const gqBody91 = gqBody;
+gqBody = function (k, cx) {
+  const chip = (de, r, fa, lab) => kjrChip({ r, de, fa }, lab || "Verb · Position 2");
+  const line = (lab, chips, note) => `<div class="gqvp" data-row><b>${lab}</b><div class="kjrrow sm" dir="ltr">${chips.join("")}</div>${note ? `<small>${note}</small>` : ""}</div>`;
+  if (k === "vpos") return line("Hauptsatz · Verb Position 2", [chip("Heute", "T", "امروز"), chip("gehe", "V", "می‌روم"), chip("ich", "S", "من"), chip("nach Hause.", "L", "به خانه")], "هر چه اول بیاید، فعل دومین قطعه است.")
+    + line("W-Frage · Position 2", [chip("Wann", "W", "کی"), chip("kommst", "V", "می‌آیی"), chip("du?", "S", "تو")], "")
+    + line("Ja/Nein-Frage · Position 1", [chip("Kommst", "V", "می‌آیی", "Verb · Position 1"), chip("du", "S", "تو"), chip("morgen?", "T", "فردا")], "")
+    + line("Nebensatz · Verb am Ende", [chip("weil", "K", "چون"), chip("ich", "S", "من"), chip("krank", "PR", "بیمار"), chip("bin.", "V", "هستم", "Verb · am Ende")], "")
+    + line("Satzklammer · Perfekt", [chip("Ich", "S", "من"), chip("habe", "V", "[کمکی]"), chip("das Buch", "A", "کتاب را"), chip("gelesen.", "VP", "خوانده")], "فعل کمکی Position 2، Partizip II آخر.");
+  if (k === "glied") {
+    const R = [["S", "Subjekt", "Wer? Was?", "کی؟ چی؟"], ["V", "Verb", "Was tut …?", "چه می‌کند؟"], ["A", "Akkusativobjekt", "Wen? Was?", "کی را؟ چی را؟"], ["D", "Dativobjekt", "Wem?", "به کی؟"], ["T", "Temporalangabe", "Wann?", "کی؟ (زمان)"], ["M", "Modalangabe", "Wie?", "چطور؟"], ["L", "Lokalangabe", "Wo? Wohin?", "کجا؟"], ["PR", "Prädikativ", "nach sein / werden", "بعد از «بودن/شدن»"]];
+    return `<div class="gqglied">${R.map(([r, de, q, fa]) => `<div data-row><span class="rc ${KJR_ROLE[r][2]} sw"><b>${de}</b></span><span dir="ltr">${q}</span><span>${fa}</span></div>`).join("")}</div>
+      <p class="gqnote">ترتیب قیدها: <b dir="ltr">TeKaMoLo</b> — Temporal (کی؟)، Kausal (چرا؟)، Modal (چطور؟)، Lokal (کجا؟): <span dir="ltr">Ich fahre <b>morgen</b> <b>wegen der Arbeit</b> <b>mit dem Zug</b> <b>nach Berlin</b>.</span></p>
+      <p class="gqnote">Dativ قبل از Akkusativ: <span dir="ltr">Ich gebe <b>dem Mann</b> <b>das Buch</b>.</span> · هر دو ضمیر: <span dir="ltr">Ich gebe <b>es ihm</b>.</span></p>`;
+  }
+  return gqBody91(k, cx);
+};
+
+/* after the answer the card itself shows the sentence part by part (the side panel keeps only the rules) */
+const bdResult91 = bdResult;
+bdResult = function (ok, kind) {
+  const c = BD.cur;
+  bdResult91(ok, kind);
+  if (!c || c.item.t !== "kj" || c.item.k === "kjgap") return;
+  const it = c.item, L = it.line !== undefined ? kjLines()[it.line] : kjLines().find((x) => x.w === it.konj), q = $("#bdApp .bdcard:not(.out) .bdq");
+  if (L && q && !q.querySelector(".kjr")) q.insertAdjacentHTML("beforeend", kjBridge(L));
+};
+
+window.__nb = { KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
