@@ -20224,7 +20224,58 @@ bdCardHtml = function (c) {
   return h.replace(/(<div class="bdopts" dir="ltr">)([\s\S]*?)(<\/div>)/, (m, a, b, z) => a + bdShuffle([...b.match(/<button[\s\S]*?<\/button>/g), ...extra.map((p) => `<button type="button" class="bdopt de" data-ans="x:fill:${p}">${p}-</button>`)]).join("") + z);
 };
 
-window.__nb = { VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r97: prefix meanings — complete and exact, with one example for each meaning; no near-synonym options ---- */
+const PT_FIX = {
+  ab: ["جدا شدن، پایین آمدن، لغو کردن، کم شدن", "abfahren (جدا شدن، حرکت) · absteigen (پایین) · absagen (لغو) · abnehmen (کم شدن)"],
+  an: ["شروع، وصل کردن، روشن کردن، به سوی", "anfangen (شروع) · anschließen (وصل) · anmachen (روشن) · ankommen (رسیدن، به سوی)"],
+  auf: ["بالا، باز، روی چیزی، تا آخر، شروع ناگهانی", "aufstehen (بالا) · aufmachen (باز) · aufkleben (روی) · aufessen (تا آخر) · aufleuchten (ناگهان روشن شدن)"],
+  aus: ["بیرون، خاموش، تا آخر، انتخاب", "ausgehen (بیرون) · ausmachen (خاموش) · austrinken (تا آخر) · aussuchen (انتخاب)"],
+  bei: ["کنار، همراه، افزودن", "beistehen (کنار) · beilegen (پیوست کردن) · beitragen (سهم افزودن)"],
+  ein: ["داخل، ورود، جا افتادن", "einsteigen (داخل) · eintreten (ورود) · sich einleben (جا افتادن)"],
+  mit: ["همراه، با هم، شرکت داشتن", "mitkommen (همراه) · mitarbeiten (با هم) · mitmachen (شرکت)"],
+  nach: ["پس، دنبال، تقلید، تکرار، بررسی", "nachher (پس) · nachlaufen (دنبال) · nachmachen (تقلید) · nachfragen (دوباره پرسیدن) · nachsehen (بررسی)"],
+  vor: ["جلو، پیشاپیش (از قبل)، نشان دادن", "vorgehen (جلو) · vorbereiten (از قبل) · vorstellen (نشان دادن، معرفی)"],
+  zu: ["بستن، به سوی، افزودن، اختصاص", "zumachen (بستن) · zuhören (به سوی) · zugeben (افزودن؛ اعتراف) · zuteilen (اختصاص)"],
+  weg: ["دور شدن، حذف کردن", "weggehen (دور شدن) · wegwerfen (حذف، دور انداختن)"],
+  zurück: ["برگشت، به عقب", "zurückgeben (پس دادن) · zurückfahren (برگشتن)"],
+  los: ["رها کردن، شروع حرکت", "loslassen (رها) · losfahren (راه افتادن)"],
+  weiter: ["ادامه دادن", "weitermachen · weiterlesen"],
+  zusammen: ["با هم، روی هم، فروریختن", "zusammenarbeiten (با هم) · zusammenlegen (روی هم) · zusammenbrechen (فروریختن)"],
+  be: ["متعدی کردن: عمل مستقیم روی کسی یا چیزی", "antworten auf → beantworten (+ Akk.) · malen → bemalen"],
+  ent: ["جدا شدن، برداشتن، آغاز، ضد", "entfernen (برداشتن) · entkommen (جدا شدن، فرار) · entstehen (آغاز) · entladen (ضدِ laden)"],
+  er: ["به نتیجه رساندن، آغاز، رسیدن به حالت تازه", "erreichen (به نتیجه) · erblühen (آغاز شکوفایی) · erkalten (سرد شدن)"],
+  ver: ["تغییر، اشتباه، از بین رفتن، دور شدن", "verändern (تغییر) · sich verfahren (اشتباه رفتن) · verbrauchen (از بین بردن) · verreisen (به سفر رفتن)"],
+  zer: ["خرد کردن، تکه‌تکه کردن", "zerbrechen · zerreißen · zerlegen"],
+  miss: ["بد، اشتباه", "missverstehen (بد فهمیدن) · misslingen (ناموفق شدن)"],
+  empor: ["رو به بالا (ادبی، کم‌کاربرد)", "emporsteigen = aufsteigen (ادبی)"],
+  voraus: ["پیشاپیش، جلوتر از دیگران", "vorausgehen (جلوتر رفتن) · voraussetzen (پیش‌فرض گرفتن)"],
+  um: ["دور زدن، تغییر، واژگون کردن", "umfahren (دور زدن) · umsteigen (عوض کردن) · umfallen (واژگون شدن)"],
+  über: ["بالای، بیش از حد، انتقال، از نو", "überfliegen (از بالا) · übertreiben (زیاده‌روی) · übersetzen (انتقال، ترجمه) · überarbeiten (از نو کار کردن)"],
+  unter: ["زیر، کمتر از، میان", "untergehen (زیر رفتن) · unterschätzen (کم گرفتن) · unterbrechen (میان چیزی قطع کردن)"],
+  durch: ["از میان، تا آخر", "durchgehen (از میان) · durchlesen (تا آخر خواندن)"],
+};
+for (const q of BD_PT) { const f = PT_FIX[q[0]]; if (f) { q[2] = f[0]; q[4] = f[1]; } }
+const PT_COMMON = new Set(["ab", "an", "auf", "aus", "bei", "ein", "mit", "nach", "vor", "zu", "weg", "zurück", "los", "weiter", "zusammen", "be", "ent", "er", "ver", "zer", "miss", "um", "über", "unter", "durch", "her", "hin", "wieder"]);
+const bdCardHtml97 = bdCardHtml;
+bdCardHtml = function (c) {
+  const it = c.item;
+  if (c.kind !== "part" || it.t !== "pt") return bdCardHtml97(c);
+  const SYN = { "بالای": "بالا", "آغاز": "شروع", "دوباره": "تکرار", "جلوتر": "جلو", "پیشاپیش": "جلو", "رو": "", "به": "" };
+  const tk = (f) => new Set([...bdFaToks(f)].map((w) => SYN[w] ?? w).filter(Boolean)), A = tk(it.fa), near = (x) => [...tk(x.fa)].some((w) => A.has(w));
+  const pool = bdItems().filter((x) => x.t === "pt" && x.id !== it.id && x.fa !== it.fa && !near(x));
+  const pick = []; for (const x of bdShuffle(pool.filter((x) => PT_COMMON.has(x.w))).concat(bdShuffle(pool))) { if (!pick.includes(x) && !pick.some((p) => [...tk(p.fa)].some((w) => tk(x.fa).has(w)))) pick.push(x); if (pick.length === 3) break; }
+  const opts = bdShuffle([it, ...pick]);
+  return bdTop(c, "معنی پیشوند") + `<div class="bdq"><div class="bdpt">${esc(it.w)}-</div><span class="bdsep ${it.pk}">${BD_SEPL[it.pk]}</span></div>
+      <div class="bdopts">${opts.map((x) => `<button type="button" class="bdopt" data-ans="${esc(x.id)}">${esc(x.fa)}</button>`).join("")}</div>`;
+};
+const bdExtra97 = bdExtra;
+bdExtra = function (it) {
+  if (it.t !== "pt") return bdExtra97(it);
+  const q = BD_PT.find((x) => x[0] === it.w), ex = (q && q[4]) || it.ex;
+  return `<span class="bdextra"><span class="ln"><b dir="ltr">${esc(it.w)}-</b> = ${esc(q ? q[2] : it.fa)}</span><span class="ln grnote">هر معنی با یک مثال:<br><span dir="ltr">${esc(ex).replace(/ · /g, "</span><br><span dir=\"ltr\">")}</span></span></span>`;
+};
+
+window.__nb = { BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
