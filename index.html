@@ -2118,6 +2118,8 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .ugomenu button:active,.ugomenu button:hover{background:color-mix(in srgb,var(--line) 50%,transparent)}
 .bdfe .ugofe{display:block;width:min(420px,90%);margin:0 auto 6px;border-radius:16px;box-shadow:0 10px 26px rgba(60,30,10,.3)}
 @media (prefers-reduced-motion:reduce){.ugoface,.ugoface[class*=a-]{animation:none!important}}
+[data-bd=say].talking,.bdspk.talking{animation:ttsPulse 1s ease-in-out infinite;box-shadow:0 0 0 4px color-mix(in srgb,#2563a8 30%,transparent)}
+@keyframes ttsPulse{50%{transform:scale(1.12)}}
 </style>
 
 <div class="app" id="app">
@@ -16907,7 +16909,7 @@ function setTabHtml(k) {
         + `<div class="setbtns">${S.mode === "local" || S.mode === "server" ? setBtn("sync", "☁️ " + esc(T("syncTitle"))) : ""}${S.mode === "cloud" && S.mcp ? setBtn("gdrive", "📁 " + esc(T("gdTitle"))) : ""}${S.web ? setBtn("install", "📲 " + esc(T("installApp"))) : ""}</div>`;
     }
     case "ai": return `<button type="button" class="acctcard" data-sx="ai"><span class="ai">✨</span><span><b>${esc(T("aiTitle"))}</b><small>${esc(aiReady() ? AI_PROVIDERS[aiCfg().provider]?.name + " · " + (aiCfg().model || AI_PROVIDERS[aiCfg().provider]?.def) : T("aiSub"))}</small></span><span class="go">›</span></button><p class="msg">${esc(T("setAiHint"))}</p>`;
-    case "about": return `<div class="setcard big"><b>📓 ${esc(T("appName"))}</b><span>${esc(T("versionLabel"))}: <b id="setVer" dir="ltr">…</b></span>${setBtn("upd", "🔄 " + esc(T("setCheckUpd")))}<span id="setUpdMsg" class="msg"></span></div><div class="setcard"><button type="button" class="btn${S.meta.settings.ugo !== false ? " on" : ""}" data-ugoset>${esc(T("ugoSet"))}${S.meta.settings.ugo !== false ? " ✓" : ""}</button></div><div class="setcard"><button type="button" class="btn" data-rstest>${esc(T("rsTest"))}</button>${T("rsHint") ? `<span class="msg">${esc(T("rsHint"))}</span>` : ""}</div>${S.mode !== "cloud" ? `<p class="msg" style="font-size:12.5px;line-height:1.8">${esc(T("aboutText"))}</p>` : ""}`;
+    case "about": return `<div class="setcard big"><b>📓 ${esc(T("appName"))}</b><span>${esc(T("versionLabel"))}: <b id="setVer" dir="ltr">…</b></span>${setBtn("upd", "🔄 " + esc(T("setCheckUpd")))}<span id="setUpdMsg" class="msg"></span></div><div class="setcard"><button type="button" class="btn" data-ttscheck>${esc(T("ttsTest"))}</button></div><div class="setcard"><button type="button" class="btn${S.meta.settings.ugo !== false ? " on" : ""}" data-ugoset>${esc(T("ugoSet"))}${S.meta.settings.ugo !== false ? " ✓" : ""}</button></div><div class="setcard"><button type="button" class="btn" data-rstest>${esc(T("rsTest"))}</button>${T("rsHint") ? `<span class="msg">${esc(T("rsHint"))}</span>` : ""}</div>${S.mode !== "cloud" ? `<p class="msg" style="font-size:12.5px;line-height:1.8">${esc(T("aboutText"))}</p>` : ""}`;
   }
   return "";
 }
@@ -18031,7 +18033,7 @@ let BD_AC = null;
 function bdSnd(kind) {
   if (bdSt().mute) return;
   try {
-    BD_AC = BD_AC || new (window.AudioContext || window.webkitAudioContext)(); const ac = BD_AC; if (ac.state === "suspended") ac.resume();
+    BD_AC = BD_AC || new (window.AudioContext || window.webkitAudioContext)(); const ac = BD_AC; if (ac.state !== "running") ac.resume();
     const t = ac.currentTime, out = ac.createGain(); out.gain.value = 0.5; out.connect(ac.destination);
     const tone = (f, at, d, type = "sine", v = 0.25) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(v, t + at + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + at + d); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + d + 0.02); };
     const knock = (at, v = 0.5) => { const n = ac.createBufferSource(), buf = ac.createBuffer(1, ac.sampleRate * 0.08, ac.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); n.buffer = buf; const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900; const g = ac.createGain(); g.gain.value = v; n.connect(f); f.connect(g); g.connect(out); n.start(t + at); tone(110, at, 0.12, "triangle", 0.3); };
@@ -20062,7 +20064,70 @@ document.addEventListener("click", (e) => {
   e.preventDefault(); S.meta.settings.ugo = S.meta.settings.ugo === false; lsSet("babak-ugo-hide", 0); saveMeta(); b.classList.toggle("on", S.meta.settings.ugo !== false); b.textContent = T("ugoSet") + (S.meta.settings.ugo !== false ? " ✓" : ""); ugoSync();
 }, true);
 
-window.__nb = { UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r94: German voice made reliable on iPad (Chrome/Safari = WebKit speech) ---- */
+const BD_TTS = { keep: [], unlocked: false };
+const TTS_NOVELTY = /Eddy|Flo|Grand(ma|pa)|Reed|Rocko|Sandy|Shelley|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox|Albert|Bad News|Good News/i;
+bdVoice = function () {
+  if (BD_VOICE) return BD_VOICE;
+  try {
+    const vs = speechSynthesis.getVoices().filter((v) => /^de([-_]|$)/i.test(v.lang)); if (!vs.length) return null;
+    const pref = ["Anna", "Helena", "Markus", "Petra", "Yannick", "Google Deutsch"];
+    BD_VOICE = pref.map((n) => vs.find((v) => v.name.startsWith(n) && /de[-_]DE/i.test(v.lang))).find(Boolean)
+      || vs.find((v) => /de[-_]DE/i.test(v.lang) && !TTS_NOVELTY.test(v.name)) || vs.find((v) => !TTS_NOVELTY.test(v.name)) || vs[0];
+  } catch {}
+  return BD_VOICE;
+};
+/* never read out "___", "…" or "/" — fill the gap with the answer and make pauses */
+function ttsClean(t) {
+  t = String(t);
+  const it = typeof BD !== "undefined" && BD.cur && BD.cur.item, ans = it && it.ans;
+  if (/_{2,}/.test(t)) t = t.replace(/_{2,}/g, ans && it.w && it.w.replace(/\s+/g, " ") === t.replace(/\s+/g, " ") ? ans : "");
+  return t.replace(/\s*(…|\.\.\.)\s*/g, ", ").replace(/\s*\/\s*/g, " oder ").replace(/[()\[\]{}]/g, "").replace(/\s*\+\s*/g, " ").replace(/^[,\s]+|[,\s]+$/g, "").replace(/\s{2,}/g, " ").trim();
+}
+function bdSpkOn(on) { document.querySelectorAll("[data-bd=say], .ugosay, .bdspk").forEach((x) => x.classList.toggle("talking", on)); }
+bdSay = function (text, rate = 0.92) {
+  if (!bdCanSpeak() || !text) return;
+  text = ttsClean(text);
+  if (!text) return;
+  const ss = speechSynthesis;
+  const go = () => {
+    try {
+      const u = new SpeechSynthesisUtterance(String(text)); u.lang = "de-DE"; const v = bdVoice(); if (v) u.voice = v; u.rate = rate; u.volume = 1;
+      BD_TTS.keep.push(u); if (BD_TTS.keep.length > 8) BD_TTS.keep.shift(); // WebKit can drop an utterance that is garbage-collected mid-way
+      u.onstart = () => bdSpkOn(true); u.onend = u.onerror = () => bdSpkOn(false);
+      if (ss.paused) ss.resume();
+      ss.speak(u);
+    } catch (e) { console.warn(e); }
+  };
+  try { if (ss.speaking || ss.pending) { ss.cancel(); setTimeout(go, 90); } else go(); } catch {} // cancel() and speak() at once loses the new sentence in WebKit
+};
+/* the first touch unlocks speech and sounds (iPad allows audio only after a touch) */
+function bdAudioUnlock() {
+  if (BD_TTS.unlocked) return; BD_TTS.unlocked = true;
+  try { if (bdCanSpeak()) { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "de-DE"; speechSynthesis.speak(u); } } catch {}
+  try { BD_AC = BD_AC || new (window.AudioContext || window.webkitAudioContext)(); if (BD_AC.state !== "running") BD_AC.resume(); const b = BD_AC.createBuffer(1, 1, 22050), s = BD_AC.createBufferSource(); s.buffer = b; s.connect(BD_AC.destination); s.start(0); } catch {}
+}
+["touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, bdAudioUnlock, { capture: true, once: false, passive: true }));
+/* after the tab was in the background, WebKit can leave the speech queue stuck */
+document.addEventListener("visibilitychange", () => { try { if (document.visibilityState === "hidden") speechSynthesis.cancel(); else { speechSynthesis.cancel(); if (BD_AC && BD_AC.state !== "running") BD_AC.resume(); } } catch {} bdSpkOn(false); });
+/* a check in the settings: which German voice is used, and a sample */
+function ttsCheck() {
+  if (!bdCanSpeak()) return toast(T("ttsNone"), { kind: "err" });
+  BD_VOICE = null; const v = bdVoice(), n = speechSynthesis.getVoices().filter((x) => /^de([-_]|$)/i.test(x.lang)).length;
+  bdSay("Hallo! Das ist meine Stimme. Ich spreche Deutsch.");
+  toast(n ? T("ttsOk").replace("{v}", v ? v.name : "?").replace("{n}", num(n)) : T("ttsNoDe"), { kind: n ? "" : "err", sticky: !n });
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-ttscheck]"); if (!b) return; e.preventDefault(); e.stopPropagation(); ttsCheck(); }, true);
+Object.assign(I18N.fa, {
+  ttsTest: "🔊 آزمایش صدای آلمانی",
+  ttsOk: "صدای آلمانی: {v} · {n} صدای آلمانی روی این دستگاه هست. اگر جمله را نشنیدی، صدای دستگاه را بالا ببر.",
+  ttsNoDe: "روی این دستگاه صدای آلمانی نصب نیست. در iPad: Settings ← Accessibility ← Spoken Content ← Voices ← German ← Anna (Enhanced) را دانلود کن.",
+  ttsNone: "این مرورگر خواندن متن را پشتیبانی نمی‌کند.",
+});
+Object.assign(I18N.de, { ttsTest: "🔊 Deutsche Stimme testen", ttsOk: "Stimme: {v} · {n} deutsche Stimmen.", ttsNoDe: "Keine deutsche Stimme installiert (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch).", ttsNone: "Sprachausgabe wird nicht unterstützt." });
+Object.assign(I18N.en, { ttsTest: "🔊 Test German voice", ttsOk: "Voice: {v} · {n} German voices.", ttsNoDe: "No German voice installed (Settings › Accessibility › Spoken Content › Voices › German).", ttsNone: "Speech is not supported." });
+
+window.__nb = { bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
