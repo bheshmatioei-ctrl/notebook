@@ -2120,6 +2120,21 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 @media (prefers-reduced-motion:reduce){.ugoface,.ugoface[class*=a-]{animation:none!important}}
 [data-bd=say].talking,.bdspk.talking{animation:ttsPulse 1s ease-in-out infinite;box-shadow:0 0 0 4px color-mix(in srgb,#2563a8 30%,transparent)}
 @keyframes ttsPulse{50%{transform:scale(1.12)}}
+.bdforgot.pop{animation:bdPop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes bdPop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.bdforgot.on{font-weight:600;box-shadow:0 0 0 3px color-mix(in srgb,#ef9f27 30%,transparent)}
+.bdcard.knowing{animation:bdKnowOut .75s ease-in forwards;pointer-events:none}
+@keyframes bdKnowOut{0%{transform:scale(1)}35%{transform:scale(1.03)}100%{transform:translateY(-60px) scale(.92);opacity:0}}
+.bdstamp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:color-mix(in srgb,#2f7d4f 12%,transparent);border-radius:inherit;animation:bdStamp .35s cubic-bezier(.3,1.6,.5,1)}
+.bdstamp b{font-size:34px;color:#2f7d4f;border:4px solid #2f7d4f;border-radius:14px;padding:4px 18px;transform:rotate(-8deg);background:var(--panel)}
+.bdstamp small{color:#2f7d4f;font-weight:600;margin-top:10px;background:var(--panel);border-radius:8px;padding:2px 8px}
+@keyframes bdStamp{0%{opacity:0;transform:scale(1.4)}100%{opacity:1;transform:none}}
+.bdpause{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px;font-size:13px;color:var(--muted)}
+.bdpause button{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.bdpause.held button{background:#faeeda;border-color:#ef9f27;color:#854f0b}
+.bdpause label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bdpause input{width:18px;height:18px}
+.bdapp:has(.bdside.on):not(.gqpinside) .bdfoot .bdpause{display:none}
 </style>
 
 <div class="app" id="app">
@@ -20127,7 +20142,67 @@ Object.assign(I18N.fa, {
 Object.assign(I18N.de, { ttsTest: "🔊 Deutsche Stimme testen", ttsOk: "Stimme: {v} · {n} deutsche Stimmen.", ttsNoDe: "Keine deutsche Stimme installiert (Einstellungen › Bedienungshilfen › Gesprochene Inhalte › Stimmen › Deutsch).", ttsNone: "Sprachausgabe wird nicht unterstützt." });
 Object.assign(I18N.en, { ttsTest: "🔊 Test German voice", ttsOk: "Voice: {v} · {n} German voices.", ttsNoDe: "No German voice installed (Settings › Accessibility › Spoken Content › Voices › German).", ttsNone: "Speech is not supported." });
 
-window.__nb = { bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r95: clear feedback for «یادم نیامد» and «بلدم», and a pause so the grammar can be read ---- */
+/* «یادم نیامد»: the button pops, says what will happen, Ugo nods */
+document.addEventListener("click", (e) => {
+  const f = e.target.closest && e.target.closest("#bdApp [data-bd=forgot]"); if (!f || BD.answered) return;
+  const on = !!(BD.cur && BD.cur.weak);
+  f.textContent = on ? "🤔 ثبت شد ✓ — زودتر برمی‌گردد" : "🤔 یادم نیامد";
+  f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop");
+  bdSnd("tap"); bdFlash(on ? "🤔 ثبت شد — این کارت فردا دوباره می‌آید" : "لغو شد", 1300);
+  if (typeof ugoTalk === "function" && on) ugoTalk(["Kein Problem!", "اشکالی ندارد، تکرار می‌کنیم."], 1800);
+}, true);
+/* «بلدم»: a green stamp on the card, the card flies away, then the next one */
+const bdKnow95 = bdKnow;
+bdKnow = function () {
+  const card = $("#bdApp .bdcard:not(.out)");
+  if (!card || card.classList.contains("knowing")) return bdKnow95();
+  card.classList.add("knowing");
+  card.insertAdjacentHTML("beforeend", `<div class="bdstamp"><b>✓ بلدم</b><small>۲ ماه دیگر یک بار می‌پرسم</small></div>`);
+  bdSnd("ok");
+  if (typeof ugoAnim === "function") { ugoAnim("ok"); ugoTalk(["Sehr gut!", "این یکی را بلدی!"], 1600); }
+  setTimeout(() => bdKnow95(), 750);
+};
+/* pause: a right answer moves on by itself after 5 s — now you can stop it */
+function bdAutoOff() { return !!bdSt().autoOff; }
+function bdPauseUI() {
+  $$("#bdApp .bdbtn.next").forEach((nx) => {
+    const box = nx.parentElement; if (!box || box.querySelector(".bdpause")) return;
+    const held = !nx.classList.contains("auto");
+    nx.insertAdjacentHTML("afterend", `<div class="bdpause${held ? " held" : ""}"><button type="button" data-bd="pause">${held ? "✋ متوقف است — هر وقت آماده بودی «بعدی» را بزن" : "✋ صبر کن تا بخوانم"}</button><label><input type="checkbox" data-bd="autooff"${bdAutoOff() ? " checked" : ""}> همیشه صبر کن (بعدی خودکار نیاید)</label></div>`);
+  });
+}
+function bdHoldAuto(msg) {
+  clearTimeout(BD.auto);
+  $$("#bdApp .bdbtn.next.auto").forEach((b) => { b.classList.remove("auto", "hold"); b.querySelector("i")?.remove(); });
+  $$("#bdApp .bdpause").forEach((p) => { p.classList.add("held"); const b = p.querySelector("button"); if (b) b.textContent = msg || "✋ متوقف است — هر وقت آماده بودی «بعدی» را بزن"; });
+}
+const bdAutoNext95 = bdAutoNext;
+bdAutoNext = function (ms) {
+  if (bdAutoOff()) { requestAnimationFrame(() => { bdHoldAuto(); bdPauseUI(); bdHoldAuto(); }); return; }
+  bdAutoNext95(ms);
+  requestAnimationFrame(bdPauseUI);
+};
+document.addEventListener("click", (e) => {
+  const p = e.target.closest && e.target.closest("#bdApp [data-bd=pause]");
+  if (p) { e.stopPropagation(); bdHoldAuto(); bdSnd("tap"); return; }
+}, true);
+document.addEventListener("change", (e) => {
+  const c = e.target.closest && e.target.closest("#bdApp [data-bd=autooff]"); if (!c) return;
+  const b = bdSt(); b.autoOff = c.checked; bdSave();
+  $$("#bdApp [data-bd=autooff]").forEach((x) => (x.checked = c.checked));
+  if (c.checked) bdHoldAuto();
+  bdFlash(c.checked ? "از این به بعد بعد از جواب صبر می‌کنم تا «بعدی» را بزنی" : "بعد از جواب درست، ۵ ثانیه بعد خودکار می‌روم", 1800);
+}, true);
+/* touching the explanation, the grammar card or the grammar drawer also stops the countdown */
+document.addEventListener("pointerdown", (e) => {
+  if (!BD.answered || !$("#bdApp .bdbtn.next.auto")) return;
+  if (e.target.closest && e.target.closest("#bdApp .bdres, #bdApp .bdside, #bdApp .grbox, #bdApp .gqdrawer, #bdApp .gqchip, #bdApp .kjr")) bdHoldAuto("✋ متوقف شد چون داری می‌خوانی — «بعدی» را بزن");
+}, true);
+const gqOpen95 = gqOpen;
+gqOpen = function (k) { gqOpen95(k); if (BD.answered && GQ.open) bdHoldAuto("✋ متوقف شد — جدول گرامر باز است"); };
+
+window.__nb = { bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
