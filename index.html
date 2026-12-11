@@ -2135,6 +2135,9 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .bdpause label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .bdpause input{width:18px;height:18px}
 .bdapp:has(.bdside.on):not(.gqpinside) .bdfoot .bdpause{display:none}
+.bxtop{position:sticky;top:-20px;z-index:3;margin:-20px -22px 12px;padding:12px 16px 10px;background:var(--panel);border-bottom:1px solid rgba(0,0,0,.08);display:flex;justify-content:flex-start;border-radius:22px 22px 0 0}
+.bxtop .bxback{margin:0;padding:9px 18px;font-size:15px;display:inline-flex;align-items:center;gap:6px}
+.bxtop .bxar{font-size:18px;line-height:1}
 </style>
 
 <div class="app" id="app">
@@ -20275,7 +20278,22 @@ bdExtra = function (it) {
   return `<span class="bdextra"><span class="ln"><b dir="ltr">${esc(it.w)}-</b> = ${esc(q ? q[2] : it.fa)}</span><span class="ln grnote">هر معنی با یک مثال:<br><span dir="ltr">${esc(ex).replace(/ · /g, "</span><br><span dir=\"ltr\">")}</span></span></span>`;
 };
 
-window.__nb = { BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r98: «برگرد به فید» always at the top of every sheet ---- */
+function bxTop(s) {
+  if (!s || !s.classList || !s.classList.contains("bdsheet") || s.dataset.bxtop) return;
+  const inn = s.querySelector(".bdsheetin") || s.firstElementChild; if (!inn) return;
+  const olds = [...inn.querySelectorAll('[data-bds="x"]')].filter((b) => /برگرد به فید/.test(b.textContent));
+  if (!olds.length) return;
+  s.dataset.bxtop = "1";
+  olds.forEach((b) => { const row = b.parentElement; b.remove(); if (row && row !== inn && row.classList.contains("bdrow") && !row.children.length) row.remove(); });
+  const bar = document.createElement("div"); bar.className = "bxtop";
+  bar.innerHTML = `<button type="button" class="bdbtn pri bxback" data-bds="x"><span class="bxar">→</span> برگرد به فید</button>`;
+  inn.prepend(bar); inn.scrollTop = 0;
+}
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.classList.contains("bdsheet")) bxTop(n); else if (n.querySelector) n.querySelectorAll(".bdsheet").forEach(bxTop); } })
+  .observe(document.documentElement, { childList: true, subtree: true });
+
+window.__nb = { bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
