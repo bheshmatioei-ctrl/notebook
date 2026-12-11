@@ -2177,6 +2177,31 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .xaex .xade{font-size:15px!important;line-height:1.5!important;font-weight:600!important}
 .xaex .xafa,.xaex .mut{color:var(--muted)!important;font-size:13px!important}
 .xaex .xa1{color:#c2410c!important}
+.sbtag{display:inline-block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.bdword.sbsent{font-size:22px;line-height:1.5}
+.sbv{color:#c2410c}
+.sbgap{display:inline-block;min-width:64px;text-align:center}
+.sbsec{margin:6px 0 16px;text-align:start}
+.sbsec h4{margin:4px 0}
+.sbsec h4 small{font-weight:500;color:var(--muted);font-size:12px}
+.sbtile{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,#c2410c 35%,transparent);background:color-mix(in srgb,#c2410c 7%,var(--hover));margin-top:8px}
+.sbt1{display:flex;align-items:center;gap:10px}
+.sbt1 span{display:flex;flex-direction:column}
+.sbt1 small{font-size:12px;color:var(--muted)}
+.sbtile .xabar{width:100%}
+.sbt2{display:flex;gap:8px;flex-wrap:wrap}
+.sbt2 .bdbtn{margin:0}
+.sbblock{text-align:start;margin:10px 0;border-radius:12px;background:var(--hover);padding:8px 10px}
+.sbhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:4px}
+.sbhead b{font-size:16px}
+.sblv{font-size:11px;padding:1px 6px;border-radius:6px;background:color-mix(in srgb,var(--muted) 20%,transparent)}
+.sbfa{font-size:13px;color:var(--muted)}
+.sbrow{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--muted) 15%,transparent)}
+.sbrow.on{background:color-mix(in srgb,#c2410c 10%,transparent);border-radius:8px}
+.sbde{font-size:15px;font-weight:500}
+.sbfa2{font-size:13px;color:var(--muted)}
+.xaex .sbde{font-size:14px!important;color:var(--ink)!important}
+.xaex .sbfa2,.xaex .sbfa{color:var(--muted)!important;font-size:12.5px!important}
 </style>
 
 <div class="app" id="app">
@@ -18443,7 +18468,7 @@ function bdSheet(k) {
       ${nr ? `<p class="mut">تا درجهٔ ${esc(nr[1])}: ${num(nr[0] - b.total)} آجر دیگر</p>` : ""}
       <h4>خیابان من</h4><div class="bdstreet">${b.done.length ? b.done.map((d) => { const x = BD_BUILD.find((y) => y.k === d.k); return x ? `<span title="${esc(x.fa)}">${bdSvg(x, bdBuildBricks(x), true)}</span>` : ""; }).join("") : `<span class="mut">اولین ساختمان را تمام کن تا اینجا بنشیند</span>`}</div>
       <div class="bdstats"><span><b>${num(b.total)}</b>آجر کل</span><span><b>${num(b.streak.n)}</b>🔥 روز</span><span><b>${num(b.best)}</b>بهترین کمبو</span><span><b>${num(learned)}</b>واژهٔ جاافتاده</span><span><b>${num(seen)}</b>دیده‌شده</span></div>
-      <div class="bdrow"><button type="button" class="bdbtn ghost" data-bds="bsk">📘 Berufssprachkurs B1 (${num(bskPacks().length)})</button><button type="button" class="bdbtn ghost" data-bds="verbs"><span dir="ltr">Präfixverben</span> (${num(b.vDone.length)}/${num(BD_VB.length)})</button><button type="button" class="bdbtn ghost" data-bds="fw"><span dir="ltr">Funktionswörter</span></button><button type="button" class="bdbtn ghost" data-bds="kj"><span dir="ltr">Konjunktionen</span></button><button type="button" class="bdbtn ghost" data-bds="aad">💬 <span dir="ltr">Alltagsdeutsch</span> (${num(aadItems().filter(aadSeen).length)}/${num(aadItems().length)})</button><button type="button" class="bdbtn ghost" data-bds="fams">🏛 خانواده‌ها (${num(b.famDone.length)}/${num(BD_FAM.length)})</button><button type="button" class="bdbtn ghost" data-bds="hearts">♥ نگه‌داشته‌ها (${num(b.hearts.length)})</button><button type="button" class="bdbtn ghost" data-bds="set">⚙ تنظیمات</button><button type="button" class="bdbtn pri" data-bds="x">برگرد به فید</button></div>`;
+      <div class="bdrow"><button type="button" class="bdbtn ghost" data-bds="bsk">📘 Berufssprachkurs B1 (${num(bskPacks().length)})</button><button type="button" class="bdbtn ghost" data-bds="verbs"><span dir="ltr">Präfixverben</span> (${num(b.vDone.length)}/${num(BD_VB.length)})</button><button type="button" class="bdbtn ghost" data-bds="fw"><span dir="ltr">Funktionswörter</span></button><button type="button" class="bdbtn ghost" data-bds="kj"><span dir="ltr">Konjunktionen</span></button><button type="button" class="bdbtn ghost" data-bds="aad">💬 <span dir="ltr">Alltagsdeutsch</span> (${num(aadItems().filter(aadSeen).length + sbItems().filter(sbSeen).length)}/${num(aadItems().length + sbItems().length)})</button><button type="button" class="bdbtn ghost" data-bds="fams">🏛 خانواده‌ها (${num(b.famDone.length)}/${num(BD_FAM.length)})</button><button type="button" class="bdbtn ghost" data-bds="hearts">♥ نگه‌داشته‌ها (${num(b.hearts.length)})</button><button type="button" class="bdbtn ghost" data-bds="set">⚙ تنظیمات</button><button type="button" class="bdbtn pri" data-bds="x">برگرد به فید</button></div>`;
   }
   if (k === "tasks") {
     h = `<h3>📋 سفارش کار امروز <small dir="ltr">Bauauftrag</small></h3><div class="bdtasks">${Object.entries(b.day.tasks).map(([t, v]) => { const [l, need] = BD_TASKS[t], d = v >= need; return `<div class="bdtask ${d ? "done" : ""}"><span>${d ? "✓" : "○"} ${num(need)} ${esc(l)}</span><span class="bdbar"><i style="--p:${Math.round((100 * Math.min(v, need)) / need)}"></i></span><b>${num(Math.min(v, need))}/${num(need)}</b></div>`; }).join("")}</div>
@@ -20426,7 +20451,7 @@ bdSheet = function (k) {
     <div class="xademo" dir="ltr"><span class="s0">Das ist gut.</span><span class="ar">→</span><span class="s1">Das ist super.</span><span class="ar">→</span><span class="s2">Das ist der Hammer!</span></div>
     <div class="xaleg"><span class="bdreg n">${esc(BD_REG.n)}</span> همه‌جا · <span class="bdreg u">${esc(BD_REG.u)}</span> با دوست و همکار · <span class="bdreg f">${esc(BD_REG.f)}</span> اداره و جلسه · <span class="bdreg d">${esc(BD_REG.d)}</span> مواظب باش</div>
     <div class="xagrid">${tiles}</div>
-    <button type="button" class="bdgo2" data-bds="aadgo" data-g="">▶ همه با هم</button></div>`;
+    <button type="button" class="bdgo2" data-bds="aadgo" data-g="">▶ همه با هم</button><button type="button" class="bdbtn ghost" data-bds="x">برگرد به فید</button></div>`;
   $("#bdApp").append(s);
 };
 const bdSheetAct99 = bdSheetAct;
@@ -20437,7 +20462,134 @@ bdSheetAct = function (k, el) {
 };
 document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-bdh=aad]"); if (!a) return; e.preventDefault(); bdOpen(); bdSheet("aad"); });
 
-window.__nb = { aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r100: Satzbank — verb sentence banks inside Alltagsdeutsch ---- */
+const SB_BANKS = [{"id": "001", "title": "Alltag – Satzbank 001", "verbs": [["pendeln", "B1", "رفت‌وآمد منظم بین دو محل", [["001", "Ich *pendle* täglich nach Berlin.", "هر روز به برلین رفت‌وآمد می‌کنم."], ["002", "Ich *pendle* mit der Bahn.", "با قطار رفت‌وآمد منظم دارم."], ["003", "Ich *pendle* zwischen zwei Städten.", "بین دو شهر مرتب رفت‌وآمد می‌کنم."]]], ["nachvollziehen", "B2", "درک منطق یا دلیل یک موضوع", [["004", "Ich kann deine Reaktion *nachvollziehen*.", "می‌توانم دلیل واکنش تو را درک کنم."], ["005", "Ich kann das gut *nachvollziehen*.", "می‌توانم منطق این موضوع را خوب درک کنم."], ["006", "Ich kann seine Entscheidung nicht *nachvollziehen*.", "نمی‌توانم منطق تصمیم او را درک کنم."]]], ["verkraften", "B2", "تحمل فشار یا کنار آمدن با پیامد ناخوشایند", [["007", "Ich *verkrafte* die Hitze schlecht.", "گرما را به‌سختی تحمل می‌کنم."], ["008", "Ich *verkrafte* den Verlust noch nicht.", "هنوز نتوانسته‌ام با این فقدان کنار بیایم."], ["009", "Ich *verkrafte* solche Belastungen kaum.", "به‌سختی چنین فشارهایی را تحمل می‌کنم."]]], ["durchhalten", "B1", "ادامه دادن با وجود سختی", [["010", "Ich *halte* noch eine Stunde *durch*.", "یک ساعت دیگر دوام می‌آورم."], ["011", "Ich muss bis morgen *durchhalten*.", "باید تا فردا طاقت بیاورم."], ["012", "Ich habe trotz Schmerzen *durchgehalten*.", "با وجود درد دوام آوردم."]]], ["abweichen", "B2", "فاصله گرفتن از مسیر، برنامه یا معیار", [["013", "Ich *weiche* vom ursprünglichen Plan *ab*.", "از برنامه اولیه فاصله می‌گیرم."], ["014", "Ich *weiche* ungern von Gewohnheiten *ab*.", "به‌سختی از عادت‌هایم فاصله می‌گیرم."], ["015", "Ich bin von der Route *abgewichen*.", "از مسیر تعیین‌شده خارج شدم."]]], ["abwägen", "B2", "سنجیدن جوانب پیش از تصمیم", [["016", "Ich *wäge* Vor- und Nachteile *ab*.", "مزایا و معایب را سبک‌سنگین می‌کنم."], ["017", "Ich muss beide Möglichkeiten *abwägen*.", "باید هر دو گزینه را بسنجم."], ["018", "Ich habe die Risiken sorgfältig *abgewogen*.", "خطرات را با دقت سنجیده‌ام."]]], ["aufbringen", "B2", "فراهم کردن پول، انرژی یا صبر لازم", [["019", "Ich kann das Geld nicht *aufbringen*.", "نمی‌توانم پول لازم را فراهم کنم."], ["020", "Ich muss mehr Geduld *aufbringen*.", "باید صبر بیشتری از خود نشان دهم."], ["021", "Ich kann dafür keine Kraft *aufbringen*.", "نمی‌توانم برای این کار انرژی لازم را پیدا کنم."]]], ["zurechtkommen", "B1", "از عهده شرایط برآمدن", [["022", "Ich *komme* allein gut *zurecht*.", "به‌تنهایی به‌خوبی از عهده امور برمی‌آیم."], ["023", "Ich *komme* mit wenig Geld *zurecht*.", "با پول کم از عهده زندگی برمی‌آیم."], ["024", "Ich *komme* damit nicht *zurecht*.", "نمی‌توانم با این شرایط کنار بیایم."]]], ["sich gewöhnen", "B1", "عادت کردن تدریجی به چیزی", [["025", "Ich *gewöhne* mich an die Kälte.", "دارم به سرما عادت می‌کنم."], ["026", "Ich muss mich daran *gewöhnen*.", "باید به آن عادت کنم."], ["027", "Ich habe mich ans Alleinsein *gewöhnt*.", "به تنها بودن عادت کرده‌ام."]]], ["sich überwinden", "B2", "غلبه بر مقاومت یا ترس درونی", [["028", "Ich muss mich zum Sport *überwinden*.", "باید بر بی‌میلی خود به ورزش غلبه کنم."], ["029", "Ich konnte mich endlich *überwinden*.", "بالاخره توانستم بر مقاومت درونی‌ام غلبه کنم."], ["030", "Ich kann mich dazu nicht *überwinden*.", "نمی‌توانم خودم را به انجام آن راضی کنم."]]], ["aufschieben", "B1", "به تعویق انداختن آگاهانه", [["031", "Ich *schiebe* den Zahnarzttermin *auf*.", "وقت دندان‌پزشکی را به تعویق می‌اندازم."], ["032", "Ich will das nicht länger *aufschieben*.", "نمی‌خواهم آن را بیشتر به تعویق بیندازم."], ["033", "Ich habe den Einkauf *aufgeschoben*.", "خرید را به وقت دیگری موکول کردم."]]], ["nachholen", "B1", "جبران کاری که قبلاً انجام نشده", [["034", "Ich *hole* den Schlaf am Wochenende *nach*.", "آخر هفته کمبود خوابم را جبران می‌کنم."], ["035", "Ich muss das Training *nachholen*.", "باید تمرین ازدست‌رفته را جبران کنم."], ["036", "Ich *hole* den Besuch morgen *nach*.", "دیدار انجام‌نشده را فردا جبران می‌کنم."]]], ["einschätzen", "B2", "برآورد یا ارزیابی تقریبی", [["037", "Ich kann die Lage schlecht *einschätzen*.", "نمی‌توانم وضعیت را درست ارزیابی کنم."], ["038", "Ich *schätze* die Entfernung falsch *ein*.", "فاصله را اشتباه برآورد می‌کنم."], ["039", "Ich kann ihn schwer *einschätzen*.", "به‌سختی می‌توانم شخصیت یا رفتار او را ارزیابی کنم."]]], ["vermeiden", "B1", "جلوگیری از مواجهه یا وقوع چیزی", [["040", "Ich *vermeide* unnötige Ausgaben.", "از هزینه‌های غیرضروری پرهیز می‌کنم."], ["041", "Ich *vermeide* Menschenmengen.", "از جمعیت‌های انبوه دوری می‌کنم."], ["042", "Ich möchte Streit *vermeiden*.", "می‌خواهم از مشاجره جلوگیری کنم."]]], ["verzichten", "B1", "صرف‌نظر کردن آگاهانه", [["043", "Ich *verzichte* heute auf Süßigkeiten.", "امروز از خوردن شیرینی صرف‌نظر می‌کنم."], ["044", "Ich *verzichte* ungern auf Komfort.", "مایل نیستم از آسایش صرف‌نظر کنم."], ["045", "Ich kann darauf *verzichten*.", "می‌توانم از آن صرف‌نظر کنم."]]], ["sich verlassen", "B1", "اعتماد و اتکا کردن به شخص یا چیز", [["046", "Ich *verlasse* mich auf dich.", "به تو اعتماد و اتکا می‌کنم."], ["047", "Ich *verlasse* mich auf mein Gefühl.", "به حس خودم اتکا می‌کنم."], ["048", "Ich kann mich darauf *verlassen*.", "می‌توانم روی آن حساب کنم."]]], ["sich abfinden", "B2", "پذیرفتن واقعیتی نامطلوب و تغییرناپذیر", [["049", "Ich muss mich damit *abfinden*.", "باید این واقعیت نامطلوب را بپذیرم."], ["050", "Ich *finde* mich damit nicht *ab*.", "نمی‌خواهم این وضعیت را بپذیرم."], ["051", "Ich habe mich damit *abgefunden*.", "با این وضعیت ناخواسته کنار آمده‌ام."]]], ["sich erkundigen", "B1", "پرس‌وجو برای کسب اطلاعات", [["052", "Ich *erkundige* mich nach den Preisen.", "درباره قیمت‌ها پرس‌وجو می‌کنم."], ["053", "Ich *erkundige* mich nach den Öffnungszeiten.", "درباره ساعات کاری پرس‌وجو می‌کنم."], ["054", "Ich *erkundige* mich nach freien Plätzen.", "درباره ظرفیت‌های خالی پرس‌وجو می‌کنم."]]], ["besorgen", "A2", "تهیه کردن یا فراهم کردن چیزی", [["055", "Ich *besorge* noch schnell Brot.", "سریع می‌روم نان تهیه کنم."], ["056", "Ich *besorge* dir die Ersatzteile.", "قطعات یدکی را برایت تهیه می‌کنم."], ["057", "Ich muss Medikamente *besorgen*.", "باید دارو تهیه کنم."]]], ["erledigen", "A2", "انجام دادن و به پایان رساندن کاری", [["058", "Ich *erledige* das gleich.", "همین حالا آن کار را انجام می‌دهم."], ["059", "Ich *erledige* alles auf einmal.", "همه کارها را یکجا انجام می‌دهم."], ["060", "Ich habe den Einkauf *erledigt*.", "کار خرید را به پایان رسانده‌ام."]]], ["aufbrauchen", "B1", "مصرف کردن تمام موجودی", [["061", "Ich *brauche* meine Vorräte *auf*.", "تمام ذخایرم را مصرف می‌کنم."], ["062", "Ich habe das Waschmittel *aufgebraucht*.", "مایع لباس‌شویی را تمام کرده‌ام."], ["063", "Ich möchte die Reste *aufbrauchen*.", "می‌خواهم باقی‌مانده‌ها را کاملاً مصرف کنم."]]], ["einteilen", "B1", "تقسیم و مدیریت منابع یا زمان", [["064", "Ich *teile* mir das Geld gut *ein*.", "پولم را به‌خوبی مدیریت و تقسیم می‌کنم."], ["065", "Ich muss meine Zeit besser *einteilen*.", "باید زمانم را بهتر مدیریت کنم."], ["066", "Ich *teile* mir meine Kräfte *ein*.", "انرژی‌ام را طوری تقسیم می‌کنم که کم نیاورم."]]], ["auskommen", "B1", "با امکانات موجود گذران کردن یا سازگار بودن", [["067", "Ich *komme* ohne Auto *aus*.", "بدون خودرو هم از عهده امور برمی‌آیم."], ["068", "Ich *komme* mit meinen Nachbarn gut *aus*.", "با همسایه‌هایم رابطه خوبی دارم."], ["069", "Ich *komme* mit dem Geld *aus*.", "با همین پول زندگی‌ام را می‌گذرانم."]]], ["auffallen", "B1", "جلب توجه کردن یا به چشم آمدن", [["070", "Ich möchte nicht *auffallen*.", "نمی‌خواهم جلب توجه کنم."], ["071", "Ich *falle* mit meiner Jacke *auf*.", "با این کاپشنم جلب توجه می‌کنم."], ["072", "Ich bin dort sofort *aufgefallen*.", "آنجا بلافاصله توجه‌ها را جلب کردم."]]], ["sich verabreden", "A2", "قرار گذاشتن برای دیدار", [["073", "Ich *verabrede* mich mit Freunden.", "با دوستانم قرار ملاقات می‌گذارم."], ["074", "Ich habe mich für morgen *verabredet*.", "برای فردا قرار گذاشته‌ام."], ["075", "Ich möchte mich mit dir *verabreden*.", "می‌خواهم با تو قرار ملاقات بگذارم."]]], ["absagen", "A2", "لغو کردن قرار یا اعلام عدم حضور", [["076", "Ich *sage* das Treffen *ab*.", "ملاقات را لغو می‌کنم."], ["077", "Ich muss leider kurzfristig *absagen*.", "متأسفانه باید در آخرین لحظه اعلام کنم که نمی‌آیم."], ["078", "Ich habe den Termin *abgesagt*.", "قرار را لغو کرده‌ام."]]], ["sich verspäten", "A2", "دیر رسیدن نسبت به زمان مقرر", [["079", "Ich *verspäte* mich um zehn Minuten.", "ده دقیقه دیر می‌رسم."], ["080", "Ich möchte mich nicht *verspäten*.", "نمی‌خواهم دیر برسم."], ["081", "Ich habe mich wegen Staus *verspätet*.", "به دلیل ترافیک دیر رسیدم."]]], ["sich aufraffen", "B2", "با غلبه بر بی‌حالی برای کاری برخاستن", [["082", "Ich *raffe* mich zum Aufräumen *auf*.", "با غلبه بر بی‌حالی شروع به مرتب‌کردن می‌کنم."], ["083", "Ich kann mich kaum *aufraffen*.", "به‌سختی می‌توانم خودم را به حرکت وادار کنم."], ["084", "Ich habe mich endlich *aufgerafft*.", "بالاخره بر بی‌حالی غلبه کردم و دست به کار شدم."]]], ["sich verschätzen", "B2", "اشتباه در برآورد کردن", [["085", "Ich habe mich beim Preis *verschätzt*.", "قیمت را اشتباه برآورد کردم."], ["086", "Ich *verschätze* mich oft bei Entfernungen.", "اغلب در تخمین فاصله اشتباه می‌کنم."], ["087", "Ich habe mich zeitlich *verschätzt*.", "زمان لازم را اشتباه تخمین زدم."]]], ["sich vertun", "B2", "اشتباه کردن در انتخاب یا تشخیص", [["088", "Ich habe mich im Datum *vertan*.", "تاریخ را اشتباه گرفته‌ام."], ["089", "Ich habe mich in der Hausnummer *vertan*.", "شماره ساختمان را اشتباه گرفته‌ام."], ["090", "Ich *vertue* mich manchmal beim Rechnen.", "گاهی در محاسبه اشتباه می‌کنم."]]], ["reklamieren", "B1", "اعتراض به نقص کالا یا خدمات", [["091", "Ich *reklamiere* die beschädigte Ware.", "به دلیل آسیب‌دیدگی کالا اعتراض می‌کنم."], ["092", "Ich möchte den Mangel *reklamieren*.", "می‌خواهم بابت این نقص شکایت کنم."], ["093", "Ich habe die Lieferung *reklamiert*.", "به دلیل مشکل در محموله تحویلی اعتراض کرده‌ام."]]], ["umtauschen", "A2", "تعویض کالای خریداری‌شده", [["094", "Ich möchte die Hose *umtauschen*.", "می‌خواهم شلوار را تعویض کنم."], ["095", "Ich *tausche* das falsche Modell *um*.", "مدل اشتباه را تعویض می‌کنم."], ["096", "Ich habe die Schuhe *umgetauscht*.", "کفش‌ها را تعویض کرده‌ام."]]], ["sich durchsetzen", "B2", "پافشاری مؤثر برای به کرسی نشاندن خواسته", [["097", "Ich muss mich besser *durchsetzen*.", "باید بهتر بتوانم خواسته‌ام را به کرسی بنشانم."], ["098", "Ich habe mich schließlich *durchgesetzt*.", "در نهایت توانستم خواسته‌ام را به کرسی بنشانم."]]], ["entgegenkommen", "B2", "همراهی و انعطاف در برابر خواسته دیگری", [["099", "Ich *komme* dir beim Preis *entgegen*.", "در مورد قیمت با تو راه می‌آیم."], ["100", "Ich kann dir zeitlich *entgegenkommen*.", "می‌توانم در تعیین زمان با تو انعطاف نشان دهم."]]]]}];
+let SB_ITEMS = null;
+const sbPlain = (d) => d.replace(/\*/g, "");
+function sbShape(d) {
+  const parts = [...d.matchAll(/\*([^*]+)\*/g)].map((m) => m[1]);
+  if (parts.length === 2) return "sep";
+  if (/^Ich (habe|bin) /.test(d)) return /^Ich bin /.test(d) ? "pps" : "pp";
+  if (/^Ich (kann|muss|möchte|will|konnte|darf|soll) /.test(d)) return "inf";
+  return "fin";
+}
+function sbItems() {
+  if (SB_ITEMS) return SB_ITEMS;
+  SB_ITEMS = [];
+  for (const bk of SB_BANKS) bk.verbs.forEach(([v, lv, fa, sents], vi) => {
+    const lvl = lv === "B2" ? 3 : 2, g = "sb" + bk.id;
+    SB_ITEMS.push({ id: "sv:" + bk.id + ":" + v, t: "sv", g, bank: bk.id, vi, w: v, cefr: lv, fa, th: "aad", lv: lvl });
+    for (const [n, d, sfa] of sents) {
+      const parts = [...d.matchAll(/\*([^*]+)\*/g)].map((m) => m[1]);
+      SB_ITEMS.push({ id: "sb:" + bk.id + ":" + n, t: "sb", g, bank: bk.id, vi, n, verb: v, cefr: lv, vfa: fa, dm: d, w: sbPlain(d), fa: sfa, parts, shape: sbShape(d), th: "aad", lv: lvl });
+    }
+  });
+  return SB_ITEMS;
+}
+const bdItems100 = bdItems;
+bdItems = function () { if (BD_ITEMS) return BD_ITEMS; const out = bdItems100(); for (const x of sbItems()) out.push(x); return out; };
+const sbSeen = (it) => { const s = bdSt().it[it.id]; return !!(s && s[3] > 0); };
+function sbPick(bank) {
+  const b = bdSt(), now = Date.now(), recent = new Set(BD.hist.slice(-8));
+  const all = sbItems().filter((x) => !bank || x.bank === bank);
+  let P = all.filter((x) => !recent.has(x.id) && !(b.it[x.id] && b.it[x.id][0] >= 6 && b.it[x.id][1] > now));
+  if (!P.length) P = all.filter((x) => !recent.has(x.id)); if (!P.length) P = all;
+  const due = P.filter((x) => { const s = b.it[x.id]; return s && s[0] > 0 && s[1] <= now; });
+  // new material goes verb by verb: first the verb card, then its sentences
+  const fresh = P.filter((x) => !b.it[x.id]), minV = Math.min(...fresh.map((x) => x.vi)), freshV = fresh.filter((x) => x.vi <= minV + 1);
+  return due.length && Math.random() < 0.7 ? bdPick(due) : freshV.length ? bdPick(freshV.filter((x) => x.t === "sv").length ? freshV.filter((x) => x.t === "sv") : freshV) : bdPick(P);
+}
+function sbKind(it) {
+  const box = (bdSt().it[it.id] || [0])[0];
+  if (it.t === "sv") return box >= 1 ? bdPick(["svmean", "svrev"]) : "svmean";
+  if (it.shape === "pps") return box >= 1 ? "sbfa" : "sbde";
+  return bdPick(box >= 1 ? ["sbgap", "sbgap", "sbfa"] : ["sbde", "sbgap"]);
+}
+const aadPick100 = aadPick;
+aadPick = function (g) {
+  if (g && g.startsWith("sb")) return sbPick(g.slice(2));
+  if (!g && Math.random() < 0.5) return sbPick(null);
+  return aadPick100(g);
+};
+const aadKind100 = aadKind;
+aadKind = function (it) { return it.t === "sv" || it.t === "sb" ? sbKind(it) : aadKind100(it); };
+const bdNext100 = bdNext;
+bdNext = function () {
+  const c = bdNext100();
+  if ((c.item.t === "sv" || c.item.t === "sb") && !(c.kind || "").match(/^s[vb]/)) c.kind = sbKind(c.item);
+  return c;
+};
+const sbHtml = (d) => esc(d).replace(/\*([^*]+)\*/g, "<b class=\"sbv\">$1</b>");
+const sbGapHtml = (d) => esc(d).replace(/\*([^*]+)\*/g, "<span class=\"bdgap sbgap\">?</span>");
+const sbForm = (it) => it.parts.join(" … ");
+function sbOthers(it, f) { return bdShuffle(sbItems().filter((x) => x.t === it.t && x.bank === it.bank && x.vi !== it.vi && f(x))); }
+const bdCardHtml100 = bdCardHtml;
+bdCardHtml = function (c) {
+  const it = c.item; if (it.t !== "sv" && it.t !== "sb") return bdCardHtml100(c);
+  const btns = (list, de) => `<div class="bdopts"${de ? ' dir="ltr"' : ""}>${list.map(([v, t]) => `<button type="button" class="bdopt${de ? " de" : ""}" data-ans="${esc(v)}">${t}</button>`).join("")}</div>`;
+  const tag = `<span class="sbtag">📚 Satzbank ${esc(it.bank)} · <b dir="ltr">${esc(it.cefr)}</b></span>`;
+  if (it.t === "sv") {
+    const mine = bdFaToks(it.fa), oth = sbOthers(it, (x) => ![...bdFaToks(x.fa)].some((w) => mine.has(w))).slice(0, 3), opts = bdShuffle([it, ...oth]);
+    if (c.kind === "svrev") return bdTop(c, "کدام فعل؟") + `<div class="bdq">${tag}<div class="bdword fa">${esc(it.fa)}</div></div>` + btns(opts.map((x) => [x.id, `<span dir="ltr">${esc(x.w)}</span>`]), true);
+    return bdTop(c, "فعل یعنی چه؟") + `<div class="bdq">${tag}<div class="bdword" dir="ltr">${esc(it.w)}</div><button type="button" class="bdspk" data-bd="say" aria-label="بشنو">🔊</button></div>` + btns(opts.map((x) => [x.id, esc(x.fa)]));
+  }
+  if (c.kind === "sbgap") {
+    const seen = new Set([sbForm(it)]), dis = [];
+    for (const x of sbOthers(it, (x) => x.shape === it.shape)) { const f = sbForm(x); if (!seen.has(f)) { seen.add(f); dis.push([ "x:" + f, esc(f)]); } if (dis.length === 3) break; }
+    return bdTop(c, "کدام فعل جا می‌افتد؟") + `<div class="bdq">${tag}<div class="bdword sbsent" dir="ltr">${sbGapHtml(it.dm)}</div><div class="bdfa">${esc(it.fa)}</div></div>`
+      + btns(bdShuffle([[it.id, esc(sbForm(it))], ...dis]), true);
+  }
+  if (c.kind === "sbfa") {
+    const oth = sbOthers(it, (x) => x.shape === it.shape || x.parts.length === it.parts.length).slice(0, 3), opts = bdShuffle([it, ...oth]);
+    return bdTop(c, "به آلمانی کدام است؟") + `<div class="bdq">${tag}<div class="bdword fa">${esc(it.fa)}</div></div>` + btns(opts.map((x) => [x.id, esc(x.w)]), true);
+  }
+  const mine = bdFaToks(it.fa), oth = sbOthers(it, (x) => true).filter((x) => [...bdFaToks(x.fa)].filter((w) => mine.has(w)).length < 2).slice(0, 3), opts = bdShuffle([it, ...oth]);
+  return bdTop(c, "جمله یعنی چه؟") + `<div class="bdq">${tag}<div class="bdword sbsent" dir="ltr">${sbHtml(it.dm)}</div><button type="button" class="bdspk" data-bd="say" aria-label="بشنو">🔊</button></div>` + btns(opts.map((x) => [x.id, esc(x.fa)]));
+};
+function sbVerbBlock(bank, vi, hi) {
+  const bk = SB_BANKS.find((x) => x.id === bank), [v, lv, fa, sents] = bk.verbs[vi];
+  return `<div class="sbblock"><div class="sbhead"><b dir="ltr">${esc(v)}</b> <span class="sblv">${esc(lv)}</span><span class="sbfa">${esc(fa)}</span></div>
+    ${sents.map(([n, d, sfa]) => `<div class="sbrow${hi === n ? " on" : ""}"><button type="button" class="bdic" data-bds="say" data-say="${esc(sbPlain(d))}" aria-label="بشنو">🔊</button><div><div dir="ltr" class="sbde">${sbHtml(d)}</div><div class="sbfa2">${esc(sfa)}</div></div></div>`).join("")}</div>`;
+}
+const SB_SHAPE = { fin: "فعل صرف‌شده در جایگاه ۲", sep: "فعل جداشدنی: تکهٔ اول جایگاه ۲، پیشوند آخر جمله", inf: "بعد از فعل کمکی (kann/muss/möchte…) مصدر می‌رود آخر جمله", pp: "Perfekt با haben: اسم مفعول آخر جمله", pps: "Perfekt با sein (حرکت/تغییر حالت): اسم مفعول آخر جمله" };
+const bdExtra100 = bdExtra;
+bdExtra = function (it) {
+  if (it.t === "sv") return `<div class="xaex">${sbVerbBlock(it.bank, it.vi)}</div>`;
+  if (it.t === "sb") return `<div class="xaex"><div class="xarow">🧩 ${esc(SB_SHAPE[it.shape])}</div>${sbVerbBlock(it.bank, it.vi, it.n)}</div>`;
+  return bdExtra100(it);
+};
+/* sheet: bank tiles under the twelve situations, and a reading view */
+const bdSheet100 = bdSheet;
+bdSheet = function (k) {
+  if (k && k.startsWith("sbview:")) {
+    const id = k.slice(7), bk = SB_BANKS.find((x) => x.id === id); if (!bk) return;
+    $("#bdApp .bdsheet")?.remove();
+    const s = document.createElement("div"); s.className = "bdsheet"; s.dataset.k = "sbview";
+    s.innerHTML = `<div class="bdsheetin xasheet sbview"><h3>📚 <span dir="ltr">${esc(bk.title)}</span></h3><p class="mut">${num(bk.verbs.length)} فعل · ${num(bk.verbs.reduce((a, v) => a + v[3].length, 0))} جمله. بخش پررنگ همان فعل است.</p>
+      ${bk.verbs.map((_, i) => sbVerbBlock(id, i)).join("")}
+      <div class="bdrow"><button type="button" class="bdgo2" data-bds="aadgo" data-g="sb${esc(id)}">▶ تمرین همین بانک</button><button type="button" class="bdbtn ghost" data-bds="aad">↩ Alltagsdeutsch</button><button type="button" class="bdbtn ghost" data-bds="x">برگرد به فید</button></div></div>`;
+    $("#bdApp").append(s); return;
+  }
+  bdSheet100(k);
+  if (k !== "aad") return;
+  const inn = $("#bdApp .xasheet"); if (!inn) return;
+  const tiles = SB_BANKS.map((bk) => {
+    const its = sbItems().filter((x) => x.bank === bk.id), n = its.filter(sbSeen).length;
+    return `<div class="sbtile"><div class="sbt1"><span class="xaemo">📚</span><span><b dir="ltr">${esc(bk.title)}</b><small>${num(bk.verbs.length)} فعل · ${num(its.length - bk.verbs.length)} جمله</small></span></div>
+      <span class="xabar"><i style="width:${Math.round((100 * n) / its.length)}%"></i></span><span class="xan">${num(n)}/${num(its.length)}</span>
+      <div class="sbt2"><button type="button" class="bdbtn pri" data-bds="aadgo" data-g="sb${esc(bk.id)}">▶ تمرین</button><button type="button" class="bdbtn ghost" data-bds="sbview" data-b="${esc(bk.id)}">📖 فهرست جمله‌ها</button></div></div>`;
+  }).join("");
+  const sec = document.createElement("div"); sec.className = "sbsec";
+  sec.innerHTML = `<h4>بانک جمله‌ها <small dir="ltr">Satzbank</small></h4><p class="mut">فعل‌های پرکاربرد روزمره، هر کدام با سه جملهٔ «Ich …»: اول معنی فعل، بعد جمله‌ها.</p>${tiles}`;
+  inn.querySelector(".xagrid")?.before(sec);
+};
+const bdSheetAct100 = bdSheetAct;
+bdSheetAct = function (k, el) {
+  if (k === "sbview") { bdSheet("sbview:" + el.dataset.b); return; }
+  return bdSheetAct100(k, el);
+};
+
+window.__nb = { sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
