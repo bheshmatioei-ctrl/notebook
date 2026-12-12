@@ -2273,6 +2273,35 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .wzse{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:2px}
 .wzse span{font-weight:500}
 @keyframes bdShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.bdside:has(.wzex2),.bdside:has(.wzex){top:10px!important;bottom:10px!important;transform:none!important;overflow-y:auto;justify-content:flex-start;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.bdside:has(.wzex2) .bdres{padding:12px 14px!important;gap:6px!important;font-size:19px!important}
+.bdside:has(.wzex2) .bdbtn.next{min-height:54px!important;font-size:18px!important;flex:none}
+.wzex2{display:flex;flex-direction:column;gap:10px;width:100%;text-align:start;color:var(--ink)}
+.wzex2 *{font-size:inherit}
+.wzh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.wzhw{font-size:22px!important;font-weight:700}
+.wzhp{font-size:13px!important;color:var(--muted)}
+.wzsl2{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;counter-reset:wz}
+.wzsl2 li{counter-increment:wz;position:relative;padding:8px 10px 8px 10px;padding-inline-start:34px;border-radius:12px;background:var(--hover)}
+.wzsl2 li::before{content:counter(wz);position:absolute;inset-inline-start:9px;top:9px;width:18px;height:18px;border-radius:50%;background:#0f766e;color:#fff;font-size:11px!important;font-weight:700;display:flex;align-items:center;justify-content:center}
+.wzl{display:flex;flex-direction:column;line-height:1.45}
+.wzl b{font-size:15px!important;font-weight:700}
+.wzl span{font-size:12.5px!important;color:var(--muted)}
+.wze{display:flex;align-items:center;gap:6px;margin-top:4px;direction:ltr;justify-content:flex-start}
+.wze span{font-size:14px!important;font-weight:500;line-height:1.4}
+.wzsay{width:28px!important;height:28px!important;min-width:28px;font-size:14px!important;padding:0!important}
+.wzc{font-size:13px!important;color:var(--muted);line-height:1.6}
+.wzu{padding:6px 10px;border-radius:12px;border:1px dashed var(--line)}
+.wzu small{display:block;font-size:12.5px!important;color:var(--muted);margin-top:2px}
+.wzn{font-size:12.5px!important;color:var(--muted);line-height:1.6}
+.wzft{font-size:12px!important;color:var(--muted);margin-bottom:4px}
+.wzfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.wzfg span{display:flex;flex-direction:column;padding:5px 8px;border-radius:10px;background:var(--hover);line-height:1.35;min-width:0}
+.wzfg b{font-size:13.5px!important;font-weight:700;direction:ltr;text-align:left}
+.wzfg small{font-size:11.5px!important;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wzex2 .wzflag{font-size:12px!important;align-self:flex-start}
+.bdpause.held > button{display:none}
+.bdside:has(.wzex2) .bdpause{margin:0}
 </style>
 
 <div class="app" id="app">
@@ -20995,7 +21024,26 @@ wzExtra = function (it) {
   </div>`;
 };
 
-window.__nb = { wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r104: tidy Wortschatz answer panel ---- */
+const wzExtra104 = wzExtra;
+wzExtra = function (it) {
+  if (!it.s || !it.s.length) return wzExtra104(it);
+  const c = BD.cur && BD.cur.item === it ? BD.cur : null, sibs = wzSibs(it).slice(0, 6);
+  const exs = new Set(it.s.map((x) => (x[2] || "").toLowerCase().replace(/[.!?]/g, "").trim()));
+  const us = it.u.filter(([d]) => !exs.has(d.toLowerCase().replace(/[.!?]/g, "").trim()));
+  const say = (t) => `<button type="button" class="bdic wzsay" data-bds="say" data-say="${esc(t)}" aria-label="بشنو">🔊</button>`;
+  return `<div class="wzex2">
+    ${it.pl ? `<div class="wzh"><span class="wzhp">جمع:</span><span class="wzhp" dir="ltr">die ${esc(it.pl.split("؛")[0])}</span></div>` : ""}
+    <ol class="wzsl2">${it.s.map(([lab, ctx, de]) => `<li><div class="wzl"><b>${esc(lab)}</b>${ctx ? `<span>${esc(ctx)}</span>` : ""}</div>${de ? `<div class="wze" dir="ltr">${say(de)}<span>${esc(de)}</span></div>` : ""}</li>`).join("")}</ol>
+    ${it.c ? `<div class="wzc">💡 ${esc(it.c)}</div>` : ""}
+    ${us.map(([d, f]) => `<div class="wzu"><div class="wze" dir="ltr">${say(d)}<span>${esc(d)}</span></div><small>${esc(f)}</small></div>`).join("")}
+    ${it.dual || it.note ? `<div class="wzn">📌 ${esc([it.dual, it.note].filter(Boolean).join(" — "))}</div>` : ""}
+    ${sibs.length ? `<div class="wzf"><div class="wzft">هم‌خانواده</div><div class="wzfg">${sibs.map((y) => `<span><b dir="ltr">${esc(y.w)}</b><small>${esc(y.s && y.s[0] ? y.s[0][0] : y.m[0])}</small></span>`).join("")}</div></div>` : ""}
+    ${c && c.wzopts ? `<button type="button" class="wzflag" data-wzflag>⚑ گزینه‌ای اشتباه حساب شد؟</button>` : ""}
+  </div>`;
+};
+
+window.__nb = {  wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
