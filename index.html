@@ -21043,7 +21043,30 @@ wzExtra = function (it) {
   </div>`;
 };
 
-window.__nb = {  wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r105: «یادم نیامد» also works after answering — "I got it, but by luck" ---- */
+document.addEventListener("click", (e) => {
+  const f = e.target.closest && e.target.closest("#bdApp .bdcard:not(.out) [data-bd=forgot]");
+  if (!f || !BD.answered || !BD.cur) return;
+  e.stopPropagation(); e.preventDefault();
+  const c = BD.cur, it = c.item, b = bdSt(), s = b.it[it.id];
+  if (c.lateWeak) return;
+  c.lateWeak = true;
+  if (s) { s[0] = Math.min(s[0], 1); s[1] = Date.now() + 10 * 60 * 1000; bdSave(); }
+  if (it.t === "wz" && typeof WZ_RETRY !== "undefined") WZ_RETRY.push({ n: it.n, at: BD.cardN + 3 });
+  f.classList.add("on"); f.classList.remove("pop"); void f.offsetWidth; f.classList.add("pop");
+  f.textContent = "🤔 ثبت شد ✓ — زود دوباره می‌آید";
+  bdSnd("tap"); bdFlash("🤔 ثبت شد — این کارت چند کارت بعد دوباره می‌آید", 1500);
+  if (typeof ugoTalk === "function") ugoTalk(["Kein Problem!", "اشکالی ندارد، تکرار می‌کنیم."], 1800);
+}, true);
+const bdResult105 = bdResult;
+bdResult = function (ok, kind) {
+  const r = bdResult105(ok, kind);
+  const fix = () => $$("#bdApp .bdcard:not(.out) .bdforgot").forEach((b) => { b.disabled = false; });
+  fix(); setTimeout(fix, 0); setTimeout(fix, 400);
+  return r;
+};
+
+window.__nb = {   wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
