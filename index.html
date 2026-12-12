@@ -2254,6 +2254,25 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .bdcard .bdrow.forgot .bdforgot{width:auto;white-space:nowrap;font-size:12.5px}
 .bdforgot.on{background:color-mix(in srgb,#dc2626 14%,var(--bg))!important;border-color:#dc2626!important;color:#dc2626!important;box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 25%,transparent)!important}
 .bdknow.on{background:color-mix(in srgb,#16a34a 16%,var(--bg))!important;border-color:#16a34a!important;color:#16a34a!important;font-weight:600}
+.wzneed{margin-top:8px;font-size:14px;color:var(--muted)}
+.wzneed b{color:var(--ink);font-size:16px}
+.wzdots{margin-inline-start:6px;letter-spacing:3px;color:#16a34a;font-size:15px}
+.bdopts.wzall{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bdopt.wzo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;padding:10px 12px;line-height:1.4}
+.bdopt.wzo b{font-weight:600;font-size:16px}
+.bdopt.wzo small{font-size:12.5px;color:var(--muted);font-weight:400}
+.bdopt.wzo.ok{background:color-mix(in srgb,#16a34a 16%,var(--bg))!important;border-color:#16a34a!important;color:#15803d!important}
+.bdopt.wzo.ok small{color:#15803d!important;opacity:.8}
+.bdopt.wzo.bad{background:color-mix(in srgb,#dc2626 14%,var(--bg))!important;border-color:#dc2626!important;color:#b91c1c!important;animation:bdShake .35s}
+.bdopt.wzo.miss{border-style:dashed!important;opacity:.85}
+.bdopt.wzo:disabled{opacity:1}
+.wzss{display:flex;flex-direction:column;gap:6px}
+.wzs{padding:6px 8px;border-radius:10px;background:var(--hover)}
+.wzsl{font-size:14px;line-height:1.6}
+.wzsl small{color:var(--muted);font-size:12.5px}
+.wzse{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:2px}
+.wzse span{font-weight:500}
+@keyframes bdShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style>
 
 <div class="app" id="app">
@@ -20642,7 +20661,7 @@ bdSheetAct = function (k, el) {
 };
 
 /* ---- r101: Wortschatz — fast word guessing from the vocabulary bank ---- */
-const WZ_META = {"files": [{"f": "wz-01.json", "h": "52d6112e75", "from": 1, "to": 1000, "count": 1000}, {"f": "wz-02.json", "h": "23c964b730", "from": 1001, "to": 1300, "count": 300}], "total": 1300};
+const WZ_META = {"files": [{"f": "wz-01.json", "h": "69dbdbb995", "from": 1, "to": 1000, "count": 1000}, {"f": "wz-02.json", "h": "f927b2c000", "from": 1001, "to": 1300, "count": 300}], "total": 1300};
 const WZ_TOK = {"stop": ["کردن", "کرد", "کند", "کنند", "شدن", "شد", "شود", "دادن", "داد", "دهد", "داشتن", "دارد", "بودن", "است", "آمدن", "آوردن", "رفتن", "زدن", "گرفتن", "انداختن", "ساختن", "نمودن", "یافتن", "بردن", "خود", "خویش", "چیزی", "کسی", "چیز", "کس", "به", "از", "در", "با", "برای", "را", "و", "یا", "که", "این", "آن", "یک", "دو", "های", "ها", "ای", "حالت", "انعکاسی", "محاوره", "کاربرد", "معنی", "معنای", "قدیمی", "رسمی", "فنی", "مورد", "مثل", "نسبت", "روی", "زیر", "بر", "سر", "تا", "هم", "نیز", "شخص", "فرد", "دیگری", "دیگر", "موضوع", "وضعیت", "کار", "کاری", "چند", "همه", "بدون", "باوجود", "وجود", "طریق", "توسط", "جهت", "حد", "سطح", "شکل", "نوعی", "گونه", "طور", "مشخص", "کامل", "کاملاً", "شدید", "شدیداً", "ناگهانی", "ناگهان", "تدریجی", "مجدد", "دوباره", "اولیه", "قبلی", "جدید", "آینده", "کسب"], "syn": [["لغو", "منتفی", "فسخ", "باطل", "ابطال"], ["جلوگیری", "ممانعت", "مانع", "پیشگیری", "بازداشتن", "بازداشت"], ["تحمل", "دوام", "طاقت", "تاب", "بردباری"], ["افزایش", "رشد", "بیشتر", "صعود", "فزونی", "زیاد", "بالا"], ["کاهش", "افت", "کمتر", "تقلیل", "پایین"], ["تأیید", "تصدیق", "تصویب", "مجوز", "اجازه", "مجاز"], ["رد", "نپذیرفتن", "امتناع", "خودداری", "دریغ", "نپذیرد"], ["اعلام", "اطلاع", "خبر", "ابلاغ", "اعلان", "آگاه", "مطلع", "اطلاع‌رسانی"], ["درخواست", "مطالبه", "تقاضا", "خواستن", "طلب", "خواسته"], ["پنهان", "مخفی", "لاپوشانی", "کتمان", "پوشاندن"], ["آشکار", "افشا", "فاش", "برملا", "نمایان", "روشن"], ["ثبت", "درج", "یادداشت", "ضبط"], ["تقسیم", "توزیع", "پخش", "پراکنده", "سهم"], ["جبران", "غرامت", "تلافی"], ["اداره", "مدیریت", "سرپرستی"], ["بررسی", "ارزیابی", "سنجیدن", "سنجش", "برآورد", "تخمین", "کارشناسی", "قضاوت"], ["فهمیدن", "درک", "پی", "متوجه", "دریافتن", "فهم"], ["اجرا", "انجام", "تحقق", "محقق", "عملی", "اجرایی"], ["آغاز", "شروع", "راه‌اندازی", "آغازین", "آغازکننده"], ["پایان", "تمام", "خاتمه", "اتمام", "نهایی"], ["فراهم", "تأمین", "تهیه"], ["ایجاد", "پدید", "وجود", "تولید", "موجب", "سبب", "باعث"], ["اتصال", "متصل", "وصل", "پیوند", "ارتباط", "مرتبط"], ["جدا", "تفکیک", "جداسازی", "قطع", "جدایی"], ["محدود", "محدودیت", "مقید", "مرز"], ["آزاد", "رها", "رهایی", "معاف"], ["آرام", "آرامش", "تسکین"], ["ترس", "هراس", "وحشت", "ترساندن"], ["تشویق", "دلگرمی", "ترغیب"], ["انتقال", "منتقل", "جابه‌جا", "ارسال", "فرستادن", "رساندن"], ["گسترش", "توسعه", "بسط", "گستره", "گسترده"], ["سرزنش", "نکوهش", "اتهام", "متهم"], ["خراب", "تخریب", "نابود", "ویران", "نابودی"], ["شکستن", "شکسته", "خرد", "متلاشی"], ["پرداخت", "تسویه", "واریز"], ["سود", "منفعت", "فایده", "بازده", "درآمد"], ["تغییر", "دگرگونی", "تحول", "دگرگون"], ["محافظت", "حفاظت", "حمایت", "حفظ", "نگهداری", "نگه"], ["تعویق", "تأخیر", "موکول"], ["اصلاح", "تصحیح", "بهبود", "ترمیم", "تعمیر"], ["نصب", "سوار", "مونتاژ"], ["حذف", "کنار", "برداشتن"], ["بستن", "مسدود", "قفل"], ["باز", "گشودن"], ["کشف", "پیدا", "یافتن"], ["تجربه", "گذراندن"], ["دریافت", "گرفتن", "تحویل"], ["توافق", "قرار", "هماهنگی", "تفاهم", "سازش"], ["مخالفت", "اعتراض", "ایراد"], ["پذیرش", "پذیرفتن", "قبول"], ["دعوت", "فراخواندن", "فراخوان"], ["تصمیم", "انتخاب"], ["مشارکت", "شرکت", "همکاری", "سهیم"], ["استفاده", "بهره‌برداری", "به‌کارگیری", "کاربرد"], ["تهدید", "خطر"], ["فشار", "بار"], ["خسته", "خستگی", "فرسوده", "فرسودگی"]]};
 BD_TH.wz = "Wortschatz";
 const WZ = new Map(), WZ_ITEMS = [], WZ_RETRY = [];
@@ -20907,7 +20926,76 @@ bdSt = function () { const b = bdSt102(); if (!b.autov) { b.autoOff = true; b.au
 const bdKnow102 = bdKnow;
 bdKnow = function () { $("#bdApp .bdcard:not(.out) .bdknow")?.classList.add("on"); return bdKnow102(); };
 
-window.__nb = { bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r103: Wortschatz «همهٔ معنی‌ها» — find every true meaning among look-alikes ---- */
+const wzRow103 = wzRow;
+wzRow = function (r) { const it = wzRow103(r); it.s = r[15] || []; return it; };
+const wzStripLat = (t) => String(t || "").replace(/\([^()]*[A-Za-zÄÖÜäöüß][^()]*\)/g, "").replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß .,!?'’…/-]*/g, "").replace(/\s+/g, " ").replace(/^[\s،,.-]+|[\s،,.(-]+$/g, "").trim();
+function wzAllOpts(it, cardN) {
+  const S = it.s, k = Math.min(4, S.length), off = S.length > 4 ? cardN % S.length : 0;
+  const right = []; for (let i = 0; i < k; i++) right.push((off + i) % S.length);
+  const allTk = wzToks(it.m.join(" ") + " " + S.map((x) => x[0]).join(" ")), fl = wzFlags();
+  const opts = right.map((i) => ({ ok: true, n: it.n, i, lab: S[i][0], ctx: S[i][1] }));
+  const used = opts.map((o) => wzToks(o.lab));
+  const need = Math.min(4, Math.max(3, k + 2));
+  let wrong = 0;
+  const cands = wzCands(it).filter((y) => y.s && y.s.length);
+  for (const y of cands.concat(bdShuffle(WZ_ITEMS.filter((x) => x.s && x.s.length && x.pos === it.pos)))) {
+    if (wrong >= need) break;
+    if (y.n === it.n || y.pos !== it.pos || fl.has(it.n + "|" + y.n) || opts.some((o) => o.n === y.n)) continue;
+    for (const [lab, ctx] of bdShuffle(y.s.slice())) {
+      const tk = wzToks(lab);
+      if (!tk.size || wzHit(tk, allTk) || used.some((u) => wzHit(u, tk)) || opts.some((o) => o.lab === lab)) continue;
+      opts.push({ ok: false, n: y.n, lab, ctx }); used.push(tk); wrong++; break;
+    }
+  }
+  return bdShuffle(opts);
+}
+const wzKind103 = wzKind;
+wzKind = function (it) { if (it.s && it.s.length) return { k: "wzall", mi: 0 }; return wzKind103(it); };
+const bdCardHtml103 = bdCardHtml;
+bdCardHtml = function (c) {
+  const it = c.item; if (it.t !== "wz" || c.kind !== "wzall") return bdCardHtml103(c);
+  c.wzopts = wzAllOpts(it, BD.cardN || 0); c.wzneed = c.wzopts.filter((o) => o.ok).length; c.wzfound = 0; c.wzmiss = 0;
+  return bdTop(c, "همهٔ معنی‌های درست را بزن") + `<div class="bdq">${wzTag(it)}<div class="bdword wzw" dir="ltr">${wzWordHtml(it)}</div>${it.pl ? `<div class="wzpl" dir="ltr">${esc(it.pl.split("؛")[0])}</div>` : ""}<button type="button" class="bdspk" data-bd="say" aria-label="بشنو">🔊</button>
+    <div class="wzneed"><b>${num(c.wzneed)}</b> ${c.wzneed > 1 ? "معنی درست دارد — همه را پیدا کن" : "معنی درست دارد"} <span class="wzdots">${"○".repeat(c.wzneed)}</span></div></div>
+    <div class="bdopts wzall">${c.wzopts.map((o, j) => { const cx = wzStripLat(o.ctx); return `<button type="button" class="bdopt wzo" data-wzm="${j}"><b>${esc(o.lab)}</b>${cx ? `<small>${esc(cx)}</small>` : ""}</button>`; }).join("")}</div>`;
+};
+function wzAllFinish(c, ok) {
+  const card = $("#bdApp .bdcard:not(.out)"); if (!card) return;
+  card.querySelectorAll("[data-wzm]").forEach((b) => { const o = c.wzopts[+b.dataset.wzm]; if (o.ok && !b.classList.contains("ok")) b.classList.add("ok", "miss"); b.disabled = true; });
+  const h = document.createElement("button"); h.type = "button"; h.hidden = true; h.dataset.ans = ok ? c.item.id : "x:miss";
+  card.querySelector(".bdopts")?.append(h); h.click();
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#bdApp .bdcard:not(.out) [data-wzm]"); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const c = BD.cur; if (!c || c.kind !== "wzall" || BD.answered || b.disabled) return;
+  const o = c.wzopts[+b.dataset.wzm]; b.disabled = true;
+  if (o.ok) {
+    b.classList.add("ok"); c.wzfound++; bdSnd("tap");
+    const d = $("#bdApp .bdcard:not(.out) .wzdots"); if (d) d.textContent = "●".repeat(c.wzfound) + "○".repeat(c.wzneed - c.wzfound);
+    if (c.wzfound === c.wzneed) wzAllFinish(c, c.wzmiss === 0);
+  } else {
+    b.classList.add("bad"); c.wzmiss++; bdSnd("bad");
+    if (c.wzmiss >= 3) wzAllFinish(c, false);
+  }
+}, true);
+const wzExtra103 = wzExtra;
+wzExtra = function (it) {
+  if (!it.s || !it.s.length) return wzExtra103(it);
+  const c = BD.cur && BD.cur.item === it ? BD.cur : null, sibs = wzSibs(it);
+  return `<div class="xaex wzex">
+    <div class="wzexw" dir="ltr">${wzWordHtml(it)}${it.pl ? ` <small>· ${esc(it.pl)}</small>` : ""}</div>
+    <div class="wzss">${it.s.map(([lab, ctx, de], i) => `<div class="wzs"><div class="wzsl"><b>${num(i + 1)}. ${esc(lab)}</b> <small>${esc(ctx)}</small></div>${de ? `<div class="wzse"><button type="button" class="bdic" data-bds="say" data-say="${esc(de)}" aria-label="بشنو">🔊</button><span dir="ltr">${esc(de)}</span></div>` : ""}</div>`).join("")}</div>
+    <div class="xarow mut">💡 ${esc(it.c)}</div>
+    ${it.u.map(([d, f]) => `<div class="xasent"><button type="button" class="bdic" data-bds="say" data-say="${esc(d)}" aria-label="بشنو">🔊</button><div><div dir="ltr" class="xade">${esc(d)}</div><div class="xafa">${esc(f)}</div></div></div>`).join("")}
+    ${it.dual || it.note ? `<div class="xarow wznote">📌 ${esc([it.dual, it.note].filter(Boolean).join(" — "))}</div>` : ""}
+    ${sibs.length ? `<div class="wzfam"><small>هم‌خانواده:</small> ${sibs.map((y) => `<span class="wzsib"><b dir="ltr">${esc(y.w)}</b> ${esc((y.s && y.s[0] ? y.s[0][0] : y.m[0]))}</span>`).join("")}</div>` : ""}
+    ${c && c.wzopts ? `<button type="button" class="wzflag" data-wzflag>⚑ گزینه‌ای که غلط حساب شد، درست بود؟</button>` : ""}
+  </div>`;
+};
+
+window.__nb = { wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
