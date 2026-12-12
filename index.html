@@ -2249,6 +2249,11 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .wzsbtn .bdbtn{min-width:110px;font-size:16px;padding:12px 14px}
 .wzyes{background:color-mix(in srgb,#16a34a 18%,var(--hover))!important}
 .wzno{background:color-mix(in srgb,#dc2626 14%,var(--hover))!important}
+.bdcard{position:relative}
+.bdcard .bdrow.forgot{position:absolute;top:58px;inset-inline-start:16px;margin:0;z-index:2;width:max-content;max-width:45%;display:block;padding:0}
+.bdcard .bdrow.forgot .bdforgot{width:auto;white-space:nowrap;font-size:12.5px}
+.bdforgot.on{background:color-mix(in srgb,#dc2626 14%,var(--bg))!important;border-color:#dc2626!important;color:#dc2626!important;box-shadow:0 0 0 3px color-mix(in srgb,#dc2626 25%,transparent)!important}
+.bdknow.on{background:color-mix(in srgb,#16a34a 16%,var(--bg))!important;border-color:#16a34a!important;color:#16a34a!important;font-weight:600}
 </style>
 
 <div class="app" id="app">
@@ -20896,7 +20901,13 @@ bdSheetAct = function (k, el) {
 document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-bdh=wz]"); if (!a) return; e.preventDefault(); bdOpen(); wzOpenSheet(); });
 if (typeof requestIdleCallback === "function") requestIdleCallback(() => wzLoad()); else setTimeout(() => wzLoad(), 4000);
 
-window.__nb = { wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r102: «بلدم» turns green, «یادم نیامد» turns red and sits at the top; no automatic next ---- */
+const bdSt102 = bdSt;
+bdSt = function () { const b = bdSt102(); if (!b.autov) { b.autoOff = true; b.autov = 1; } return b; };
+const bdKnow102 = bdKnow;
+bdKnow = function () { $("#bdApp .bdcard:not(.out) .bdknow")?.classList.add("on"); return bdKnow102(); };
+
+window.__nb = { bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
