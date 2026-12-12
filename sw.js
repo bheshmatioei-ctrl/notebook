@@ -1,5 +1,5 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "c7367542c9a0";
+const VERSION = "b173f8896846";
 const CACHE = "babak-web-" + VERSION;
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
@@ -37,6 +37,16 @@ self.addEventListener("fetch", (e) => {
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     }));
+    return;
+  }
+  if (/^wz-\d+\.json$/.test(rel)) {
+    // vocabulary data: kept in its own cache across app versions, replaced when its ?v= stamp changes
+    e.respondWith(caches.open("babak-wz").then(async (c) => {
+      const hit = await c.match(e.request); if (hit) return hit;
+      const r = await fetch(e.request);
+      if (r.ok) { const ks = await c.keys(); await Promise.all(ks.filter((k) => new URL(k.url).pathname === url.pathname).map((k) => c.delete(k))); await c.put(e.request, r.clone()); }
+      return r;
+    }).catch(() => fetch(e.request)));
     return;
   }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));

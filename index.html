@@ -2202,6 +2202,53 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .sbfa2{font-size:13px;color:var(--muted)}
 .xaex .sbde{font-size:14px!important;color:var(--ink)!important}
 .xaex .sbfa2,.xaex .sbfa{color:var(--muted)!important;font-size:12.5px!important}
+.bdnav.wz{--c:#1d6b5a}
+.wztags{display:flex;gap:6px;justify-content:center;margin-bottom:4px}
+.wztag{font-size:11.5px;padding:2px 8px;border-radius:8px;background:var(--hover);color:var(--muted)}
+.wztag.sep{background:color-mix(in srgb,#c2410c 14%,transparent);color:#c2410c}
+.wztag.insep{background:color-mix(in srgb,#6d28d9 14%,transparent);color:#7c3aed}
+.wztag.noun{background:color-mix(in srgb,#0f766e 14%,transparent);color:#0f766e}
+.wzlv{font-size:11.5px;padding:2px 7px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.bdword.wzw{font-size:34px;letter-spacing:.2px}
+.wzpre.sep{color:#c2410c}
+.wzpre.ins{color:#7c3aed;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.wzbar{color:#c2410c;opacity:.55;margin:0 1px;font-weight:400}
+.wzart{font-weight:700}
+.wzart.der,.wzart-der{color:#2563eb!important}
+.wzart.die,.wzart-die{color:#dc2626!important}
+.wzart.das,.wzart-das{color:#16a34a!important}
+.wzpl{font-size:13px;color:var(--muted);margin-top:2px}
+.wzhint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+.wzarts .bdopt{font-size:22px;font-weight:700}
+.wzex .wzexw{font-size:20px;font-weight:600}
+.wzex .wzexw small{font-size:13px;color:var(--muted)!important;font-weight:400}
+.wzms{margin:2px 0;padding-inline-start:20px;font-size:14px;line-height:1.8}
+.wzms li.on{font-weight:700;color:#0f766e}
+.wznote{font-size:13px!important}
+.wzfam{font-size:13px;line-height:2}
+.wzsib{display:inline-block;margin:0 0 0 8px;padding:1px 8px;border-radius:8px;background:var(--hover)}
+.wzflag{align-self:flex-start;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px 0}
+.wzdemo{font-size:20px!important;gap:6px!important}
+.wzgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.wzsheet h4{margin:14px 0 6px;text-align:start}
+.wzsheet h4 small{font-weight:400}
+.wzchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.wzchip{border:1px solid var(--line);background:var(--hover);color:inherit;font:inherit;font-size:13px;border-radius:10px;padding:5px 10px;cursor:pointer}
+.wzchip.fam b{color:#0f766e}
+.wzrow2{margin-top:12px}
+.wzq{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.wzres{text-align:start;margin-top:8px}
+.wzhit{border-bottom:1px solid var(--line);padding:6px 0}
+.wzhit summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none}
+.wzhm{font-size:13px;color:var(--muted)}
+.wzhd{font-size:13.5px;line-height:1.7;padding:6px 4px}
+.wzsortsh{text-align:center}
+.wzsc{font-size:13px;color:var(--muted);margin-bottom:10px}
+.wzsm{font-size:16px;margin-top:6px}
+.wzsbtn{display:flex;gap:10px;justify-content:center;margin:18px 0 6px;flex-wrap:wrap}
+.wzsbtn .bdbtn{min-width:110px;font-size:16px;padding:12px 14px}
+.wzyes{background:color-mix(in srgb,#16a34a 18%,var(--hover))!important}
+.wzno{background:color-mix(in srgb,#dc2626 14%,var(--hover))!important}
 </style>
 
 <div class="app" id="app">
@@ -18152,7 +18199,7 @@ function bdHead() {
     <button type="button" class="bdchip fire" data-bd="streak" title="روزهای پشت‌سرهم">🔥 <b>${num(b.streak.n)}</b></button>
     <div class="bdring" title="هدف امروز" style="--p:${dayPct}"><span>${num(b.day.cards)}/${num(b.goal)}</span></div>
     <button type="button" class="bdchip combo ${BD.combo >= 3 ? "hot" : ""}" data-bd="combo">×<b>${num(BD.combo)}</b></button>
-    ${BD.focus ? `<button type="button" class="bdfocus" data-bd="unfocus">${BD.focus === "verb" ? "🧩 فقط فعل‌های پیشوندی" : BD.focus === "prep" ? "🔗 فقط فعل + حرف اضافه" : BD.focus === "fw" ? "🔤 فقط کلمه‌های کوچک" : BD.focus === "kj" ? "🌉 فقط Konjunktionen" : BD.focus.startsWith("aad") ? "💬 فقط Alltagsdeutsch" + (BD.focus.startsWith("aad:") ? " · " + (aadGrp(BD.focus.slice(4)) || [,,""])[2] : "") : "📘 " + esc(BD.focus === "bsk" ? "Berufssprachkurs B1" : (bskPacks().find((p) => "bsk:" + p.id === BD.focus) || {}).title || "درس")} ✕</button>` : ""}<span class="bdsp"></span>
+    ${BD.focus ? `<button type="button" class="bdfocus" data-bd="unfocus">${BD.focus === "verb" ? "🧩 فقط فعل‌های پیشوندی" : BD.focus === "prep" ? "🔗 فقط فعل + حرف اضافه" : BD.focus === "fw" ? "🔤 فقط کلمه‌های کوچک" : BD.focus === "kj" ? "🌉 فقط Konjunktionen" : BD.focus.startsWith("wz") ? "📚 فقط Wortschatz" : BD.focus.startsWith("aad") ? "💬 فقط Alltagsdeutsch" + (BD.focus.startsWith("aad:") ? " · " + (aadGrp(BD.focus.slice(4)) || [,,""])[2] : "") : "📘 " + esc(BD.focus === "bsk" ? "Berufssprachkurs B1" : (bskPacks().find((p) => "bsk:" + p.id === BD.focus) || {}).title || "درس")} ✕</button>` : ""}<span class="bdsp"></span>
     <button type="button" class="bdchip" data-bd="tasks" title="سفارش کار امروز">📋 <b>${num(Object.entries(b.day.tasks).filter(([k, v]) => v >= BD_TASKS[k][1]).length)}/${num(3)}</b></button>
     <button type="button" class="bdbuild" data-bd="build" title="${esc(bl.fa)}"><span class="bdmini">${bdSvg(bl, have, true)}</span><span class="bdbt"><b id="bdBricks">🧱 ${num(b.bricks)}</b><i style="--p:${pct}"></i></span></button>`;
 }
@@ -18468,7 +18515,7 @@ function bdSheet(k) {
       ${nr ? `<p class="mut">تا درجهٔ ${esc(nr[1])}: ${num(nr[0] - b.total)} آجر دیگر</p>` : ""}
       <h4>خیابان من</h4><div class="bdstreet">${b.done.length ? b.done.map((d) => { const x = BD_BUILD.find((y) => y.k === d.k); return x ? `<span title="${esc(x.fa)}">${bdSvg(x, bdBuildBricks(x), true)}</span>` : ""; }).join("") : `<span class="mut">اولین ساختمان را تمام کن تا اینجا بنشیند</span>`}</div>
       <div class="bdstats"><span><b>${num(b.total)}</b>آجر کل</span><span><b>${num(b.streak.n)}</b>🔥 روز</span><span><b>${num(b.best)}</b>بهترین کمبو</span><span><b>${num(learned)}</b>واژهٔ جاافتاده</span><span><b>${num(seen)}</b>دیده‌شده</span></div>
-      <div class="bdrow"><button type="button" class="bdbtn ghost" data-bds="bsk">📘 Berufssprachkurs B1 (${num(bskPacks().length)})</button><button type="button" class="bdbtn ghost" data-bds="verbs"><span dir="ltr">Präfixverben</span> (${num(b.vDone.length)}/${num(BD_VB.length)})</button><button type="button" class="bdbtn ghost" data-bds="fw"><span dir="ltr">Funktionswörter</span></button><button type="button" class="bdbtn ghost" data-bds="kj"><span dir="ltr">Konjunktionen</span></button><button type="button" class="bdbtn ghost" data-bds="aad">💬 <span dir="ltr">Alltagsdeutsch</span> (${num(aadItems().filter(aadSeen).length + sbItems().filter(sbSeen).length)}/${num(aadItems().length + sbItems().length)})</button><button type="button" class="bdbtn ghost" data-bds="fams">🏛 خانواده‌ها (${num(b.famDone.length)}/${num(BD_FAM.length)})</button><button type="button" class="bdbtn ghost" data-bds="hearts">♥ نگه‌داشته‌ها (${num(b.hearts.length)})</button><button type="button" class="bdbtn ghost" data-bds="set">⚙ تنظیمات</button><button type="button" class="bdbtn pri" data-bds="x">برگرد به فید</button></div>`;
+      <div class="bdrow"><button type="button" class="bdbtn ghost" data-bds="bsk">📘 Berufssprachkurs B1 (${num(bskPacks().length)})</button><button type="button" class="bdbtn ghost" data-bds="verbs"><span dir="ltr">Präfixverben</span> (${num(b.vDone.length)}/${num(BD_VB.length)})</button><button type="button" class="bdbtn ghost" data-bds="fw"><span dir="ltr">Funktionswörter</span></button><button type="button" class="bdbtn ghost" data-bds="kj"><span dir="ltr">Konjunktionen</span></button><button type="button" class="bdbtn ghost" data-bds="aad">💬 <span dir="ltr">Alltagsdeutsch</span> (${num(aadItems().filter(aadSeen).length + sbItems().filter(sbSeen).length)}/${num(aadItems().length + sbItems().length)})</button><button type="button" class="bdbtn ghost" data-bds="wz">📚 <span dir="ltr">Wortschatz</span></button><button type="button" class="bdbtn ghost" data-bds="fams">🏛 خانواده‌ها (${num(b.famDone.length)}/${num(BD_FAM.length)})</button><button type="button" class="bdbtn ghost" data-bds="hearts">♥ نگه‌داشته‌ها (${num(b.hearts.length)})</button><button type="button" class="bdbtn ghost" data-bds="set">⚙ تنظیمات</button><button type="button" class="bdbtn pri" data-bds="x">برگرد به فید</button></div>`;
   }
   if (k === "tasks") {
     h = `<h3>📋 سفارش کار امروز <small dir="ltr">Bauauftrag</small></h3><div class="bdtasks">${Object.entries(b.day.tasks).map(([t, v]) => { const [l, need] = BD_TASKS[t], d = v >= need; return `<div class="bdtask ${d ? "done" : ""}"><span>${d ? "✓" : "○"} ${num(need)} ${esc(l)}</span><span class="bdbar"><i style="--p:${Math.round((100 * Math.min(v, need)) / need)}"></i></span><b>${num(Math.min(v, need))}/${num(need)}</b></div>`; }).join("")}</div>
@@ -18648,7 +18695,7 @@ function bdTabFill() {
     <div class="bdtabmain">
       <div class="bdtabhead"><div><h2>کارگاه آلمانی <small dir="ltr">Baustelle Deutsch</small></h2>
         <p class="mut">${started ? (b.day.fe ? "هدف امروز انجام شد — Feierabend! 🍺" : `امروز ${num(b.day.cards)} از ${num(b.goal)} کارت`) : "هر جواب درست یک آجر است. ساختمانت را بساز!"}</p></div>
-        <span class="bdnavrow"><button type="button" class="bdnav bsk" data-bdh="bsk"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Berufssprachkurs B1</b><small>درس‌های کتاب</small></span></button><button type="button" class="bdnav pre" data-bdh="verbs"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="1.6"/><rect x="7" y="4" width="10" height="6.5" rx="1.6"/><path d="M12 10.5V13"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Präfixverben</b><small>فعل‌های پیشوندی</small></span></button><button type="button" class="bdnav fw" data-bdh="fw"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 7.5 6 12 18M4.8 13.8h5.4"/><circle cx="17" cy="15" r="3"/><path d="M20 11.5V18"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Funktionswörter</b><small>حرف اضافه، ضمیر، آرتیکل</small></span></button><button type="button" class="bdnav kj" data-bdh="kj"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M5 18v-5M19 18v-5"/><path d="M2 12.5C6 12.5 8 7 12 7s6 5.5 10 5.5"/><path d="M9 18v-7.5M15 18v-7.5"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Konjunktionen</b><small>Satzbau · جای فعل و اجزای جمله</small></span></button><button type="button" class="bdnav aad" data-bdh="aad"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H10l-4.5 3.5V15.5H4z"/><path d="M12 8v3.6"/><circle cx="12" cy="13.4" r=".4" fill="currentColor"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Ausdrucksstarkes Alltagsdeutsch</b><small>آلمانی روزمرهٔ پرقدرت</small></span></button><button type="button" class="bdnav go" data-bdh="go"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">${started ? "Weiter" : "Los geht’s"}</b><small>${started ? "ادامه بده" : "شروع کن"}</small></span></button></span></div>
+        <span class="bdnavrow"><button type="button" class="bdnav bsk" data-bdh="bsk"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/><path d="M9 7.5h6"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Berufssprachkurs B1</b><small>درس‌های کتاب</small></span></button><button type="button" class="bdnav pre" data-bdh="verbs"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="18" height="7" rx="1.6"/><rect x="7" y="4" width="10" height="6.5" rx="1.6"/><path d="M12 10.5V13"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Präfixverben</b><small>فعل‌های پیشوندی</small></span></button><button type="button" class="bdnav fw" data-bdh="fw"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 7.5 6 12 18M4.8 13.8h5.4"/><circle cx="17" cy="15" r="3"/><path d="M20 11.5V18"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Funktionswörter</b><small>حرف اضافه، ضمیر، آرتیکل</small></span></button><button type="button" class="bdnav kj" data-bdh="kj"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h20M5 18v-5M19 18v-5"/><path d="M2 12.5C6 12.5 8 7 12 7s6 5.5 10 5.5"/><path d="M9 18v-7.5M15 18v-7.5"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Konjunktionen</b><small>Satzbau · جای فعل و اجزای جمله</small></span></button><button type="button" class="bdnav aad" data-bdh="aad"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10H10l-4.5 3.5V15.5H4z"/><path d="M12 8v3.6"/><circle cx="12" cy="13.4" r=".4" fill="currentColor"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Ausdrucksstarkes Alltagsdeutsch</b><small>آلمانی روزمرهٔ پرقدرت</small></span></button><button type="button" class="bdnav wz" data-bdh="wz"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h10.5a3 3 0 0 1 3 3V19.5H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h10.5"/><path d="M9 8h6"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">Wortschatz</b><small>بانک لغت · حدس سریع</small></span></button><button type="button" class="bdnav go" data-bdh="go"><i class="bdni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></i><span class="bdnt"><b dir="ltr" lang="de">${started ? "Weiter" : "Los geht’s"}</b><small>${started ? "ادامه بده" : "شروع کن"}</small></span></button></span></div>
       <div class="bdtabgrid">
         <div class="bdtabbuild" data-bdh="build"><div class="bdbig">${bdSvg(bl, have)}</div>
           <b>${esc(bl.fa)} <small dir="ltr">${esc(bl.de)}</small></b>
@@ -20589,7 +20636,267 @@ bdSheetAct = function (k, el) {
   return bdSheetAct100(k, el);
 };
 
-window.__nb = { sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r101: Wortschatz — fast word guessing from the vocabulary bank ---- */
+const WZ_META = {"files": [{"f": "wz-01.json", "h": "52d6112e75", "from": 1, "to": 1000, "count": 1000}, {"f": "wz-02.json", "h": "23c964b730", "from": 1001, "to": 1300, "count": 300}], "total": 1300};
+const WZ_TOK = {"stop": ["کردن", "کرد", "کند", "کنند", "شدن", "شد", "شود", "دادن", "داد", "دهد", "داشتن", "دارد", "بودن", "است", "آمدن", "آوردن", "رفتن", "زدن", "گرفتن", "انداختن", "ساختن", "نمودن", "یافتن", "بردن", "خود", "خویش", "چیزی", "کسی", "چیز", "کس", "به", "از", "در", "با", "برای", "را", "و", "یا", "که", "این", "آن", "یک", "دو", "های", "ها", "ای", "حالت", "انعکاسی", "محاوره", "کاربرد", "معنی", "معنای", "قدیمی", "رسمی", "فنی", "مورد", "مثل", "نسبت", "روی", "زیر", "بر", "سر", "تا", "هم", "نیز", "شخص", "فرد", "دیگری", "دیگر", "موضوع", "وضعیت", "کار", "کاری", "چند", "همه", "بدون", "باوجود", "وجود", "طریق", "توسط", "جهت", "حد", "سطح", "شکل", "نوعی", "گونه", "طور", "مشخص", "کامل", "کاملاً", "شدید", "شدیداً", "ناگهانی", "ناگهان", "تدریجی", "مجدد", "دوباره", "اولیه", "قبلی", "جدید", "آینده", "کسب"], "syn": [["لغو", "منتفی", "فسخ", "باطل", "ابطال"], ["جلوگیری", "ممانعت", "مانع", "پیشگیری", "بازداشتن", "بازداشت"], ["تحمل", "دوام", "طاقت", "تاب", "بردباری"], ["افزایش", "رشد", "بیشتر", "صعود", "فزونی", "زیاد", "بالا"], ["کاهش", "افت", "کمتر", "تقلیل", "پایین"], ["تأیید", "تصدیق", "تصویب", "مجوز", "اجازه", "مجاز"], ["رد", "نپذیرفتن", "امتناع", "خودداری", "دریغ", "نپذیرد"], ["اعلام", "اطلاع", "خبر", "ابلاغ", "اعلان", "آگاه", "مطلع", "اطلاع‌رسانی"], ["درخواست", "مطالبه", "تقاضا", "خواستن", "طلب", "خواسته"], ["پنهان", "مخفی", "لاپوشانی", "کتمان", "پوشاندن"], ["آشکار", "افشا", "فاش", "برملا", "نمایان", "روشن"], ["ثبت", "درج", "یادداشت", "ضبط"], ["تقسیم", "توزیع", "پخش", "پراکنده", "سهم"], ["جبران", "غرامت", "تلافی"], ["اداره", "مدیریت", "سرپرستی"], ["بررسی", "ارزیابی", "سنجیدن", "سنجش", "برآورد", "تخمین", "کارشناسی", "قضاوت"], ["فهمیدن", "درک", "پی", "متوجه", "دریافتن", "فهم"], ["اجرا", "انجام", "تحقق", "محقق", "عملی", "اجرایی"], ["آغاز", "شروع", "راه‌اندازی", "آغازین", "آغازکننده"], ["پایان", "تمام", "خاتمه", "اتمام", "نهایی"], ["فراهم", "تأمین", "تهیه"], ["ایجاد", "پدید", "وجود", "تولید", "موجب", "سبب", "باعث"], ["اتصال", "متصل", "وصل", "پیوند", "ارتباط", "مرتبط"], ["جدا", "تفکیک", "جداسازی", "قطع", "جدایی"], ["محدود", "محدودیت", "مقید", "مرز"], ["آزاد", "رها", "رهایی", "معاف"], ["آرام", "آرامش", "تسکین"], ["ترس", "هراس", "وحشت", "ترساندن"], ["تشویق", "دلگرمی", "ترغیب"], ["انتقال", "منتقل", "جابه‌جا", "ارسال", "فرستادن", "رساندن"], ["گسترش", "توسعه", "بسط", "گستره", "گسترده"], ["سرزنش", "نکوهش", "اتهام", "متهم"], ["خراب", "تخریب", "نابود", "ویران", "نابودی"], ["شکستن", "شکسته", "خرد", "متلاشی"], ["پرداخت", "تسویه", "واریز"], ["سود", "منفعت", "فایده", "بازده", "درآمد"], ["تغییر", "دگرگونی", "تحول", "دگرگون"], ["محافظت", "حفاظت", "حمایت", "حفظ", "نگهداری", "نگه"], ["تعویق", "تأخیر", "موکول"], ["اصلاح", "تصحیح", "بهبود", "ترمیم", "تعمیر"], ["نصب", "سوار", "مونتاژ"], ["حذف", "کنار", "برداشتن"], ["بستن", "مسدود", "قفل"], ["باز", "گشودن"], ["کشف", "پیدا", "یافتن"], ["تجربه", "گذراندن"], ["دریافت", "گرفتن", "تحویل"], ["توافق", "قرار", "هماهنگی", "تفاهم", "سازش"], ["مخالفت", "اعتراض", "ایراد"], ["پذیرش", "پذیرفتن", "قبول"], ["دعوت", "فراخواندن", "فراخوان"], ["تصمیم", "انتخاب"], ["مشارکت", "شرکت", "همکاری", "سهیم"], ["استفاده", "بهره‌برداری", "به‌کارگیری", "کاربرد"], ["تهدید", "خطر"], ["فشار", "بار"], ["خسته", "خستگی", "فرسوده", "فرسودگی"]]};
+BD_TH.wz = "Wortschatz";
+const WZ = new Map(), WZ_ITEMS = [], WZ_RETRY = [];
+let wzLoading = null;
+const WZ_LV = { "B1": 1, "B1–B2": 2, "B2": 3, "B2–C1": 4, "C1": 5 };
+const WZ_T = { sep: "جداشدنی", insep: "جدانشدنی", noun: "اسم" };
+function wzRow(r) {
+  const [n, w, art, pl, cefr, wt, dual, m, c, u, note, idi, pre, base, near] = r;
+  return { id: "wz:" + n, t: "wz", th: "wz", lv: 2, n, w, art, pl, cefr, wt, dual, m, c, u, note, idi, pre, base, near, pos: wt === "noun" ? "n" : "v", pri: (WZ_LV[cefr] || 3) * 100000 + n, fa: m[0] };
+}
+function wzLoad() {
+  if (wzLoading) return wzLoading;
+  let ok = true;
+  wzLoading = Promise.all(WZ_META.files.map((f) => fetch(f.f + "?v=" + f.h).then((r) => { if (!r.ok) throw new Error("http"); return r.json(); })
+    .then((rows) => { for (const r of rows) { const it = wzRow(r); if (!WZ.has(it.n)) { WZ.set(it.n, it); WZ_ITEMS.push(it); } } })
+    .catch(() => { ok = false; })))
+    .then(() => { WZ_ITEMS.sort((a, b) => a.n - b.n); if (BD_ITEMS) for (const x of WZ_ITEMS) if (!BD_ITEMS.includes(x)) BD_ITEMS.push(x); if (!ok) wzLoading = null; return WZ_ITEMS; });
+  return wzLoading;
+}
+const bdItems101 = bdItems;
+bdItems = function () { if (BD_ITEMS) return BD_ITEMS; const out = bdItems101(); for (const x of WZ_ITEMS) out.push(x); return out; };
+/* Persian words → comparable tokens, so two answers that mean the same never sit side by side */
+const WZ_STOP = new Set(WZ_TOK.stop), WZ_SYN = {};
+WZ_TOK.syn.forEach((g, i) => g.forEach((w) => (WZ_SYN[w] = WZ_SYN[w] || []).push("g" + i)));
+function wzToks(s) {
+  const out = new Set();
+  for (let w of (String(s).replace(/ي/g, "ی").replace(/ك/g, "ک").replace(/‌/g, " ").match(/[؀-ۿ]+/g) || [])) {
+    if (WZ_STOP.has(w)) continue;
+    if (WZ_SYN[w]) { WZ_SYN[w].forEach((g) => out.add(g)); continue; }
+    if (w.startsWith("می") && w.length > 4) w = w.slice(2);
+    if (w.length >= 3) out.add(w);
+  }
+  return out;
+}
+const wzHit = (a, b) => { for (const x of a) if (b.has(x)) return true; return false; };
+function wzFlags() { try { return new Set(JSON.parse(localStorage.getItem("babak-wz-flag") || "[]").map((f) => f.k)); } catch (e) { return new Set(); } }
+function wzCands(it) {
+  const near = it.near.map((n) => WZ.get(n)).filter(Boolean);
+  const head = bdShuffle(near.slice(0, 7)), tail = bdShuffle(near.slice(7));
+  const extra = bdShuffle(WZ_ITEMS.filter((x) => x.pos === it.pos && x.n !== it.n)).slice(0, 40);
+  return [...head, ...tail, ...extra];
+}
+function wzMeanOpts(it, mi) {
+  const all = wzToks(it.m.join(" ") + " " + it.c), fl = wzFlags(), opts = [{ id: it.id, n: it.n, txt: it.m[mi] }], used = [wzToks(it.m[mi])];
+  for (const y of wzCands(it)) {
+    if (opts.length === 4) break;
+    if (y.pos !== it.pos || fl.has(it.n + "|" + y.n) || opts.some((o) => o.n === y.n)) continue;
+    const L = it.m[mi].length;
+    for (const t of y.m.slice(0, 3).sort((p, q) => Math.abs(p.length - L) - Math.abs(q.length - L)).concat(y.m.slice(3))) {
+      const tk = wzToks(t);
+      if (!tk.size || wzHit(tk, all) || used.some((u) => wzHit(u, tk)) || opts.some((o) => o.txt === t)) continue;
+      opts.push({ id: "x:" + y.n, n: y.n, txt: t }); used.push(tk); break;
+    }
+  }
+  return bdShuffle(opts);
+}
+function wzRevOpts(it, mi) {
+  const tk = wzToks(it.m[mi]), fl = wzFlags(), opts = [{ id: it.id, n: it.n, txt: bdLabel(it) }];
+  for (const y of wzCands(it)) {
+    if (opts.length === 4) break;
+    if (y.pos !== it.pos || fl.has(it.n + "|" + y.n) || opts.some((o) => o.n === y.n || o.txt === bdLabel(y))) continue;
+    if (y.m.some((t) => wzHit(wzToks(t), tk))) continue;
+    opts.push({ id: "x:" + y.n, n: y.n, txt: bdLabel(y) });
+  }
+  return bdShuffle(opts);
+}
+function wzWordHtml(it) {
+  if (it.wt === "noun") return `<span class="wzart ${esc(it.art)}">${esc(it.art)}</span> ${esc(it.w)}`;
+  if (it.pre && it.wt === "sep") return `<span class="wzpre sep">${esc(it.pre)}</span><span class="wzbar">|</span>${esc(it.w.slice(it.pre.length))}`;
+  if (it.pre) return `<span class="wzpre ins">${esc(it.pre)}</span>${esc(it.w.slice(it.pre.length))}`;
+  return esc(it.w);
+}
+const wzTag = (it) => `<div class="wztags"><span class="wztag ${it.wt}">${WZ_T[it.wt]}${it.dual ? " *" : ""}</span><span class="wzlv">${esc(it.cefr)}</span></div>`;
+/* which question for this word now */
+function wzKind(it) {
+  const s = bdSt().it[it.id] || [0, 0, 0, 0], box = s[0], seen = s[2] || 0;
+  const mi = box < 2 ? 0 : seen % Math.min(3, it.m.length);
+  const k = box === 0 ? "wzmean" : bdPick(it.pos === "n" ? ["wzmean", "wzmean", "wzrev", "wzart"] : ["wzmean", "wzmean", "wzrev"]);
+  return { k, mi };
+}
+function wzPool(f) {
+  const k = (f || "").slice(3);
+  if (!k) return WZ_ITEMS;
+  if (k === "sep" || k === "insep" || k === "noun") return WZ_ITEMS.filter((x) => x.wt === k);
+  if (k[0] === "L") return WZ_ITEMS.filter((x) => WZ_LV[x.cefr] === +k.slice(1));
+  if (k[0] === "F") return WZ_ITEMS.filter((x) => x.pos + ":" + x.base === k.slice(1));
+  if (k === "flag") { const fl = wzFlags(); return WZ_ITEMS.filter((x) => [...fl].some((p) => p.startsWith(x.n + "|"))); }
+  return WZ_ITEMS;
+}
+function wzPick(f) {
+  const b = bdSt(), now = Date.now(), recent = new Set(BD.hist.slice(-10)), all = wzPool(f);
+  if (!all.length) return null;
+  const ri = WZ_RETRY.findIndex((r) => r.at <= BD.cardN && WZ.get(r.n) && all.includes(WZ.get(r.n)));
+  if (ri >= 0) return WZ.get(WZ_RETRY.splice(ri, 1)[0].n);
+  const due = all.filter((x) => { const s = b.it[x.id]; return s && s[1] <= now && !recent.has(x.id); }).sort((p, q) => b.it[p.id][1] - b.it[q.id][1]);
+  const fresh = all.filter((x) => !b.it[x.id] && !recent.has(x.id)).sort((p, q) => p.pri - q.pri);
+  if (due.length && (Math.random() < 0.6 || !fresh.length)) return bdPick(due.slice(0, 5));
+  if (fresh.length) return fresh[Math.floor(Math.random() * Math.min(3, fresh.length))];
+  const rest = all.filter((x) => !recent.has(x.id));
+  return bdPick(rest.length ? rest : all);
+}
+const bdNext101 = bdNext;
+bdNext = function () {
+  const f = BD.focus || "", b = bdSt();
+  if (f === "wz" || f.startsWith("wz:")) {
+    if (!WZ_ITEMS.length) wzLoad();
+    const it = wzPick(f);
+    if (it) { const c = bdNext101(); BD.hist.pop(); BD.hist.push(it.id); const k = wzKind(it); return { item: it, kind: k.k, mi: k.mi, gold: c.gold }; }
+  }
+  const c = bdNext101();
+  if (c.item.t === "wz") { const k = wzKind(c.item); c.kind = k.k; c.mi = k.mi; return c; }
+  if (f || c.item.t === "s" || !WZ_ITEMS.length || !b.th.includes("wz") || Math.random() >= 0.12) return c;
+  const it = wzPick(""); if (!it) return c;
+  BD.hist.pop(); BD.hist.push(it.id); const k = wzKind(it);
+  return { item: it, kind: k.k, mi: k.mi, gold: c.gold };
+};
+const bdCardHtml101 = bdCardHtml;
+bdCardHtml = function (c) {
+  const it = c.item; if (it.t !== "wz") return bdCardHtml101(c);
+  const mi = Math.min(c.mi || 0, it.m.length - 1);
+  if (c.kind === "wzart" && it.wt === "noun") {
+    c.wzopts = ["der", "die", "das"].map((a) => ({ id: a === it.art ? it.id : "x:" + a, txt: a }));
+    return bdTop(c, "der, die یا das؟") + `<div class="bdq">${wzTag(it)}<div class="bdword wzw" dir="ltr">___ ${esc(it.w)}</div><div class="bdfa">${esc(it.m[0])}</div></div>
+      <div class="bdopts wzarts" dir="ltr">${c.wzopts.map((o) => `<button type="button" class="bdopt de wzart-${o.txt}" data-ans="${esc(o.id)}">${o.txt}</button>`).join("")}</div>`;
+  }
+  if (c.kind === "wzrev") {
+    c.wzopts = wzRevOpts(it, mi);
+    return bdTop(c, "به آلمانی کدام است؟") + `<div class="bdq">${wzTag(it)}<div class="bdword fa">${esc(it.m[mi])}</div><div class="wzhint">${esc(it.c)}</div></div>
+      <div class="bdopts" dir="ltr">${c.wzopts.map((o) => `<button type="button" class="bdopt de" data-ans="${esc(o.id)}">${esc(o.txt)}</button>`).join("")}</div>`;
+  }
+  c.wzopts = wzMeanOpts(it, mi);
+  return bdTop(c, "یعنی چه؟") + `<div class="bdq">${wzTag(it)}<div class="bdword wzw" dir="ltr">${wzWordHtml(it)}</div>${it.pl ? `<div class="wzpl" dir="ltr">${esc(it.pl.split("؛")[0])}</div>` : ""}<button type="button" class="bdspk" data-bd="say" aria-label="بشنو">🔊</button></div>
+    <div class="bdopts">${c.wzopts.map((o) => `<button type="button" class="bdopt" data-ans="${esc(o.id)}">${esc(o.txt)}</button>`).join("")}</div>`;
+};
+const wzVeilOn = () => bdSt().wzveil !== false;
+const bdShow101 = bdShow;
+bdShow = function (c) {
+  bdShow101(c);
+  if (!c || !c.item || c.item.t !== "wz") return;
+  const card = $("#bdApp .bdcard:not(.out)");
+  if (c.kind === "wzart" || !wzVeilOn()) { if (BD.veiled) bdUnveil(); }
+  else if (!BD.veiled && card) bdVeil(card);
+};
+const bdResult101 = bdResult;
+bdResult = function (ok, kind) {
+  const c = BD.cur, r = bdResult101(ok, kind);
+  if (c && c.item && c.item.t === "wz" && !ok) WZ_RETRY.push({ n: c.item.n, at: BD.cardN + 3 + Math.floor(Math.random() * 3) });
+  return r;
+};
+function wzSibs(it) { return WZ_ITEMS.filter((y) => y.n !== it.n && y.pos === it.pos && y.base === it.base).slice(0, 8); }
+function wzExtra(it) {
+  const c = BD.cur && BD.cur.item === it ? BD.cur : null, mi = c ? Math.min(c.mi || 0, it.m.length - 1) : 0;
+  const sibs = wzSibs(it);
+  return `<div class="xaex wzex">
+    <div class="wzexw" dir="ltr">${wzWordHtml(it)}${it.pl ? ` <small>· ${esc(it.pl)}</small>` : ""}</div>
+    <ol class="wzms">${it.m.map((t, i) => `<li class="${i === mi ? "on" : ""}">${esc(t)}</li>`).join("")}</ol>
+    <div class="xarow mut">💡 ${esc(it.c)}</div>
+    ${it.u.map(([d, f]) => `<div class="xasent"><button type="button" class="bdic" data-bds="say" data-say="${esc(d)}" aria-label="بشنو">🔊</button><div><div dir="ltr" class="xade">${esc(d)}</div><div class="xafa">${esc(f)}</div></div></div>`).join("")}
+    ${it.idi ? `<div class="xarow">🗣 ${esc(it.idi)}</div>` : ""}
+    ${it.dual || it.note ? `<div class="xarow wznote">📌 ${esc([it.dual, it.note].filter(Boolean).join(" — "))}</div>` : ""}
+    ${sibs.length ? `<div class="wzfam"><small>هم‌خانواده:</small> ${sibs.map((y) => `<span class="wzsib"><b dir="ltr">${esc(y.w)}</b> ${esc(y.m[0])}</span>`).join("")}</div>` : ""}
+    ${c && c.wzopts && c.kind !== "wzart" ? `<button type="button" class="wzflag" data-wzflag>⚑ دو گزینه درست بود؟</button>` : ""}
+  </div>`;
+}
+const bdExtra101 = bdExtra;
+bdExtra = function (it) { return it && it.t === "wz" ? wzExtra(it) : bdExtra101(it); };
+document.addEventListener("click", (e) => {
+  const fb = e.target.closest && e.target.closest("[data-wzflag]"); if (!fb) return;
+  const c = BD.cur; if (!c || !c.wzopts) return;
+  let list = []; try { list = JSON.parse(localStorage.getItem("babak-wz-flag") || "[]"); } catch (er) {}
+  for (const o of c.wzopts) if (o.n && o.n !== c.item.n) list.push({ k: c.item.n + "|" + o.n, kind: c.kind, mi: c.mi || 0, opt: o.txt, at: Date.now() });
+  try { localStorage.setItem("babak-wz-flag", JSON.stringify(list.slice(-400))); } catch (er) {}
+  fb.disabled = true; fb.textContent = "ثبت شد ✓ — این گزینه‌ها دیگر کنار هم نمی‌آیند";
+});
+/* the sheet */
+function wzCounts(list) { const b = bdSt(); return { n: list.length, ok: list.filter((x) => { const s = b.it[x.id]; return s && s[3] > 0; }).length }; }
+function wzFamilies() {
+  const m = new Map();
+  for (const x of WZ_ITEMS) { const k = x.pos + ":" + x.base; if (!m.has(k)) m.set(k, []); m.get(k).push(x); }
+  return [...m.entries()].filter(([, v]) => v.length >= 3).sort((p, q) => q[1].length - p[1].length);
+}
+function wzSheetHtml() {
+  const tot = WZ_META.total, ld = WZ_ITEMS.length, all = wzCounts(WZ_ITEMS);
+  if (!ld) return `<h3>📚 <span dir="ltr">Wortschatz</span></h3><p class="mut wzload">در حال آوردن بانک لغت… (${num(tot)} کلمه)</p>`;
+  const tile = (k, ico, de, fa) => { const cc = wzCounts(wzPool("wz:" + k)); return `<button type="button" class="xatile" data-bds="wzgo" data-g="${k}"><span class="xaemo">${ico}</span><b>${fa}</b><small dir="ltr">${de}</small><span class="xabar"><i style="width:${cc.n ? Math.round((100 * cc.ok) / cc.n) : 0}%"></i></span><span class="xan">${num(cc.ok)}/${num(cc.n)}</span></button>`; };
+  const lv = Object.keys(WZ_LV).map((l) => { const cc = wzCounts(wzPool("wz:L" + WZ_LV[l])); return `<button type="button" class="wzchip" data-bds="wzgo" data-g="L${WZ_LV[l]}"><b dir="ltr">${l}</b> <small>${num(cc.ok)}/${num(cc.n)}</small></button>`; }).join("");
+  const fams = wzFamilies().slice(0, 40).map(([k, v]) => `<button type="button" class="wzchip fam" data-bds="wzgo" data-g="F${esc(k)}"><b dir="ltr">‑${esc(k.slice(2))}</b> <small>${num(v.length)}</small></button>`).join("");
+  const fl = wzFlags().size;
+  return `<h3>📚 <span dir="ltr">Wortschatz</span> <small>${num(all.ok)} از ${num(ld)}</small></h3>
+    <p class="mut">لغت تنها می‌آید، در ذهنت حدس بزن، بعد چهار معنی نزدیک به هم. فقط یکی درست است.</p>
+    <div class="xademo wzdemo" dir="ltr"><span class="wzpre sep">an</span><span class="wzbar">|</span>rufen <span class="ar">·</span> <span class="wzpre ins">ver</span>hindern <span class="ar">·</span> <span class="wzart der">der</span> Antrag</div>
+    <button type="button" class="bdgo2" data-bds="wzgo" data-g="">▶ شروع — همهٔ لغت‌ها</button>
+    <div class="xagrid wzgrid">${tile("sep", "✂️", "trennbar", "فعل جداشدنی")}${tile("insep", "🔗", "untrennbar", "فعل جدانشدنی")}${tile("noun", "🏷", "Nomen", "اسم")}</div>
+    <h4>سطح</h4><div class="wzchips">${lv}</div>
+    <h4>خانواده‌ها <small class="mut">یک ریشه، چند پیشوند</small></h4><div class="wzchips">${fams}</div>
+    <div class="bdrow wzrow2"><button type="button" class="bdbtn" data-bds="wzsort">⚡ مرتب‌سازی سریع: بلدم / بلد نیستم</button>${fl ? `<button type="button" class="bdbtn ghost" data-bds="wzgo" data-g="flag">⚑ ${num(fl)} سؤال علامت‌خورده</button>` : ""}</div>
+    <label class="bdset"><span>🧠 اول حدس بزن <small class="mut">گزینه‌ها بعد از لمس می‌آیند</small></span><input type="checkbox" data-wzveil ${wzVeilOn() ? "checked" : ""}></label>
+    <h4>جستجو</h4><input type="search" class="wzq" placeholder="آلمانی یا فارسی… مثلاً verhindern یا جلوگیری" dir="auto"><div class="wzres"></div>
+    ${ld < tot ? `<p class="mut">${num(ld)} از ${num(tot)} کلمه آمده؛ بقیه با اینترنت می‌آید.</p>` : ""}`;
+}
+function wzOpenSheet() {
+  $("#bdApp .bdsheet")?.remove();
+  const s = document.createElement("div"); s.className = "bdsheet"; s.dataset.k = "wz";
+  s.innerHTML = `<div class="bdsheetin xasheet wzsheet">${wzSheetHtml()}<div class="bdrow"><button type="button" class="bdbtn ghost" data-bds="x">برگرد به فید</button></div></div>`;
+  $("#bdApp").append(s);
+  if (!WZ_ITEMS.length || WZ_ITEMS.length < WZ_META.total) wzLoad().then(() => { const sh = $("#bdApp .bdsheet[data-k=wz] .wzsheet"); if (sh && sh.querySelector(".wzload")) { const bar = sh.querySelector(".bxtop"); sh.innerHTML = wzSheetHtml() + `<div class="bdrow"></div>`; if (bar) sh.prepend(bar); } });
+}
+function wzSearch(q) {
+  q = q.trim().toLowerCase(); if (q.length < 2) return "";
+  const fa = /[؀-ۿ]/.test(q);
+  const hits = WZ_ITEMS.filter((x) => fa ? (x.m.join(" ") + " " + x.c).includes(q) : (x.art + " " + x.w).toLowerCase().includes(q)).slice(0, 30);
+  if (!hits.length) return `<p class="mut">چیزی پیدا نشد.</p>`;
+  return hits.map((x) => `<details class="wzhit"><summary><button type="button" class="bdic" data-bds="say" data-say="${esc(bdLabel(x))}" aria-label="بشنو">🔊</button><b dir="ltr">${wzWordHtml(x)}</b> <span class="wztag ${x.wt}">${WZ_T[x.wt]}</span> <span class="wzhm">${esc(x.m.slice(0, 3).join("، "))}</span></summary>
+    <div class="wzhd"><div>💡 ${esc(x.c)}</div>${x.u.map(([d, f]) => `<div dir="ltr" class="xade">${esc(d)}</div><div class="xafa">${esc(f)}</div>`).join("")}${x.note ? `<div class="mut">📌 ${esc(x.note)}</div>` : ""}</div></details>`).join("");
+}
+document.addEventListener("input", (e) => { if (!e.target.matches || !e.target.matches(".wzq")) return; const r = e.target.parentElement.querySelector(".wzres"); if (r) r.innerHTML = wzSearch(e.target.value); });
+document.addEventListener("change", (e) => { if (e.target.matches && e.target.matches("[data-wzveil]")) { bdSt().wzveil = e.target.checked; bdSave && bdSave(); } });
+/* quick sort: know / don't know, one tap each */
+let WZS = null;
+function wzSortNext() {
+  const b = bdSt(), s = $("#bdApp .bdsheet[data-k=wzsort] .wzsortin"); if (!s) return;
+  const it = WZ_ITEMS.filter((x) => !b.it[x.id] && !WZS.done.has(x.n)).sort((p, q) => p.pri - q.pri)[0];
+  WZS.cur = it;
+  if (!it) { s.innerHTML = `<p>همهٔ لغت‌ها مرتب شدند ✓</p>`; return; }
+  s.innerHTML = `<div class="wzsc">${num(WZS.k)} بلدم · ${num(WZS.u)} بلد نیستم</div>${wzTag(it)}
+    <div class="bdword wzw" dir="ltr">${wzWordHtml(it)}</div><div class="wzsm" hidden>${esc(it.m.slice(0, 3).join("، "))}</div>
+    <div class="wzsbtn"><button type="button" class="bdbtn wzno" data-bds="wzs" data-v="0">✗ بلد نیستم</button><button type="button" class="bdbtn ghost" data-bds="wzs" data-v="peek">👁 معنی</button><button type="button" class="bdbtn wzyes" data-bds="wzs" data-v="1">✓ بلدم</button></div>`;
+  bdSay && setTimeout(() => bdSay(bdLabel(it)), 120);
+}
+function wzSortOpen() {
+  $("#bdApp .bdsheet")?.remove(); WZS = { k: 0, u: 0, done: new Set(), cur: null };
+  const s = document.createElement("div"); s.className = "bdsheet"; s.dataset.k = "wzsort";
+  s.innerHTML = `<div class="bdsheetin wzsortsh"><h3>⚡ مرتب‌سازی سریع</h3><p class="mut">لغت‌هایی که مطمئنی بلدی کنار بروند؛ بقیه به صف تمرین اضافه می‌شوند.</p><div class="wzsortin"></div>
+    <div class="bdrow"><button type="button" class="bdbtn ghost" data-bds="wz">↩ Wortschatz</button><button type="button" class="bdbtn ghost" data-bds="x">برگرد به فید</button></div></div>`;
+  $("#bdApp").append(s); wzLoad().then(wzSortNext);
+}
+function wzSortAct(v) {
+  const it = WZS && WZS.cur; if (!it) return;
+  if (v === "peek") { const m = $("#bdApp .wzsm"); if (m) m.hidden = false; return; }
+  const b = bdSt(), now = Date.now();
+  if (v === "1") { b.it[it.id] = [5, now + 21 * 864e5, 1, 1]; WZS.k++; } else { b.it[it.id] = [0, now, 1, 0]; WZS.u++; }
+  WZS.done.add(it.n); bdSave && bdSave(); wzSortNext();
+}
+const bdSheetAct101 = bdSheetAct;
+bdSheetAct = function (k, el) {
+  if (k === "wz") { wzOpenSheet(); return; }
+  if (k === "wzsort") { wzSortOpen(); return; }
+  if (k === "wzs") { wzSortAct(el.dataset.v); return; }
+  if (k === "wzgo") {
+    const g = el.dataset.g || ""; el.closest(".bdsheet")?.remove();
+    wzLoad().then(() => { BD.focus = g ? "wz:" + g : "wz"; BD.answered = true; bdHead(); bdShow(bdNext()); });
+    return;
+  }
+  return bdSheetAct101(k, el);
+};
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("[data-bdh=wz]"); if (!a) return; e.preventDefault(); bdOpen(); wzOpenSheet(); });
+if (typeof requestIdleCallback === "function") requestIdleCallback(() => wzLoad()); else setTimeout(() => wzLoad(), 4000);
+
+window.__nb = { wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
