@@ -2302,6 +2302,12 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .wzex2 .wzflag{font-size:12px!important;align-self:flex-start}
 .bdpause.held > button{display:none}
 .bdside:has(.wzex2) .bdpause{margin:0}
+.bdfoot:has(.bdres){flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px;padding-top:8px}
+.bdfoot:has(.bdres) .next{order:-2;width:100%;justify-content:center}
+.bdfoot .bdlate{order:-1;align-self:center;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:7px 16px;font:inherit;font-size:14px;cursor:pointer}
+.bdfoot .bdlate.on{background:#c0392b;border-color:#c0392b;color:#fff}
+.bdfoot .bdres{max-height:min(36dvh,380px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (min-width:1000px){.bdapp:has(.bdside.on):not(.gqpinside) .bdfoot .bdlate{display:none}}
 </style>
 
 <div class="app" id="app">
@@ -21066,7 +21072,31 @@ bdResult = function (ok, kind) {
   return r;
 };
 
-window.__nb = {   wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r106: narrow screens (Samsung tablet portrait) — explanation panel never covers the card ---- */
+const bdResult106 = bdResult;
+bdResult = function (ok, kind) {
+  const r = bdResult106(ok, kind);
+  const add = () => {
+    const foot = $("#bdApp .bdfoot"); if (!foot || foot.querySelector(".bdlate")) return;
+    const nx = foot.querySelector(".next"); if (!nx) return;
+    nx.insertAdjacentHTML("afterend", `<button type="button" class="bdlate" data-bdlate>🤔 بلد نبودم، حدس زدم</button>`);
+    if (BD.cur && BD.cur.lateWeak) { const b = foot.querySelector(".bdlate"); b.classList.add("on"); b.textContent = "🤔 ثبت شد ✓"; }
+    const res = foot.querySelector(".bdres"); if (res) res.scrollTop = 0;
+  };
+  add(); setTimeout(add, 0);
+  return r;
+};
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("#bdApp [data-bdlate]"); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  if (!BD.answered || !BD.cur || BD.cur.lateWeak) return;
+  const f = $("#bdApp .bdcard:not(.out) .bdforgot");
+  if (f) { f.disabled = false; f.click(); }
+  else { const c = BD.cur, s = bdSt().it[c.item.id]; c.lateWeak = true; if (s) { s[0] = Math.min(s[0], 1); s[1] = Date.now() + 600000; bdSave(); } if (c.item.t === "wz" && typeof WZ_RETRY !== "undefined") WZ_RETRY.push({ n: c.item.n, at: BD.cardN + 3 }); bdFlash("🤔 ثبت شد — این کارت چند کارت بعد دوباره می‌آید", 1500); }
+  b.classList.add("on"); b.textContent = "🤔 ثبت شد ✓";
+}, true);
+
+window.__nb = {    wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
