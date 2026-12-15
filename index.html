@@ -2308,6 +2308,12 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .bdfoot .bdlate.on{background:#c0392b;border-color:#c0392b;color:#fff}
 .bdfoot .bdres{max-height:min(36dvh,380px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 @media (min-width:1000px){.bdapp:has(.bdside.on):not(.gqpinside) .bdfoot .bdlate{display:none}}
+.wzcue{color:#dc2626;text-decoration:underline 3px;text-underline-offset:5px}
+.bdword.wzartbad .wzcue{font-size:1.15em}
+.wzartx{margin:0 0 12px;padding:12px 14px;border-radius:14px;border:2px solid #dc262633;background:#dc26260d;text-align:start}
+.wzartw{font-size:26px;font-weight:700;line-height:1.3}
+.wzartr{font-size:15px;margin-top:6px;line-height:1.6}
+.wzartgo{width:100%;margin:10px 0 2px;justify-content:center}
 </style>
 
 <div class="app" id="app">
@@ -20696,7 +20702,7 @@ bdSheetAct = function (k, el) {
 };
 
 /* ---- r101: Wortschatz — fast word guessing from the vocabulary bank ---- */
-const WZ_META = {"files": [{"f": "wz-01.json", "h": "e5debd4ade", "from": 1, "to": 1000, "count": 1000}, {"f": "wz-02.json", "h": "fcec926f58", "from": 1001, "to": 2000, "count": 1000}, {"f": "wz-03.json", "h": "42523732f1", "from": 2001, "to": 2100, "count": 100}], "total": 2100};
+const WZ_META = {"files": [{"f": "wz-01.json", "h": "22fed98788", "from": 1, "to": 1000, "count": 1000}, {"f": "wz-02.json", "h": "2fc785bc49", "from": 1001, "to": 2000, "count": 1000}, {"f": "wz-03.json", "h": "67a9a5ad9e", "from": 2001, "to": 2600, "count": 600}], "total": 2600};
 const WZ_TOK = {"stop": ["کردن", "کرد", "کند", "کنند", "شدن", "شد", "شود", "دادن", "داد", "دهد", "داشتن", "دارد", "بودن", "است", "آمدن", "آوردن", "رفتن", "زدن", "گرفتن", "انداختن", "ساختن", "نمودن", "یافتن", "بردن", "خود", "خویش", "چیزی", "کسی", "چیز", "کس", "به", "از", "در", "با", "برای", "را", "و", "یا", "که", "این", "آن", "یک", "دو", "های", "ها", "ای", "حالت", "انعکاسی", "محاوره", "کاربرد", "معنی", "معنای", "قدیمی", "رسمی", "فنی", "مورد", "مثل", "نسبت", "روی", "زیر", "بر", "سر", "تا", "هم", "نیز", "شخص", "فرد", "دیگری", "دیگر", "موضوع", "وضعیت", "کار", "کاری", "چند", "همه", "بدون", "باوجود", "وجود", "طریق", "توسط", "جهت", "حد", "سطح", "شکل", "نوعی", "گونه", "طور", "مشخص", "کامل", "کاملاً", "شدید", "شدیداً", "ناگهانی", "ناگهان", "تدریجی", "مجدد", "دوباره", "اولیه", "قبلی", "جدید", "آینده", "کسب"], "syn": [["لغو", "منتفی", "فسخ", "باطل", "ابطال"], ["جلوگیری", "ممانعت", "مانع", "پیشگیری", "بازداشتن", "بازداشت"], ["تحمل", "دوام", "طاقت", "تاب", "بردباری"], ["افزایش", "رشد", "بیشتر", "صعود", "فزونی", "زیاد", "بالا"], ["کاهش", "افت", "کمتر", "تقلیل", "پایین"], ["تأیید", "تصدیق", "تصویب", "مجوز", "اجازه", "مجاز"], ["رد", "نپذیرفتن", "امتناع", "خودداری", "دریغ", "نپذیرد"], ["اعلام", "اطلاع", "خبر", "ابلاغ", "اعلان", "آگاه", "مطلع", "اطلاع‌رسانی"], ["درخواست", "مطالبه", "تقاضا", "خواستن", "طلب", "خواسته"], ["پنهان", "مخفی", "لاپوشانی", "کتمان", "پوشاندن"], ["آشکار", "افشا", "فاش", "برملا", "نمایان", "روشن"], ["ثبت", "درج", "یادداشت", "ضبط"], ["تقسیم", "توزیع", "پخش", "پراکنده", "سهم"], ["جبران", "غرامت", "تلافی"], ["اداره", "مدیریت", "سرپرستی"], ["بررسی", "ارزیابی", "سنجیدن", "سنجش", "برآورد", "تخمین", "کارشناسی", "قضاوت"], ["فهمیدن", "درک", "پی", "متوجه", "دریافتن", "فهم"], ["اجرا", "انجام", "تحقق", "محقق", "عملی", "اجرایی"], ["آغاز", "شروع", "راه‌اندازی", "آغازین", "آغازکننده"], ["پایان", "تمام", "خاتمه", "اتمام", "نهایی"], ["فراهم", "تأمین", "تهیه"], ["ایجاد", "پدید", "وجود", "تولید", "موجب", "سبب", "باعث"], ["اتصال", "متصل", "وصل", "پیوند", "ارتباط", "مرتبط"], ["جدا", "تفکیک", "جداسازی", "قطع", "جدایی"], ["محدود", "محدودیت", "مقید", "مرز"], ["آزاد", "رها", "رهایی", "معاف"], ["آرام", "آرامش", "تسکین"], ["ترس", "هراس", "وحشت", "ترساندن"], ["تشویق", "دلگرمی", "ترغیب"], ["انتقال", "منتقل", "جابه‌جا", "ارسال", "فرستادن", "رساندن"], ["گسترش", "توسعه", "بسط", "گستره", "گسترده"], ["سرزنش", "نکوهش", "اتهام", "متهم"], ["خراب", "تخریب", "نابود", "ویران", "نابودی"], ["شکستن", "شکسته", "خرد", "متلاشی"], ["پرداخت", "تسویه", "واریز"], ["سود", "منفعت", "فایده", "بازده", "درآمد"], ["تغییر", "دگرگونی", "تحول", "دگرگون"], ["محافظت", "حفاظت", "حمایت", "حفظ", "نگهداری", "نگه"], ["تعویق", "تأخیر", "موکول"], ["اصلاح", "تصحیح", "بهبود", "ترمیم", "تعمیر"], ["نصب", "سوار", "مونتاژ"], ["حذف", "کنار", "برداشتن"], ["بستن", "مسدود", "قفل"], ["باز", "گشودن"], ["کشف", "پیدا", "یافتن"], ["تجربه", "گذراندن"], ["دریافت", "گرفتن", "تحویل"], ["توافق", "قرار", "هماهنگی", "تفاهم", "سازش"], ["مخالفت", "اعتراض", "ایراد"], ["پذیرش", "پذیرفتن", "قبول"], ["دعوت", "فراخواندن", "فراخوان"], ["تصمیم", "انتخاب"], ["مشارکت", "شرکت", "همکاری", "سهیم"], ["استفاده", "بهره‌برداری", "به‌کارگیری", "کاربرد"], ["تهدید", "خطر"], ["فشار", "بار"], ["خسته", "خستگی", "فرسوده", "فرسودگی"]]};
 BD_TH.wz = "Wortschatz";
 const WZ = new Map(), WZ_ITEMS = [], WZ_RETRY = [];
@@ -21096,7 +21102,52 @@ document.addEventListener("click", (e) => {
   b.classList.add("on"); b.textContent = "🤔 ثبت شد ✓";
 }, true);
 
-window.__nb = {    wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
+/* ---- r108: article card (der/die/das) with the deciding letters shown in red ---- */
+const wzRow108 = wzRow;
+wzRow = function (r) { const it = wzRow108(r); it.cue = r[16] || null; return it; };
+function wzCueWord(it) {
+  const q = it.cue, w = it.w, i = q && q[1] >= 0 ? q[1] : -1;
+  return i >= 0 ? `${esc(w.slice(0, i))}<b class="wzcue">${esc(w.slice(i))}</b>` : esc(w);
+}
+function wzCueHtml(it) {
+  const q = it.cue;
+  return `<div class="wzartx"><div class="wzartw" dir="ltr"><span class="wzart ${esc(it.art)}">${esc(it.art)}</span> ${wzCueWord(it)}</div>${q ? `<div class="wzartr" dir="rtl">💡 ${esc(q[2]).replace(/(\u200e?-?[A-Za-zÄÖÜäöüß]+(?: [A-Za-zÄÖÜäöüß]+)*)/g, '<bdi dir="ltr">$1</bdi>')}</div>` : ""}</div>`;
+}
+const wzPool108 = wzPool;
+wzPool = function (f) { if (f === "wz:art") return WZ_ITEMS.filter((x) => x.wt === "noun" && ["der", "die", "das"].includes(x.art)); return wzPool108(f); };
+const wzKind108 = wzKind;
+wzKind = function (it) {
+  if (it.wt === "noun" && ["der", "die", "das"].includes(it.art)) {
+    if (BD.focus === "wz:art") return { k: "wzart", mi: 0 };
+    const s = bdSt().it[it.id], a = (bdSt().wza || {})[it.n] || 0;
+    if (s && s[0] > 0 && Math.random() < (a < 2 ? 0.5 : 0.2)) return { k: "wzart", mi: 0 };
+  }
+  return wzKind108(it);
+};
+const wzExtra108 = wzExtra;
+wzExtra = function (it) {
+  const h = wzExtra108(it);
+  return BD.cur && BD.cur.kind === "wzart" && BD.cur.item === it ? wzCueHtml(it) + h : h;
+};
+const bdResult108 = bdResult;
+bdResult = function (ok, kind) {
+  const c = BD.cur, r = bdResult108(ok, kind);
+  if (c && c.kind === "wzart" && c.item && c.item.t === "wz") {
+    const b = bdSt(); b.wza = b.wza || {}; b.wza[c.item.n] = ok ? (b.wza[c.item.n] || 0) + 1 : 0; bdSave();
+    const el = $("#bdApp .bdcard:not(.out) .bdword.wzw");
+    if (el) { el.innerHTML = `<span class="wzart ${esc(c.item.art)}">${esc(c.item.art)}</span> ${wzCueWord(c.item)}`; el.classList.toggle("wzartbad", !ok); }
+  }
+  return r;
+};
+const wzSheetHtml108 = wzSheetHtml;
+wzSheetHtml = function () {
+  const h = wzSheetHtml108();
+  if (!WZ_ITEMS.length) return h;
+  const n = wzPool("wz:art").length;
+  return h.replace("<h4>سطح</h4>", `<button type="button" class="bdbtn wzartgo" data-bds="wzgo" data-g="art">🎨 تمرین آرتیکل <span dir="ltr">der / die / das</span> <small>${num(n)} اسم</small></button><h4>سطح</h4>`);
+};
+
+window.__nb = { wzCueHtml,     wzAllOpts,  bdSt: () => bdSt(),  wzLoad, WZ_ITEMS, WZ, wzMeanOpts, wzRevOpts, wzToks,  sbItems, SB_BANKS,  aadItems, AAD,  bxTop,  BD_PT,  VB_FORMS,  bdHoldAuto,  bdSay, ttsCheck, ttsClean,  UGO, ugoTalk, ugoAnim, ugoSync, bdFeierabend,  VB_REK,  KJR, kjBridge,  rsSave, rsRead, rsSnap,  GQ, gqOpen, gqCtx, gqRender,  pasteAny, flFit, flKeepInPage, deselectFloat, applyMode,  kjItems, kjLines, kjOrders, kjBridge,  fwItems,  bskBookImport,  grCard,  bdHardDis, bdUnveil,  pvItems,  lockWith, vaultKeyFor, sealWithKey, toPlain, trashNote: (n) => trashNote(n), emptyTrash: () => emptyTrash(), deleteFolder: (p) => deleteFolder(p),  BD, bdIch, bdSheet, bskImport, BD_BUILD, bdSvg, bdBuildBricks, bdOpen, bdSt, bdItems, bdNext, bdShow,  CUT, cutDo, cutOnMode, cutUndo, insertFloatImage, deselectFloat,  fsFitWidth, imgViewer,  get MM() { return MM; }, S, openNote, newNote, siblings, get ZOOM() { return ZOOM; }, syncNow, importAny, localAssets, isSealedBlob, newCanvas, cvNorm, normNote, saveNote, saveMeta, renderMain, renderSide, mmNewData, goHome }; // for automatic tests
 
 /* ---------------- boot ---------------- */
 async function boot() {
