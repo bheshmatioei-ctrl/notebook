@@ -1,0 +1,78 @@
+/* Babo7: درخواست کد، تأیید تو، و فرستادن کد به مشتری. چیزی را در این متن عوض نکن. */
+const SITE = "https://babo7.de/";
+const DAY = 864e5, EPOCH = Date.UTC(2026, 0, 1), AB = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const PLAN = { "1": ["1 Monat", "۱ ماه"], "6": ["6 Monate", "۶ ماه"], "12": ["1 Jahr", "۱ سال"], "0": ["Unbegrenzt", "همیشگی"] };
+const store = () => PropertiesService.getScriptProperties();
+
+/* ---- elliptic curve P-256 ---- */
+const P = BigInt("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"), N = BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551");
+const G = [BigInt("0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"), BigInt("0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5")];
+const B0 = BigInt(0), B1 = BigInt(1), B2 = BigInt(2), B3 = BigInt(3), B4 = BigInt(4), B8 = BigInt(8);
+const mod = (a, m) => { const r = a % m; return r < B0 ? r + m : r; };
+function inv(a, m) { let r0 = m, r1 = mod(a, m), t0 = B0, t1 = B1; while (r1 > B0) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [t0, t1] = [t1, t0 - q * t1]; } return mod(t0, m); }
+function dbl(a) { if (!a[2]) return a; const [x, y, z] = a, d = mod(z * z, P), g = mod(y * y, P), b = mod(x * g, P), al = mod(B3 * (x - d) * (x + d), P), x3 = mod(al * al - B8 * b, P); return [x3, mod(al * (B4 * b - x3) - B8 * g * g, P), mod((y + z) * (y + z) - g - d, P)]; }
+function add(a, b) { if (!a[2]) return b; if (!b[2]) return a; const z1 = mod(a[2] * a[2], P), z2 = mod(b[2] * b[2], P), u1 = mod(a[0] * z2, P), u2 = mod(b[0] * z1, P), s1 = mod(a[1] * b[2] * z2, P), s2 = mod(b[1] * a[2] * z1, P); if (u1 === u2) return s1 === s2 ? dbl(a) : [B1, B1, B0]; const h = mod(u2 - u1, P), r = mod(s2 - s1, P), h2 = mod(h * h, P), h3 = mod(h * h2, P), v = mod(u1 * h2, P), x = mod(r * r - h3 - B2 * v, P); return [x, mod(r * (v - x) - s1 * h3, P), mod(h * a[2] * b[2], P)]; }
+function mul(k) { let r = [B1, B1, B0]; const g = [G[0], G[1], B1]; for (const c of k.toString(2)) { r = dbl(r); if (c === "1") r = add(r, g); } const z = inv(r[2], P), z2 = mod(z * z, P); return [mod(r[0] * z2, P), mod(r[1] * z2 * z, P)]; }
+const toBig = (b) => BigInt("0x" + b.map((x) => ("0" + (x & 255).toString(16)).slice(-2)).join(""));
+const to32 = (n) => { const h = n.toString(16).padStart(64, "0"), o = []; for (let i = 0; i < 64; i += 2) o.push(parseInt(h.slice(i, i + 2), 16)); return o; };
+const sha = (s) => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
+const rnd = () => toBig(sha([1, 2, 3, 4].map(() => Utilities.getUuid()).join("|")));
+const b64 = (a) => Utilities.base64EncodeWebSafe(a.map((x) => (x > 127 ? x - 256 : x))).replace(/=+$/, "");
+function key() { let k = store().getProperty("key"); if (!k) { k = (mod(rnd(), N - B1) + B1).toString(16); store().setProperty("key", k); } return BigInt("0x" + k); }
+function pub() { let p = store().getProperty("pub"); if (!p) { const q = mul(key()); p = b64([4].concat(to32(q[0]), to32(q[1]))); store().setProperty("pub", p); } return p; }
+function makeCode(mail, dev, exp) {
+  const d = key(), z = toBig(sha("babo7|1|" + mail + "|" + dev + "|" + exp)); let r = B0, s = B0;
+  while (r === B0 || s === B0) { const k = mod(rnd() ^ toBig(sha(d.toString(16) + "|" + z.toString(16))), N - B1) + B1; r = mod(mul(k)[0], N); s = mod(inv(k, N) * (z + r * d), N); }
+  return "B7-" + b64([exp >> 16 & 255, exp >> 8 & 255, exp & 255].concat(to32(r), to32(s)));
+}
+
+/* ---- days ---- */
+const today = () => Math.floor((Date.now() - EPOCH) / DAY);
+function addMonths(day, n) { const d = new Date(EPOCH + day * DAY), t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(d.getUTCDate(), last)); return Math.round((t.getTime() - EPOCH) / DAY); }
+const show = (e) => { const d = new Date(EPOCH + e * DAY); return ("0" + d.getUTCDate()).slice(-2) + "." + ("0" + (d.getUTCMonth() + 1)).slice(-2) + "." + d.getUTCFullYear(); };
+
+/* ---- requests ---- */
+const cleanMail = (s) => String(s || "").trim().toLowerCase(), cleanDev = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const okMail = (m) => m.length < 120 && /^[^\s@<>"'&,;:()\\]+@[^\s@<>"'&,;:()\\]+\.[a-z0-9-]{2,}$/.test(m), okDev = (d) => d.length === 8 && d.split("").every((c) => AB.indexOf(c) >= 0);
+function often(name, max) { const c = CacheService.getScriptCache(), k = "n:" + name, n = +(c.get(k) || 0); if (n >= max) return true; c.put(k, String(n + 1), 21600); return false; }
+const box = (inner) => '<div style="background:#ffc933;padding:28px 14px;font-family:-apple-system,Segoe UI,Tahoma,Arial,sans-serif"><div style="max-width:460px;margin:auto;background:#fff;border-radius:16px;padding:26px;color:#16204a;font-size:17px;line-height:1.7">' + inner + "</div></div>";
+const button = (url, text) => '<p style="margin:20px 0"><a href="' + url + '" style="display:block;background:#22307a;color:#fff;text-decoration:none;font-weight:bold;text-align:center;border-radius:10px;padding:14px">' + text + "</a></p>";
+
+function ask(q) {
+  const mail = cleanMail(q.m), dev = cleanDev(q.d), plan = String(q.p);
+  if (!okMail(mail) || !okDev(dev) || !PLAN[plan]) return { ok: false, e: "input" };
+  if (often("all", 40) || often(mail, 4)) return { ok: false, e: "often" };
+  const id = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ""), show8 = dev.slice(0, 4) + "-" + dev.slice(4);
+  store().setProperty("r:" + id, JSON.stringify({ m: mail, d: dev, p: plan, t: today() }));
+  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: "Babo7: " + mail + "، " + PLAN[plan][1], name: "Babo7", body: mail + "\n" + PLAN[plan][1] + "\n" + show8 + "\n\n" + SITE + "ok.html#" + id,
+    htmlBody: box('<div dir="rtl"><b style="font-size:22px">درخواست کد</b><p style="margin:14px 0 0">ایمیل: <b dir="ltr">' + mail + "</b><br>مدت: <b>" + PLAN[plan][1] + '</b><br>دستگاه: <b dir="ltr">' + show8 + "</b></p>" + button(SITE + "ok.html#" + id, "تأیید و فرستادن کد") + "اگر نمی‌خواهی کد بدهی، کاری نکن.</div>") });
+  return { ok: true };
+}
+function approve(q) {
+  const k = "r:" + String(q.id || "").replace(/[^a-f0-9]/g, ""), raw = k.length > 40 ? store().getProperty(k) : null; if (!raw) return { ok: false, e: "gone" };
+  const r = JSON.parse(raw); if (r.x !== undefined) return { ok: true, again: true, m: r.m, till: r.x ? show(r.x) : "" };
+  const ck = "c:" + r.m + "|" + r.d, old = +(store().getProperty(ck) || 0), months = +r.p, exp = months ? addMonths(old > today() ? old : today(), months) : 0;
+  const code = makeCode(r.m, r.d, exp), link = SITE + "#c=" + code + "&m=" + encodeURIComponent(r.m), de = exp ? "bis " + show(exp) : "ohne Ende", fa = exp ? "تا " + show(exp) : "بدون پایان";
+  MailApp.sendEmail({ to: r.m, subject: "Babo7: Dein Code / کد دفترچه", name: "Babo7", body: "Dein Code ist da (" + de + "):\n" + link + "\n\nکد تو آماده است (" + fa + "):\n" + link + "\n\nCode:\n" + code,
+    htmlBody: box('<div dir="ltr"><b style="font-size:22px">Dein Code ist da</b><br>Gültig ' + de + ".</div>" + '<div dir="rtl" style="margin-top:10px"><b style="font-size:22px">کد تو آماده است</b><br>مدت: ' + fa + ".</div>" + button(link, "Freischalten und installieren<br>فعال کردن و نصب") + '<div style="font-size:13px;color:#4b5880;word-break:break-all" dir="ltr">Code: ' + code + "</div>") });
+  r.x = exp; const p = {}; p[k] = JSON.stringify(r); p[ck] = String(exp); p["k:" + sha(code).map((x) => ("0" + (x & 255).toString(16)).slice(-2)).join("").slice(0, 32)] = JSON.stringify({ m: r.m, x: exp, d: r.d }); store().setProperties(p);
+  return { ok: true, m: r.m, till: exp ? show(exp) : "" };
+}
+/* the mail was opened in another browser of the same person: the code may move there once */
+function move(q) {
+  const code = String(q.c || "").replace(/\s/g, ""), mail = cleanMail(q.m), dev = cleanDev(q.d); if (!okDev(dev) || often("mv" + mail, 10)) return { ok: false, e: "input" };
+  const k = "k:" + sha(code).map((x) => ("0" + (x & 255).toString(16)).slice(-2)).join("").slice(0, 32), raw = store().getProperty(k); if (!raw) return { ok: false, e: "gone" };
+  const r = JSON.parse(raw); if (r.m !== mail) return { ok: false, e: "mail" }; if (r.n && r.n !== dev) return { ok: false, e: "used" };
+  r.n = dev; const p = {}; p[k] = JSON.stringify(r); p["c:" + mail + "|" + dev] = String(r.x); store().setProperties(p);
+  return { ok: true, c: makeCode(mail, dev, r.x) };
+}
+function doPost(e) {
+  const lock = LockService.getScriptLock(); let out;
+  try { lock.waitLock(20000); const q = JSON.parse(e.postData.contents); out = q.a === "ask" ? ask(q) : q.a === "ok" ? approve(q) : q.a === "move" ? move(q) : { ok: false, e: "input" }; }
+  catch (err) { console.error(err); out = { ok: false, e: "error" }; }
+  finally { try { lock.releaseLock(); } catch (x) {} }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() { return ContentService.createTextOutput("Babo7 OK\n" + pub()); }
+/* فقط همین را یک بار اجرا کن: start */
+function start() { pub(); MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), subject: "Babo7 آماده است", body: "برنامه‌ی کد دفترچه کار می‌کند.", name: "Babo7" }); }
