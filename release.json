@@ -1,0 +1,29 @@
+{
+ "release": "r138",
+ "version": "b1f0d5ae99d1",
+ "files": {
+  "apple-touch-icon.png": "86472130a7c6c0935c73974b2e77a6781076421d96ae404afb41b522be271009",
+  "bd-fa.js": "480b2e3a7666b7c5eaae008e68787be8491d8e8187c9a484507e7067ab247282",
+  "gconfig.json": "5b3014f4448c9d55e330baa527c20984dab1ca6b940a2d17516131d43de1ae8b",
+  "icon-192.png": "5f7da8d76c5399b7ccb7dd9e6ad65e08877d3cada7aa2f3b44ae5b15ddcc1af8",
+  "icon-512.png": "e66e5680f980e006b85bd93c664ee2636523ff33bdb7f9a4c1ee12311652da6a",
+  "icon-maskable.png": "9ad850c119750dd3a296438d0dc44db826ebdeaf686c8cd9f573de70b43b1255",
+  "index.html": "f92ecc2eb290bbbd9496b9d155cb8675a7970ea63779f90e6c8943702a2ba2d5",
+  "lang-ar.js": "478aa84fb66cc7b910372fcc7df05a31f40303512d8cfe94e6925c64b76c70d2",
+  "lang-tr.js": "45015e7932843e8ef49bbb2a209a82402baee47607c0740ad0d9e36dff766018",
+  "lang-uk.js": "0ea326b066b10e0362bf5b376a7bd5073226f63100952badd8f0c3553c8ad5cf",
+  "lib-h2c.js": "b507744e7a0bf159c3094c4c3d8518363fad927fae99cd97ccac3cbf83bffd46",
+  "lib-jszip.js": "acc7e41455a80765b5fd9c7ee1b8078a6d160bbbca455aeae854de65c947d59e",
+  "lib-marked.js": "c1c583b7995f1ec77b2dcf10b301d7956e30bc042825302e08896deffa703295",
+  "lib-pdfjs-worker.js": "bc0d1b88ea0b66196b1d36a58ac243c6d92adfe725624e2a9fdd381bdf8ef434",
+  "lib-pdfjs.js": "9fab0c910bf1484835c5c2aeb68f7eb3dfce7f9eb435a004526c5af86d70890c",
+  "manifest.webmanifest": "e1b469df0883b35fcc7e808ce3664e94a64d84b42f74f6bffa0c522781f929b3",
+  "sw.js": "d16b352fe0dd386e54f4831b71f8afcfeaa095f83c8d6a01930adac4d87648b6",
+  "wz-01.json": "32a458d775079280d5121c4409f4cc9956fd2b60ab7cacb126e768f1d3ec9706",
+  "wz-02.json": "86a259e0ace816adfb368b8a6053f7a15aef521d354763c4792272f98429142b",
+  "wz-03.json": "98b91edfcdd5d872860cff3b279f7d8b86fca544cb4e00b12adb0db68305ead3",
+  "wz-04.json": "e2bd55633ea5073fb1d3d39e9fc22f95e8fe53a628fede58e1adc0fde45d9044",
+  "wz-ar.json": "02a0e08d79a0418db13a9af8d0b1b38d5ae7dae9eb539abbc6d2194b97d6853d",
+  "wz-tr.json": "44ad1353b5dabd58c817af08deca2f69885bc4f1a662e989fdead4a8689d8515"
+ }
+}
