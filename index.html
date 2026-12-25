@@ -7084,7 +7084,8 @@ function assetsOfDoc(d) {
   if (d?.mm && d.mm.nodes) for (const x of Object.values(d.mm.nodes)) { if (x && x.img) ids.add(x.img); for (const q of (x && x.sym) || []) if (typeof q === "string" && q.startsWith("img:")) ids.add(q.slice(4)); }
   return [...ids];
 }
-function setSyncState(s, err = "") { Sync.state = s; Sync.err = err; renderStatus(); const b = $("#syncBox"); if (b) b.innerHTML = syncBoxHtml(); }
+function setSyncState(s, err = "") { Sync.state = s; Sync.err = err; renderStatus(); syncBoxDraw(); }
+function syncBoxDraw() { const b = $("#syncBox"); if (b) b.innerHTML = syncBoxHtml(); }
 async function syncNow(reason = "") {
   const cfg = syncCfg(); if (!cfg || S.mode !== "local" || !S.store?.raw) return;
   if (Sync.running) { Sync.again = true; return; }
@@ -7141,12 +7142,28 @@ async function syncNow(reason = "") {
     if (needAssets.size) { const c = $("#content"); if (c) hydrate(c); hydrate($("#pdeco")); }
     /* 3. push: what this device changed */
     const d = dirtySet(), raw2 = S.store.raw(), up = new Set(cfg.up || []);
-    const sendAsset = async (id) => {
-      if (up.has(id)) return;
-      const rec = await localAssets.get(id); if (!rec || !rec.blob) return;
-      await io.putBlob(id, rec);
-      up.add(id);
+    const sending = new Map(); // one picture used on two pages is sent once
+    const sendAsset = (id) => {
+      if (up.has(id)) return Promise.resolve();
+      if (!sending.has(id)) sending.set(id, (async () => {
+        const rec = await localAssets.get(id); if (!rec || !rec.blob) return;
+        await io.putBlob(id, rec);
+        up.add(id);
+      })());
+      return sending.get(id);
     };
+    /* what has arrived is remembered at once: after an interruption the sync goes on where it stopped */
+    const keep = (kind, id) => {
+      const x = dirtySet(); if (x[kind][id] === d[kind][id]) { delete x[kind][id]; lsSet(DIRTY_KEY, x); }
+      cfg.up = [...up].slice(-5000); if (syncCfg()) saveSyncCfg(cfg); // not after signing out
+      Sync.done++; syncBoxDraw();
+    };
+    const each = async (ids, fn) => { // a few at a time; on an error the ones under way still finish
+      let i = 0, bad = null;
+      await Promise.all(Array.from({ length: Math.min(cfg.kind === "gdrive" ? 4 : 1, ids.length) }, async () => { while (!bad && i < ids.length) { const id = ids[i++]; try { await fn(id); } catch (e) { bad = bad || e; } } }));
+      if (bad) throw bad;
+    };
+    Sync.done = 0; Sync.total = Object.keys(d.notes).length + Object.keys(d.ink).length; syncBoxDraw();
     const blobDel = lsGet(BLOB_DEL, []) || [];
     if (blobDel.length && io.delBlob) { for (const id of blobDel) { try { await io.delBlob(id); } catch (e) { if (!(e && e.code === "notfound")) throw e; } up.delete(id); } lsSet(BLOB_DEL, (lsGet(BLOB_DEL, []) || []).filter((x) => !blobDel.includes(x))); }
     const purge = lsGet(DRIVE_PURGE, []) || [];
@@ -7156,18 +7173,18 @@ async function syncNow(reason = "") {
     }
     const done = { notes: [], ink: [], del: [] };
     for (const id of Object.keys(d.del)) { try { await io.delNote(id); } catch (e) { if (e.code !== "sealed") throw e; } done.del.push(id); }
-    for (const id of Object.keys(d.notes)) {
-      const doc = raw2.notes[id]; if (!doc) { done.notes.push(id); continue; }
-      for (const a of assetsOfDoc(doc)) await sendAsset(a).catch(() => {});
+    await each(Object.keys(d.notes), async (id) => {
+      const doc = raw2.notes[id]; if (!doc) { done.notes.push(id); return keep("notes", id); }
+      for (const a of assetsOfDoc(doc)) await sendAsset(a).catch((e) => { if (cfg.kind === "gdrive" && e && e.code !== "http" && e.name !== "AbortError") throw e; }); // a page is only "sent" together with its pictures
       try { await io.putNote(id, doc); }
       catch (e) { if (e.code !== "sealed") throw e; cfg.seq = 0; } // the server refused (sealed page): take its copy next time
-      done.notes.push(id);
-    }
-    for (const id of Object.keys(d.ink)) {
+      done.notes.push(id); keep("notes", id);
+    });
+    await each(Object.keys(d.ink), async (id) => {
       const ink = raw2.ink[id];
       try { if (ink && raw2.notes[id]) await io.putInk(id, ink); } catch (e) { if (e.code !== "sealed") throw e; cfg.seq = 0; }
-      done.ink.push(id);
-    }
+      done.ink.push(id); keep("ink", id);
+    });
     if (d.meta && raw2.meta) { for (const s of raw2.meta.settings?.signatures || []) if (s?.id) await sendAsset(s.id).catch(() => {}); await io.putMeta(raw2.meta); }
     const after = dirtySet();
     for (const k of ["notes", "ink", "del"]) for (const id of done[k]) if (after[k][id] === d[k][id]) delete after[k][id];
@@ -7182,7 +7199,7 @@ async function syncNow(reason = "") {
     else if (e && e.code === "login") { const c = syncCfg(); if (c) { c.token = ""; saveSyncCfg(c); } setSyncState("login", e.message); toast("☁️ " + T("syncSignedOut"), { kind: "err", actions: [{ label: T("signIn"), run: () => accountSyncPanel() }] }); }
     else setSyncState(navigator.onLine === false || e instanceof TypeError || (e && e.name === "AbortError") ? "offline" : "error", cfg.kind === "gdrive" ? gdsErr(e) : (e && (e.message || e.code)) || "");
   } finally {
-    Sync.running = false;
+    Sync.running = false; Sync.total = 0;
     if (Sync.again) { Sync.again = false; setTimeout(() => syncNow("again"), 400); }
   }
 }
@@ -7202,7 +7219,7 @@ function syncBoxHtml() {
   const c = lsGet(SYNC_KEY, null);
   if (!c || !c.token) return "";
   const when = c.last ? new Date(c.last).toLocaleTimeString(LOCALE[S.meta.settings.lang], { hour: "2-digit", minute: "2-digit" }) : "—";
-  return `<div class="syncinfo"><b>${esc(c.email)}</b><small dir="ltr">${esc(c.server)}</small><span>${esc(syncLabel())} · ${esc(T("syncLast"))} ${esc(when)}</span>${Sync.state === "error" && Sync.err ? `<small class="err-text">${esc(Sync.err)}</small>` : ""}</div>`;
+  return `<div class="syncinfo"><b>${esc(c.email)}</b><small dir="ltr">${esc(c.server)}</small><span>${esc(syncLabel())} · ${esc(T("syncLast"))} ${esc(when)}</span>${Sync.state === "busy" && Sync.total ? `<progress max="${Sync.total}" value="${Sync.done}" style="width:100%"></progress><small dir="ltr">${num(Sync.done)} / ${num(Sync.total)}</small>` : ""}${(Sync.state === "error" || Sync.state === "offline") && Sync.err ? `<small class="err-text">${esc(Sync.err)}</small>` : ""}</div>`;
 }
 /** Settings → Account & sync: sign in with your email on your own server; every device with the same email stays the same. */
 async function accountSyncPanel() {
@@ -7211,7 +7228,7 @@ async function accountSyncPanel() {
   if (c.token) {
     const a = await dialog({ title: "☁️ " + T("syncTitle"), body: `<div id="syncBox">${syncBoxHtml()}</div><p class="msg">${esc(T("syncOnHint"))}</p>`,
       actions: [{ label: T("signOut"), value: "out", kind: "danger" }, { label: T("syncNowBtn"), value: "now" }, { label: T("ok"), value: null, kind: "primary" }] });
-    if (a === "now") { await syncNow("manual"); return accountSyncPanel(); }
+    if (a === "now") { if (Sync.running) toast("☁️ " + T("syncBusy") + (Sync.total ? ` ${num(Sync.done)} / ${num(Sync.total)}` : "")); else syncNow("manual"); return accountSyncPanel(); }
     if (a === "out" && await confirmBox(T("syncOutQ"), { danger: true, ok: T("signOut") })) { saveSyncCfg(c.kind === "gdrive" ? {} : { server: c.server, email: c.email }); if (c.kind === "gdrive") { localStorage.removeItem(GAUTH_KEY); GDS.tok = ""; } setSyncState("off"); toast(T("syncOffDone")); }
     return;
   }
@@ -7333,8 +7350,10 @@ function gdriveIO(cfg) {
     } while (page);
     return out;
   }
+  let full = false;
   async function idOf(name) {
     if (cfg.ids[name]) return cfg.ids[name];
+    if (full) return null;
     const f = (await list(`name = '${name}' and trashed = false`)).pop();
     if (f) { cfg.ids[f.name] = f.id; return f.id; }
     return null;
@@ -7359,6 +7378,7 @@ function gdriveIO(cfg) {
     async changes() {
       const since = typeof cfg.seq === "string" ? cfg.seq : "";
       const files = await list((since ? `modifiedTime > '${since}' and ` : "") + "trashed = false");
+      full = !since;
       const byName = new Map();
       for (const f of files) { const o = byName.get(f.name); if (!o || o.modifiedTime < f.modifiedTime) byName.set(f.name, f); }
       if (!since) for (const f of files) if (byName.get(f.name) !== f) gfetch(GAPI + "/files/" + f.id, { method: "DELETE" }).catch(() => {}); // two devices made the same file at once
