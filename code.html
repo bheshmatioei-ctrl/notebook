@@ -1,0 +1,57 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ساختن کد – Babo7</title><link rel="icon" href="icon-192.png">
+<style>*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#a8cdfb;color:#16204a;font:18px/1.75 "SF Arabic","Vazirmatn","Segoe UI",system-ui,Tahoma,sans-serif}
+main{max-width:760px;margin:auto;padding:26px 20px 80px}h1{font-size:34px;font-weight:900;margin:0 0 18px}h2{font-size:23px;margin:0 0 6px}section{background:#fff;border-radius:16px;padding:24px;margin-bottom:20px}p{margin:0 0 12px}
+label{display:block;font-weight:700;margin:16px 0 4px}input,textarea{width:100%;font:17px/1.5 system-ui,sans-serif;padding:12px 14px;border:1.5px solid #8b97bd;border-radius:10px;color:#16204a;background:#fff}textarea{resize:vertical}
+button{font:inherit;cursor:pointer}.b{border:0;border-radius:10px;padding:12px 24px;font-weight:700;background:#22307a;color:#fff;margin:14px 0 0 10px}.b.y{background:#ffc933;color:#16204a}.b.s{background:#e4ebfb;color:#22307a}
+.pl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.pl button{border:2px solid #c0cbe6;background:#fff;color:#16204a;border-radius:12px;padding:12px 4px;font-weight:700}.pl button[aria-pressed=true]{background:#22307a;border-color:#22307a;color:#fff}
+.o{direction:ltr;text-align:left;background:#eef3fd;border-radius:10px;padding:12px 14px;font:16px/1.6 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}.m{font-weight:700;color:#b3261e;min-height:30px;margin-top:12px}.m.ok{color:#13693f}
+.c{border-top:1px solid #ccd6ee;padding:12px 0;display:flex;gap:4px 16px;flex-wrap:wrap;align-items:center}.c b{direction:ltr;overflow-wrap:anywhere}.c span{color:#4b5880}.c .x{color:#b3261e}.c button{margin-inline-start:auto;border:0;background:none;color:#22307a;text-decoration:underline;text-underline-offset:5px;font-weight:600}
+:focus-visible{outline:3px solid #d9383f;outline-offset:2px}@media(max-width:560px){.pl{grid-template-columns:1fr 1fr}}</style>
+<main><h1>ساختن کد دفترچه</h1>
+<section id="new" hidden><h2>بار اول: ساختن کلید</h2><p>این کلید فقط روی همین دستگاه می‌ماند و با رمز تو قفل می‌شود. رمز را در برنامه‌ی رمزهایت ذخیره کن. اگر گم شود، کسی نمی‌تواند آن را برگرداند.</p>
+<label for="p1">رمز تازه، حداقل ۸ حرف</label><input id="p1" type="password" dir="ltr" autocomplete="new-password"><label for="p2">همان رمز، یک بار دیگر</label><input id="p2" type="password" dir="ltr" autocomplete="new-password">
+<button class="b" id="mk">ساختن کلید</button><button class="b s" id="rs">پشتیبان دارم</button><input type="file" id="rf" hidden><div class="m" id="m1" role="status"></div></section>
+<section id="lock" hidden><h2>رمز را وارد کن</h2><label for="p3">رمز</label><input id="p3" type="password" dir="ltr" autocomplete="current-password"><button class="b" id="un">باز کردن</button><div class="m" id="m2" role="status"></div></section>
+<div id="work" hidden>
+<section><h2>کد تازه</h2><label for="rq">درخواست مشتری را اینجا بچسبان</label><textarea id="rq" rows="3" dir="ltr"></textarea>
+<label for="ml">ایمیل</label><input id="ml" type="email" dir="ltr" autocapitalize="off" autocomplete="off"><label for="dv">شماره‌ی دستگاه</label><input id="dv" dir="ltr" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX">
+<label>مدت</label><div class="pl"><button data-m="1" aria-pressed="true">۱ ماه</button><button data-m="6" aria-pressed="false">۶ ماه</button><button data-m="12" aria-pressed="false">۱ سال</button><button data-m="0" aria-pressed="false">همیشگی</button></div>
+<button class="b y" id="go">ساختن کد</button><div class="m" id="m3" role="status"></div><div id="res" hidden><div class="o" id="cd"></div><button class="b" id="cp">کپی کد</button><button class="b s" id="sh">فرستادن</button></div></section>
+<section><h2>مشتری‌ها</h2><div id="ls"></div></section>
+<section><h2>پشتیبان</h2><p>کلید و فهرست مشتری‌ها در یک فایل قفل‌شده ذخیره می‌شود. بعد از هر چند کد تازه، یک پشتیبان بگیر.</p><button class="b" id="bk">گرفتن پشتیبان</button></section>
+<section><h2>کلید عمومی</h2><p>این را فقط یک بار برای وصل کردن قفل به دفترچه لازم داریم. راز نیست.</p><div class="o" id="pb"></div><button class="b s" id="cpb">کپی کلید عمومی</button><div class="m" id="m4" role="status"></div></section></div></main>
+<script>
+const L_ENC=new TextEncoder(),L_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",L_EPOCH=Date.UTC(2026,0,1),L_DAY=864e5,L_ALG={name:"ECDSA",namedCurve:"P-256"},L_SIG={name:"ECDSA",hash:"SHA-256"};
+const l64=(b)=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),l46=(s)=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),(c)=>c.charCodeAt(0));
+const lMail=(s)=>String(s||"").trim().toLowerCase(),lDev=(s)=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+const lText=(mail,dev,exp)=>L_ENC.encode("babo7|1|"+lMail(mail)+"|"+lDev(dev)+"|"+exp);
+const lEnd=(exp)=>exp?L_EPOCH+(exp+1)*L_DAY:Infinity;
+
+const $=(s)=>document.querySelector(s),KEY="babo7-maker";let box=null,aes=null,sk=null,db=null,months=1;
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch{return null}},show=(id)=>["new","lock","work"].forEach((x)=>$("#"+x).hidden=x!==id),say=(id,t,ok)=>{$(id).textContent=t;$(id).classList.toggle("ok",!!ok)};
+async function derive(pw,salt){const k=await crypto.subtle.importKey("raw",L_ENC.encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt,iterations:600000},k,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function save(){const iv=crypto.getRandomValues(new Uint8Array(12)),d=await crypto.subtle.encrypt({name:"AES-GCM",iv},aes,L_ENC.encode(JSON.stringify(db)));
+  let s="";for(const b of new Uint8Array(d))s+=String.fromCharCode(b);box={v:1,app:"babo7-maker",salt:box.salt,iv:l64(iv),d:btoa(s)};localStorage.setItem(KEY,JSON.stringify(box))}
+async function openBox(pw){aes=await derive(pw,l46(box.salt));db=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:l46(box.iv)},aes,Uint8Array.from(atob(box.d),(c)=>c.charCodeAt(0)))));await start()}
+async function start(){sk=await crypto.subtle.importKey("jwk",db.jwk,L_ALG,false,["sign"]);$("#pb").textContent=db.pub;show("work");list();try{navigator.storage?.persist?.()}catch{}}
+const dt=(e)=>e?new Date(L_EPOCH+e*L_DAY).toLocaleDateString("de-DE",{timeZone:"UTC",day:"2-digit",month:"2-digit",year:"numeric"}):"همیشگی",today=()=>Math.floor((Date.now()-L_EPOCH)/L_DAY);
+function addMonths(day,n){const d=new Date(L_EPOCH+day*L_DAY),t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+n,1)),last=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate();t.setUTCDate(Math.min(d.getUTCDate(),last));return Math.round((t-L_EPOCH)/L_DAY)}
+function list(){const el=$("#ls");el.textContent="";if(!db.list.length){el.textContent="هنوز کدی نساخته‌ای.";return}
+  db.list.slice().sort((a,b)=>(a.exp||1e9)-(b.exp||1e9)).forEach((c)=>{const r=document.createElement("div");r.className="c";const b=document.createElement("b"),s=document.createElement("span"),e=document.createElement("span"),x=document.createElement("button");
+    b.textContent=c.mail;s.textContent=c.dev.replace(/(.{4})/,"$1-");s.dir="ltr";const n=c.exp-today();e.textContent=!c.exp?"همیشگی":n<0?"تمام شد "+dt(c.exp):"تا "+dt(c.exp)+"، "+n+" روز";if(c.exp&&n<=7)e.className="x";x.textContent="کد دوباره یا تمدید";x.onclick=()=>{$("#ml").value=c.mail;$("#dv").value=s.textContent;out(c.code);say("#m3","این کد قبلی است. برای تمدید، مدت را انتخاب کن و «ساختن کد» را بزن.",1);scrollTo({top:0,behavior:"smooth"})};r.append(b,s,e,x);el.append(r)})}
+function out(c){$("#cd").textContent=c;$("#res").hidden=false}
+const copy=async(t,id)=>{try{await navigator.clipboard.writeText(t);say(id,"کپی شد.",1)}catch{say(id,"کپی نشد. روی متن نگه دار و خودت کپی کن.")}};
+$("#mk").onclick=async()=>{const a=$("#p1").value;if(a.length<8)return say("#m1","رمز باید حداقل ۸ حرف باشد.");if(a!==$("#p2").value)return say("#m1","دو رمز یکی نیستند.");say("#m1","کمی صبر کن…",1);
+  const k=await crypto.subtle.generateKey(L_ALG,true,["sign","verify"]);const salt=crypto.getRandomValues(new Uint8Array(16));box={salt:l64(salt)};aes=await derive(a,salt);db={jwk:await crypto.subtle.exportKey("jwk",k.privateKey),pub:l64(await crypto.subtle.exportKey("raw",k.publicKey)),list:[]};await save();$("#p1").value=$("#p2").value="";await start()};
+$("#un").onclick=async()=>{say("#m2","کمی صبر کن…",1);try{await openBox($("#p3").value);$("#p3").value="";say("#m2","")}catch{say("#m2","رمز درست نیست.")}};$("#p3").onkeydown=(e)=>{if(e.key==="Enter")$("#un").click()};
+$("#rs").onclick=()=>$("#rf").click();$("#rf").onchange=async(e)=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.app!=="babo7-maker"||!j.d)throw 0;box=j;localStorage.setItem(KEY,JSON.stringify(j));show("lock")}catch{say("#m1","این فایل پشتیبان نیست.")}};
+$("#rq").oninput=()=>{const t=$("#rq").value,m=t.match(/[^\s:<>]+@[^\s<>]+\.[^\s<>]+/),d=t.replace(m?m[0]:"","").match(/\b[A-Z0-9]{4}-[A-Z0-9]{4}\b/i);if(m)$("#ml").value=lMail(m[0]);if(d)$("#dv").value=d[0].toUpperCase()};
+document.querySelectorAll(".pl button").forEach((b)=>b.onclick=()=>{months=+b.dataset.m;document.querySelectorAll(".pl button").forEach((x)=>x.setAttribute("aria-pressed",String(x===b)))});
+$("#go").onclick=async()=>{const mail=lMail($("#ml").value),dev=lDev($("#dv").value);$("#res").hidden=true;if(!/^\S+@\S+\.\S+$/.test(mail))return say("#m3","ایمیل درست نیست.");if(dev.length!==8||[...dev].some((c)=>!L_AB.includes(c)))return say("#m3","شماره‌ی دستگاه درست نیست.");
+  const old=db.list.find((c)=>c.mail===mail&&c.dev===dev),base=old&&old.exp>today()?old.exp:today(),exp=months?addMonths(base,months):0;
+  const sig=new Uint8Array(await crypto.subtle.sign(L_SIG,sk,lText(mail,dev,exp))),b=new Uint8Array(67);b.set([exp>>16,exp>>8&255,exp&255]);b.set(sig,3);const code="B7-"+l64(b);
+  const c=old||{};Object.assign(c,{mail,dev,exp,code,at:today()});if(!old)db.list.push(c);await save();out(code);list();say("#m3",exp?"کد آماده است. تا "+dt(exp)+" کار می‌کند.":"کد همیشگی آماده است.",1)};
+$("#cp").onclick=()=>copy($("#cd").textContent,"#m3");$("#cpb").onclick=()=>copy(db.pub,"#m4");$("#sh").onclick=()=>{const t=$("#cd").textContent;navigator.share?navigator.share({text:t}).catch(()=>{}):copy(t,"#m3")};
+$("#bk").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(box)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="babo7-kod-backup.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+box=load();show(box?"lock":"new");
+</script></html>
