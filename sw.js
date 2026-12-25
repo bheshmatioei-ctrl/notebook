@@ -1,8 +1,10 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "3aca32b03018";
+const VERSION = "54d207e5dcaf";
 const CACHE = "babak-web-" + VERSION;
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
+// libraries and learner languages (files next to the page): fetched once, kept across app versions
+const KEEP = ["lib-pdfjs.js?v=9fab0c910b", "lib-pdfjs-worker.js?v=bc0d1b88ea", "lib-jszip.js?v=acc7e41455", "lib-h2c.js?v=b507744e7a", "lib-marked.js?v=c1c583b799", "lang-ar.js?v=478aa84fb6", "lang-tr.js?v=45015e7932", "lang-uk.js?v=0ea326b066"];
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => caches.open("babak-lib")).then((c) => Promise.all(KEEP.map((u) => c.match(u).then((h) => h || c.add(u)).catch(() => {}))))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("babak-web-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skipWaiting") self.skipWaiting(); });
 self.addEventListener("fetch", (e) => {
@@ -37,6 +39,15 @@ self.addEventListener("fetch", (e) => {
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     }));
+    return;
+  }
+  if (/^(lib-[\w-]+|lang-[a-z]{2})\.js$/.test(rel)) {
+    e.respondWith(caches.open("babak-lib").then(async (c) => {
+      const hit = await c.match(e.request); if (hit) return hit;
+      const r = await fetch(e.request);
+      if (r.ok) { const ks = await c.keys(); await Promise.all(ks.filter((k) => new URL(k.url).pathname === url.pathname).map((k) => c.delete(k))); await c.put(e.request, r.clone()); }
+      return r;
+    }).catch(() => fetch(e.request)));
     return;
   }
   if (/^wz-(\d+|ar|tr|uk)\.json$/.test(rel)) {
