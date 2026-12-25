@@ -4,7 +4,7 @@
  "description": "Notes, handwriting, PDF — synced through your own Google Drive",
  "lang": "fa",
  "dir": "rtl",
- "start_url": "./app.html",
+ "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "any",
@@ -62,7 +62,7 @@
  },
  "file_handlers": [
   {
-   "action": "./app.html",
+   "action": "./",
    "accept": {
     "application/pdf": [
      ".pdf"
@@ -91,7 +91,7 @@
   {
    "name": "برداشت تازه",
    "short_name": "برداشت",
-   "url": "./app.html?new=survey",
+   "url": "./?new=survey",
    "icons": [
     {
      "src": "icon-192.png",
@@ -102,7 +102,7 @@
   {
    "name": "یادداشت تازه",
    "short_name": "یادداشت",
-   "url": "./app.html?new=note",
+   "url": "./?new=note",
    "icons": [
     {
      "src": "icon-192.png",
@@ -113,7 +113,7 @@
   {
    "name": "اسکن سند",
    "short_name": "اسکن",
-   "url": "./app.html?new=scan",
+   "url": "./?new=scan",
    "icons": [
     {
      "src": "icon-192.png",
