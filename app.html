@@ -21348,8 +21348,8 @@ function activator(box,o){
 }
 
 const TX={
-fa:{t:"فعال کردن دفترچه",p:"مدت را انتخاب کن و ایمیلت را بنویس. کد با ایمیل می‌آید و فقط روی همین دستگاه کار می‌کند.",ended:"مدت استفاده تمام شد",endP:"برای ادامه یک کد تازه لازم داری. نوشته‌هایت پاک نشده‌اند.",clock:"تاریخ دستگاه درست نیست",clockP:"تاریخ و ساعت دستگاه را درست کن و دوباره دفترچه را باز کن.",save:"ذخیره‌ی نوشته‌هایم در یک فایل",left:"{n} روز تا پایان استفاده",last:"امروز آخرین روز استفاده است",renew:"تمدید",close:"بستن",iT:"فعال شد. حالا نصب",i1:"دکمه‌ی اشتراک‌گذاری را بزن",i2:"«Zum Home-Bildschirm» را انتخاب کن",i3:"«Hinzufügen» را بزن",iP:"iPad و iPhone نصب خودکار را اجازه نمی‌دهند. این سه کار را در همین صفحه انجام بده:",iX:"فعلاً در مرورگر باز کن"},
-de:{t:"Notizbuch freischalten",p:"Wähle die Dauer und gib deine E-Mail ein. Der Code kommt per E-Mail und gilt nur auf diesem Gerät.",ended:"Die Nutzungszeit ist abgelaufen",endP:"Zum Weiterarbeiten brauchst du einen neuen Code. Deine Notizen sind nicht gelöscht.",clock:"Das Datum des Geräts stimmt nicht",clockP:"Stelle Datum und Uhrzeit richtig ein und öffne das Notizbuch erneut.",save:"Meine Notizen als Datei sichern",left:"Noch {n} Tage nutzbar",last:"Heute ist der letzte Tag",renew:"Verlängern",close:"Schließen",iT:"Freigeschaltet. Jetzt installieren",i1:"Tippe auf „Teilen“",i2:"Wähle „Zum Home-Bildschirm“",i3:"Tippe auf „Hinzufügen“",iP:"iPad und iPhone erlauben keine automatische Installation. Mach diese drei Schritte auf dieser Seite:",iX:"Erst einmal im Browser öffnen"}};
+fa:{t:"فعال کردن دفترچه",p:"مدت را انتخاب کن و ایمیلت را بنویس. کد با ایمیل می‌آید و فقط روی همین دستگاه کار می‌کند.",ended:"مدت استفاده تمام شد",endP:"برای ادامه یک کد تازه لازم داری. نوشته‌هایت پاک نشده‌اند.",clock:"تاریخ دستگاه درست نیست",clockP:"تاریخ و ساعت دستگاه را درست کن و دوباره دفترچه را باز کن.",save:"ذخیره‌ی نوشته‌هایم در یک فایل",left:"{n} روز تا پایان استفاده",last:"امروز آخرین روز استفاده است",renew:"تمدید",close:"بستن",iT:"فعال شد. حالا نصب",i1:"این دکمه را بالای مرورگر بزن",i2:"پایین‌تر: «Zum Home-Bildschirm» یا «Add to Home Screen»",i3:"«Hinzufügen» یا «Add» را بزن",iP:"iPad و iPhone نصب خودکار را اجازه نمی‌دهند. این سه کار را در همین صفحه انجام بده:",iX:"فعلاً در مرورگر باز کن"},
+de:{t:"Notizbuch freischalten",p:"Wähle die Dauer und gib deine E-Mail ein. Der Code kommt per E-Mail und gilt nur auf diesem Gerät.",ended:"Die Nutzungszeit ist abgelaufen",endP:"Zum Weiterarbeiten brauchst du einen neuen Code. Deine Notizen sind nicht gelöscht.",clock:"Das Datum des Geräts stimmt nicht",clockP:"Stelle Datum und Uhrzeit richtig ein und öffne das Notizbuch erneut.",save:"Meine Notizen als Datei sichern",left:"Noch {n} Tage nutzbar",last:"Heute ist der letzte Tag",renew:"Verlängern",close:"Schließen",iT:"Freigeschaltet. Jetzt installieren",i1:"Tippe oben im Browser auf „Teilen“",i2:"Weiter unten: „Zum Home-Bildschirm“ (Add to Home Screen)",i3:"Tippe auf „Hinzufügen“",iP:"iPad und iPhone erlauben keine automatische Installation. Mach diese drei Schritte auf dieser Seite:",iX:"Erst einmal im Browser öffnen"}};
 let lang="";try{lang=JSON.parse(localStorage.getItem("babak-sa-settings")||"{}").lang||""}catch{}
 if(!lang)lang=/^(fa|ar)/.test(navigator.language||"")?"fa":"de";if(!TX[lang])lang=lang==="ar"?"fa":"de";
 const css=document.createElement("style");css.textContent=WCSS+`
@@ -21376,7 +21376,7 @@ function gate(why,free){
   g.addEventListener("click",async(e)=>{e.stopPropagation();const a=e.target.closest("[data-g]")?.dataset.g;
     if(a==="lang"){lang=lang==="fa"?"de":"fa";gate(why,free)}else if(a==="close"){g.remove();run()}else if(a==="save"){try{await window.__nbBackup()}catch{}}});
 }
-let quiet=false,offered=false;
+let quiet=false,offered=false;const asked=/[?&]k=/.test(location.search);
 async function run(){
   const lic=licence(),now=Date.now(),seen=+get(K.seen)||0,exp=lic?await check(lic.mail,lic.code):null,open=document.getElementById("nbGate");
   if(exp===null)return open||gate("new");
@@ -21384,8 +21384,11 @@ async function run(){
   if(now>seen)put(K.seen,String(now));
   if(now>=lEnd(exp))return open&&root.classList.contains("nblock")?0:gate("ended");
   root.classList.remove("nblock");
+  if(IOS&&!ALONE){ /* whichever tab is put on the home screen, it takes the code along */
+    document.querySelectorAll('link[rel=manifest]').forEach((x)=>x.remove());const k="k="+token();
+    if(!location.search.includes(k))try{history.replaceState(history.state,"",location.pathname+"?"+k+location.hash)}catch{}}
   document.getElementById("nbLeft")?.remove();if(open)return;
-  if(IOS&&!ALONE&&/[?&]k=/.test(location.search)&&!offered){offered=true;return gate("install",true)}
+  if(IOS&&!ALONE&&asked&&!offered){offered=true;return gate("install",true)}
   const n=exp?Math.ceil((lEnd(exp)-now)/L_DAY)-1:99;
   if(n<=7&&!quiet){const t=TX[lang],b=document.createElement("div");b.id="nbLeft";b.dir=lang==="fa"?"rtl":"ltr";b.innerHTML=`<span>${n>0?t.left.replace("{n}",n):t.last}</span><button type="button">${t.renew}</button><button type="button" aria-label="${t.close}">✕</button>`;document.body.append(b);
     const [r,x]=b.querySelectorAll("button");r.onclick=()=>gate("new",true);x.onclick=()=>{b.remove();quiet=true}}
