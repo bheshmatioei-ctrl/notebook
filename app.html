@@ -2789,7 +2789,7 @@ let installPrompt = null;
 function setupApp() {
   const head = document.head;
   const add = (tag, attrs) => { const el = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v)); head.append(el); };
-  add("link", { rel: "manifest", href: "manifest.webmanifest" });
+  if (!/[?&]k=/.test(location.search)) add("link", { rel: "manifest", href: "manifest.webmanifest" }); // an iPad keeps the address of the page on the home screen only without a manifest
   add("link", { rel: "apple-touch-icon", href: "apple-touch-icon.png" });
   add("link", { rel: "icon", href: "icon-192.png" });
   add("meta", { name: "theme-color", content: "#d97757" });
@@ -21288,78 +21288,108 @@ boot();
 /* Babo7 — activation: a code belongs to one e-mail and one device and carries its end date. Checked on this device, no server. */
 (function(){
 "use strict";
-const PUB="BNIckbBGA_jkF1ocyasmeY0uurk0em0y5a3MHrZ0lSyVbNFrH9sGX44oSBbegCWw4jMA_M6igM9Ky4YUB_eV6vQ";
-if(!PUB||PUB.startsWith("__")||!window.crypto||!crypto.subtle)return;
+if(!"BNIckbBGA_jkF1ocyasmeY0uurk0em0y5a3MHrZ0lSyVbNFrH9sGX44oSBbegCWw4jMA_M6igM9Ky4YUB_eV6vQ,BPtFU5E_YwVx-ClwEiCKxoz4nbFlalmUZICmGbuVX7jfu-rbFsdSXelIrgbKB5h9LoLzP5YVfcWsa8_f4jSVWGE"||!window.crypto||!crypto.subtle)return;
+const PUBS="BNIckbBGA_jkF1ocyasmeY0uurk0em0y5a3MHrZ0lSyVbNFrH9sGX44oSBbegCWw4jMA_M6igM9Ky4YUB_eV6vQ,BPtFU5E_YwVx-ClwEiCKxoz4nbFlalmUZICmGbuVX7jfu-rbFsdSXelIrgbKB5h9LoLzP5YVfcWsa8_f4jSVWGE".split(","),API="https://script.google.com/macros/s/AKfycbycHO9TBPePLM-eTzjoNMqNZ0TMIzLP5EVbzxEWGrCXQIaWTz8wNL8KZXEFmYdsKiOVzA/exec";
+const post=async(o)=>(await fetch(API,{method:"POST",credentials:"omit",body:JSON.stringify(o)})).json();
 const L_ENC=new TextEncoder(),L_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",L_EPOCH=Date.UTC(2026,0,1),L_DAY=864e5,L_ALG={name:"ECDSA",namedCurve:"P-256"},L_SIG={name:"ECDSA",hash:"SHA-256"};
 const l64=(b)=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),l46=(s)=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),(c)=>c.charCodeAt(0));
 const lMail=(s)=>String(s||"").trim().toLowerCase(),lDev=(s)=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 const lText=(mail,dev,exp)=>L_ENC.encode("babo7|1|"+lMail(mail)+"|"+lDev(dev)+"|"+exp);
 const lEnd=(exp)=>exp?L_EPOCH+(exp+1)*L_DAY:Infinity;
 
-const K={dev:"babo7-device",lic:"babo7-licence",seen:"babo7-seen",mail:"babo7-mail"};
+const K={dev:"babo7-device",lic:"babo7-licence",seen:"babo7-seen",mail:"babo7-mail",sent:"babo7-sent"};
 const get=(k)=>{try{return localStorage.getItem(k)||""}catch{return ""}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+/* an installed copy on the iPad has a memory of its own: it takes device number and code over from its address, once */
+try{const m=/[?&]k=([\w-]+)/.exec(location.search);if(m&&!get(K.lic)){const j=JSON.parse(new TextDecoder().decode(l46(m[1])));if(lDev(j.d).length===8&&j.m&&j.c){put(K.dev,lDev(j.d));put(K.mail,j.m);put(K.lic,JSON.stringify({mail:j.m,code:j.c}))}}}catch{}
 let dev=get(K.dev);if(lDev(dev).length!==8){dev=Array.from(crypto.getRandomValues(new Uint8Array(8)),(x)=>L_AB[x%32]).join("");put(K.dev,dev)}
-const devShow=lDev(dev).replace(/(.{4})/,"$1-");
-const TX={
-fa:{t:"فعال کردن دفترچه",ended:"مدت استفاده تمام شد",clock:"تاریخ دستگاه درست نیست",clockP:"تاریخ و ساعت دستگاه را درست کن و دوباره دفترچه را باز کن.",p:"ایمیلت را بنویس، درخواست را بفرست و کدی را که می‌گیری اینجا بگذار. کد فقط روی همین دستگاه کار می‌کند.",endP:"برای ادامه یک کد تازه لازم داری. نوشته‌هایت پاک نشده‌اند.",mail:"ایمیل تو",dev:"شماره‌ی این دستگاه",send:"فرستادن درخواست",copied:"درخواست کپی شد. حالا آن را در پیام بفرست.",code:"کد فعال‌سازی",go:"فعال کردن",badMail:"اول ایمیلت را درست بنویس.",bad:"این کد برای این ایمیل و این دستگاه نیست. ایمیل را هم بررسی کن.",old:"مدت این کد تمام شده است.",save:"ذخیره‌ی نوشته‌هایم در یک فایل",left:"{n} روز تا پایان استفاده",last:"امروز آخرین روز استفاده است",renew:"تمدید",close:"بستن"},
-de:{t:"Notizbuch freischalten",ended:"Die Nutzungszeit ist abgelaufen",clock:"Das Datum des Geräts stimmt nicht",clockP:"Stelle Datum und Uhrzeit richtig ein und öffne das Notizbuch erneut.",p:"Gib deine E-Mail ein, schick die Anfrage ab und füge den Code hier ein. Er gilt nur auf diesem Gerät.",endP:"Zum Weiterarbeiten brauchst du einen neuen Code. Deine Notizen sind nicht gelöscht.",mail:"Deine E-Mail",dev:"Nummer dieses Geräts",send:"Anfrage senden",copied:"Anfrage kopiert. Schick sie jetzt als Nachricht.",code:"Code",go:"Freischalten",badMail:"Gib zuerst deine E-Mail richtig ein.",bad:"Dieser Code passt nicht zu dieser E-Mail und diesem Gerät. Prüfe auch die E-Mail.",old:"Dieser Code ist abgelaufen.",save:"Meine Notizen als Datei sichern",left:"Noch {n} Tage nutzbar",last:"Heute ist der letzte Tag",renew:"Verlängern",close:"Schließen"}};
-let lang="";try{lang=JSON.parse(localStorage.getItem("babak-sa-settings")||"{}").lang||""}catch{}
-if(!lang)lang=/^(fa|ar)/.test(navigator.language||"")?"fa":"de";if(!TX[lang])lang=lang==="ar"?"fa":"de";
-const css=document.createElement("style");css.textContent=`
-html.nblock,html.nblock body{overflow:hidden}html.nblock body>*:not(#nbGate):not(script):not(style):not(.toast):not(.toasts){visibility:hidden!important}
-#nbGate{position:fixed;inset:0;z-index:2000000;overflow:auto;background:#ffc933;color:#16204a;font:17px/1.7 "SF Arabic","Vazirmatn","Segoe UI",system-ui,Tahoma,sans-serif;display:grid;place-items:center;padding:24px}
-#nbGate .bx{width:min(520px,100%);background:#fff;border-radius:18px;padding:28px}#nbGate .hd{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}#nbGate .hd b{font-size:22px;font-weight:900}
-#nbGate h2{font-size:28px;line-height:1.35;margin:0 0 8px;font-weight:800}#nbGate p{margin:0 0 16px}#nbGate label{display:block;font-weight:700;margin:14px 0 4px}
-#nbGate input,#nbGate textarea{width:100%;box-sizing:border-box;font:16px/1.5 system-ui,sans-serif;padding:11px 13px;border:1.5px solid #8b97bd;border-radius:10px;background:#fff;color:#16204a;resize:none}
-#nbGate .num{font:800 25px/1.4 system-ui,sans-serif;letter-spacing:.06em;direction:ltr;unicode-bidi:isolate;user-select:all;-webkit-user-select:all}
-#nbGate button{font:inherit;cursor:pointer}#nbGate .b{display:block;width:100%;border:0;border-radius:10px;padding:12px;margin-top:12px;background:#22307a;color:#fff;font-weight:700}#nbGate .b.y{background:#ffc933;color:#16204a}#nbGate .l{background:none;border:0;color:#22307a;text-decoration:underline;text-underline-offset:5px;padding:6px 0;font-weight:600}
-#nbGate .m{min-height:28px;margin:10px 0 0;font-weight:600;color:#b3261e}#nbGate .m.ok{color:#13693f}#nbGate :focus-visible{outline:3px solid #d9383f;outline-offset:2px}
-#nbLeft{position:fixed;z-index:60;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#16204a;color:#fff;border-radius:12px;padding:9px 16px;font:15px/1.5 system-ui,Tahoma,sans-serif;white-space:nowrap}#nbLeft button{font:inherit;font-weight:700;background:none;border:0;color:#ffc933;cursor:pointer;padding:4px}`;
-document.head.append(css);
-const root=document.documentElement,E=(s)=>document.querySelector("#nbGate "+s);
-root.classList.add("nblock");
-let keyP=null;const pubKey=()=>keyP||(keyP=crypto.subtle.importKey("raw",l46(PUB),L_ALG,false,["verify"]));
+const devShow=lDev(dev).replace(/(.{4})/,"$1-"),IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),ALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const licence=()=>{try{return JSON.parse(get(K.lic)||"null")}catch{return null}};
+const token=()=>{const l=licence();return l64(L_ENC.encode(JSON.stringify({d:dev,m:l.mail,c:l.code})))};
+let keyP=null;const pubKeys=()=>keyP||(keyP=Promise.all(PUBS.map((p)=>crypto.subtle.importKey("raw",l46(p),L_ALG,false,["verify"]))));
 /** null = not valid, otherwise the end day (0 = without end) */
 async function check(mail,code){
   try{const b=l46(String(code).replace(/[\s\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/^B7-/i,""));if(b.length!==67)return null;
-    const exp=b[0]<<16|b[1]<<8|b[2];return await crypto.subtle.verify(L_SIG,await pubKey(),b.slice(3),lText(mail,dev,exp))?exp:null}catch{return null}
+    const exp=b[0]<<16|b[1]<<8|b[2];for(const k of await pubKeys())if(await crypto.subtle.verify(L_SIG,k,b.slice(3),lText(mail,dev,exp)))return exp;return null}catch{return null}
 }
+const W={
+fa:{pl:["۱ ماه","۶ ماه","۱ سال","همیشگی"],q:"چه مدت می‌خواهی؟",mail:"ایمیل تو",send:"درخواست کد",have:"کد دارم",wait:"کمی صبر کن…",sent:"درخواست ثبت شد. بعد از تأیید، کد به {m} می‌آید. پوشه‌ی Spam را هم ببین.",fail:"فرستاده نشد. اینترنت را بررسی کن و دوباره بزن.",often:"برای امروز درخواست زیاد بود. چند ساعت دیگر دوباره بزن.",used:"این کد قبلاً روی دستگاه دیگری فعال شده است. برای این دستگاه یک کد تازه بگیر.",sentC:"درخواست کپی شد. آن را برای کسی که دفترچه را به تو داده بفرست. کد به {m} می‌آید.",code:"کدی که با ایمیل گرفتی",go:"فعال کردن و نصب",goApp:"فعال کردن",back:"درخواست تازه",badMail:"ایمیل را درست بنویس.",bad:"این کد برای این ایمیل و این دستگاه نیست. ایمیل را بررسی کن و کد را در همان مرورگری بگذار که درخواست را فرستادی.",old:"مدت این کد تمام شده است.",dev:"شماره‌ی این دستگاه",ok:"این دستگاه فعال است",till:"تا {d}",ever:"بدون پایان",inst:"نصب دفترچه",open:"باز کردن دفترچه"},
+de:{pl:["1 Monat","6 Monate","1 Jahr","Unbegrenzt"],q:"Wie lange?",mail:"Deine E-Mail",send:"Code anfragen",have:"Ich habe einen Code",wait:"Einen Moment…",sent:"Anfrage ist da. Nach der Bestätigung kommt der Code an {m}. Schau auch im Spam-Ordner nach.",fail:"Nicht gesendet. Prüfe das Internet und tippe noch einmal.",often:"Heute waren es zu viele Anfragen. Versuch es in ein paar Stunden noch einmal.",used:"Dieser Code ist schon auf einem anderen Gerät aktiv. Hol dir für dieses Gerät einen neuen Code.",sentC:"Anfrage kopiert. Schick sie an die Person, von der du das Notizbuch hast. Der Code kommt an {m}.",code:"Code aus der E-Mail",go:"Freischalten und installieren",goApp:"Freischalten",back:"Neue Anfrage",badMail:"Gib die E-Mail richtig ein.",bad:"Der Code passt nicht zu dieser E-Mail und diesem Gerät. Prüfe die E-Mail und nimm denselben Browser, mit dem du die Anfrage geschickt hast.",old:"Dieser Code ist abgelaufen.",dev:"Nummer dieses Geräts",ok:"Dieses Gerät ist freigeschaltet",till:"bis {d}",ever:"ohne Ende",inst:"Notizbuch installieren",open:"Notizbuch öffnen"}};
+const PL=["1","6","12","0"],PD=["1 Monat","6 Monate","1 Jahr","Unbegrenzt"];
+const WCSS=`.nba{color:#16204a}.nba h3{font-size:21px;margin:0 0 10px;font-weight:800}.nba label{display:block;font-weight:700;margin:16px 0 4px}.nba input,.nba textarea{width:100%;box-sizing:border-box;font:16px/1.5 system-ui,sans-serif;padding:12px 14px;border:1.5px solid #8b97bd;border-radius:10px;background:#fff;color:#16204a;resize:none}
+.nba button,.nba a.b{font:inherit;cursor:pointer}.nba .pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.nba .pl button{border:2px solid #b9c5e4;background:#fff;color:#16204a;border-radius:12px;padding:15px 6px;font-weight:800;font-size:19px}.nba .pl button[aria-pressed=true]{background:#22307a;border-color:#22307a;color:#fff}
+.nba .b{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:13px;margin-top:14px;background:#22307a;color:#fff;font-weight:700}.nba .b.y{background:#ffc933;color:#16204a}.nba .l{background:none;border:0;color:#22307a;text-decoration:underline;text-underline-offset:5px;padding:8px 0;margin-top:8px;font-weight:600}
+.nba .m{margin:12px 0 0;font-weight:600;color:#b3261e}.nba .m:empty{display:none}.nba .m.ok{color:#13693f}.nba .n{margin-top:14px;font-size:15px;color:#4b5880}.nba :focus-visible{outline:3px solid #7f9be0;outline-offset:2px}`;
+/** plan → e-mail → code. onDone runs right in the tap, so that a browser lets an installation start. */
+function activator(box,o){
+  const t=W[o.lang];let plan=-1,view=o.code||get(K.sent)?"code":"plan",msg="",ok=false;box.classList.add("nba");
+  const $=(s)=>box.querySelector(s),say=(x,g)=>{msg=x;ok=g;const m=$(".m");if(m){m.textContent=x;m.classList.toggle("ok",!!g)}};
+  const field=()=>`<label>${t.mail}<input type="email" data-f="mail" dir="ltr" autocomplete="email" autocapitalize="off"></label>`;
+  const draw=()=>{const keep=$("[data-f=mail]")?.value??(o.mail||get(K.mail));
+    box.innerHTML=view==="plan"?`<h3>${t.q}</h3><div class="pl">${t.pl.map((x,i)=>`<button type="button" data-p="${i}" aria-pressed="${i===plan}">${x}</button>`).join("")}</div>${plan<0?"":field()+`<button type="button" class="b" data-a="send">${t.send}</button>`}<div class="m" role="status"></div><button type="button" class="l" data-a="have">${t.have}</button>`
+      :`<div class="m" role="status"></div>${field()}<label>${t.code}<textarea data-f="code" rows="3" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="B7-…"></textarea></label><button type="button" class="b y" data-a="go">${o.app?t.goApp:t.go}</button><button type="button" class="l" data-a="back">${t.back}</button><div class="n">${t.dev}: <b dir="ltr">${devShow}</b></div>`;
+    const m=$("[data-f=mail]");if(m)m.value=keep;if(view==="code"&&o.code)$("[data-f=code]").value=o.code;say(msg,ok)};
+  box.onclick=async(e)=>{const b=e.target.closest("[data-a],[data-p]");if(!b)return;
+    if(b.dataset.p){plan=+b.dataset.p;msg="";draw();$("[data-f=mail]").focus();return}
+    const a=b.dataset.a;if(a==="have"){view="code";msg="";return draw()}if(a==="back"){view="plan";msg="";put(K.sent,"");return draw()}
+    const mail=lMail($("[data-f=mail]").value);if(!/^\S+@\S+\.\S+$/.test(mail))return say(t.badMail);put(K.mail,mail);
+    if(a==="send"){
+      if(API){b.disabled=true;b.textContent=t.wait;say("");let r;try{r=await post({a:"ask",m:mail,d:dev,p:PL[plan]})}catch{r={}}
+        if(!r.ok){b.disabled=false;b.textContent=t.send;return say(r.e==="often"?t.often:r.e==="input"?t.badMail:t.fail)}
+        put(K.sent,"1");view="code";msg=t.sent.replace("{m}",mail);ok=true;return draw()}
+      const link=location.origin+"/code.html#r="+l64(L_ENC.encode(JSON.stringify({m:mail,d:devShow,p:PL[plan]}))),x=`Babo7\nE-Mail: ${mail}\nGerät: ${devShow}\nDauer: ${PD[plan]}\n\n${link}`;
+      put(K.sent,"1");view="code";msg=t.sentC.replace("{m}",mail);ok=true;
+      try{await navigator.clipboard.writeText(x)}catch{msg=x}if(navigator.share)navigator.share({text:x}).catch(()=>{});
+      return draw()}
+    let code=$("[data-f=code]").value.trim(),exp=await check(mail,code);
+    if(exp===null&&API&&/^B7-[\w-\s]{85,}$/.test(code)){say(t.wait,1);try{const r=await post({a:"move",m:mail,d:dev,c:code});if(r.ok){code=r.c;exp=await check(mail,code)}else if(r.e==="used")return say(t.used)}catch{return say(t.fail)}}
+    if(exp===null)return say(t.bad);if(Date.now()>=lEnd(exp))return say(t.old);
+    put(K.lic,JSON.stringify({mail,code}));put(K.sent,"");o.onDone(exp)};
+  draw();
+}
+
+const TX={
+fa:{t:"فعال کردن دفترچه",p:"مدت را انتخاب کن و ایمیلت را بنویس. کد با ایمیل می‌آید و فقط روی همین دستگاه کار می‌کند.",ended:"مدت استفاده تمام شد",endP:"برای ادامه یک کد تازه لازم داری. نوشته‌هایت پاک نشده‌اند.",clock:"تاریخ دستگاه درست نیست",clockP:"تاریخ و ساعت دستگاه را درست کن و دوباره دفترچه را باز کن.",save:"ذخیره‌ی نوشته‌هایم در یک فایل",left:"{n} روز تا پایان استفاده",last:"امروز آخرین روز استفاده است",renew:"تمدید",close:"بستن",iT:"فعال شد. حالا نصب",i1:"دکمه‌ی اشتراک‌گذاری را بزن",i2:"«Zum Home-Bildschirm» را انتخاب کن",i3:"«Hinzufügen» را بزن",iP:"iPad و iPhone نصب خودکار را اجازه نمی‌دهند. این سه کار را در همین صفحه انجام بده:",iX:"فعلاً در مرورگر باز کن"},
+de:{t:"Notizbuch freischalten",p:"Wähle die Dauer und gib deine E-Mail ein. Der Code kommt per E-Mail und gilt nur auf diesem Gerät.",ended:"Die Nutzungszeit ist abgelaufen",endP:"Zum Weiterarbeiten brauchst du einen neuen Code. Deine Notizen sind nicht gelöscht.",clock:"Das Datum des Geräts stimmt nicht",clockP:"Stelle Datum und Uhrzeit richtig ein und öffne das Notizbuch erneut.",save:"Meine Notizen als Datei sichern",left:"Noch {n} Tage nutzbar",last:"Heute ist der letzte Tag",renew:"Verlängern",close:"Schließen",iT:"Freigeschaltet. Jetzt installieren",i1:"Tippe auf „Teilen“",i2:"Wähle „Zum Home-Bildschirm“",i3:"Tippe auf „Hinzufügen“",iP:"iPad und iPhone erlauben keine automatische Installation. Mach diese drei Schritte auf dieser Seite:",iX:"Erst einmal im Browser öffnen"}};
+let lang="";try{lang=JSON.parse(localStorage.getItem("babak-sa-settings")||"{}").lang||""}catch{}
+if(!lang)lang=/^(fa|ar)/.test(navigator.language||"")?"fa":"de";if(!TX[lang])lang=lang==="ar"?"fa":"de";
+const css=document.createElement("style");css.textContent=WCSS+`
+html.nblock,html.nblock body{overflow:hidden}html.nblock body>*:not(#nbGate):not(script):not(style):not(.toast):not(.toasts){visibility:hidden!important}
+#nbGate{position:fixed;inset:0;z-index:2000000;overflow:auto;background:#ffc933;color:#16204a;font:17px/1.7 "SF Arabic","Vazirmatn","Segoe UI",system-ui,Tahoma,sans-serif;display:grid;place-items:center;padding:24px}
+#nbGate .bx{width:min(540px,100%);box-sizing:border-box;background:#fff;border-radius:18px;padding:28px}#nbGate .hd{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px}#nbGate .hd b{font-size:22px;font-weight:900}#nbGate .hd .l{margin:0;padding:0}
+#nbGate h2{font-size:28px;line-height:1.35;margin:0 0 8px;font-weight:800}#nbGate p{margin:0 0 18px}
+#nbGate ol{list-style:none;margin:0;padding:0}#nbGate li{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid #d5ddf0;font-size:20px;font-weight:700}#nbGate li svg{flex:none;width:46px;height:46px;padding:9px;box-sizing:border-box;border-radius:11px;background:#e4ebfb;fill:none;stroke:#22307a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nbLeft{position:fixed;z-index:60;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;background:#16204a;color:#fff;border-radius:12px;padding:9px 16px;font:15px/1.5 system-ui,Tahoma,sans-serif;white-space:nowrap}#nbLeft button{font:inherit;font-weight:700;background:none;border:0;color:#ffc933;cursor:pointer;padding:4px}`;
+document.head.append(css);
+const root=document.documentElement;root.classList.add("nblock");
+const IC=['<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>','<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>','<path d="M4 12.5l5 5L20 6.5"/>'];
 function gate(why,free){
   document.getElementById("nbGate")?.remove();document.getElementById("nbLeft")?.remove();
   if(!free)root.classList.add("nblock");
   const t=TX[lang],g=document.createElement("div");g.id="nbGate";g.lang=lang;g.dir=lang==="fa"?"rtl":"ltr";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
-  const clock=why==="clock";
-  g.innerHTML=`<div class="bx"><div class="hd"><b dir="ltr">Babo7</b><button type="button" class="l" data-a="lang" lang="${lang==="fa"?"de":"fa"}">${lang==="fa"?"Deutsch":"فارسی"}</button></div>
-<h2>${clock?t.clock:why==="ended"?t.ended:t.t}</h2><p>${clock?t.clockP:why==="ended"?t.endP:t.p}</p>
-${clock?"":`<label for="nbMail">${t.mail}</label><input id="nbMail" type="email" dir="ltr" autocomplete="email" autocapitalize="off">
-<label>${t.dev}</label><span class="num">${devShow}</span><button type="button" class="b" data-a="send">${t.send}</button>
-<label for="nbCode">${t.code}</label><textarea id="nbCode" rows="3" dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="B7-…"></textarea><button type="button" class="b y" data-a="go">${t.go}</button>`}
-<div class="m" role="status"></div>${why==="ended"||clock?`<button type="button" class="l" data-a="save">${t.save}</button>`:""}${free?`<button type="button" class="l" data-a="close">${t.close}</button>`:""}</div>`;
-  document.body.append(g);if(!clock)E("#nbMail").value=get(K.mail);
+  const clock=why==="clock",inst=why==="install";
+  g.innerHTML=`<div class="bx nba"><div class="hd"><b dir="ltr">Babo7</b><button type="button" class="l" data-g="lang" lang="${lang==="fa"?"de":"fa"}">${lang==="fa"?"Deutsch":"فارسی"}</button></div>
+<h2>${clock?t.clock:inst?t.iT:why==="ended"?t.ended:t.t}</h2><p>${clock?t.clockP:inst?t.iP:why==="ended"?t.endP:t.p}</p>${inst?`<ol>${[t.i1,t.i2,t.i3].map((x,i)=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${IC[i]}</svg><span>${x}</span></li>`).join("")}</ol>`:""}
+<div data-w></div>${why==="ended"||clock?`<button type="button" class="l" data-g="save">${t.save}</button>`:""}${free?`<button type="button" class="l" data-g="close">${inst?t.iX:t.close}</button>`:""}</div>`;
+  document.body.append(g);
   for(const ev of ["keydown","keyup","paste","pointerdown"])g.addEventListener(ev,(e)=>e.stopPropagation());
-  g.addEventListener("click",async(e)=>{e.stopPropagation();const a=e.target.closest("[data-a]")?.dataset.a;if(!a)return;const say=(x,ok)=>{const m=E(".m");m.textContent=x;m.classList.toggle("ok",!!ok)};
-    if(a==="lang"){if(!clock)put(K.mail,E("#nbMail").value);lang=lang==="fa"?"de":"fa";return gate(why,free)}
-    if(a==="close"){g.remove();return run()}
-    if(a==="save"){try{await window.__nbBackup()}catch{}return}
-    const mail=lMail(E("#nbMail").value);if(!/^\S+@\S+\.\S+$/.test(mail))return say(t.badMail);put(K.mail,mail);
-    if(a==="send"){const x=`Babo7\nE-Mail: ${mail}\nGerät: ${devShow}`;try{await navigator.clipboard.writeText(x);say(t.copied,1)}catch{say(x,1)}if(navigator.share)navigator.share({text:x}).catch(()=>{});return}
-    const code=E("#nbCode").value,exp=await check(mail,code);if(exp===null)return say(t.bad);if(Date.now()>=lEnd(exp))return say(t.old);
-    put(K.lic,JSON.stringify({mail,code:code.trim()}));g.remove();run()});
+  if(!clock&&!inst)activator(g.querySelector("[data-w]"),{lang,app:true,onDone:()=>{g.remove();run()}});
+  g.addEventListener("click",async(e)=>{e.stopPropagation();const a=e.target.closest("[data-g]")?.dataset.g;
+    if(a==="lang"){lang=lang==="fa"?"de":"fa";gate(why,free)}else if(a==="close"){g.remove();run()}else if(a==="save"){try{await window.__nbBackup()}catch{}}});
 }
+let quiet=false,offered=false;
 async function run(){
-  let lic=null;try{lic=JSON.parse(get(K.lic)||"null")}catch{}
-  const now=Date.now(),seen=+get(K.seen)||0,exp=lic?await check(lic.mail,lic.code):null,open=document.getElementById("nbGate");
+  const lic=licence(),now=Date.now(),seen=+get(K.seen)||0,exp=lic?await check(lic.mail,lic.code):null,open=document.getElementById("nbGate");
   if(exp===null)return open||gate("new");
   if(exp&&now<seen-2*L_DAY)return open||gate("clock");
   if(now>seen)put(K.seen,String(now));
   if(now>=lEnd(exp))return open&&root.classList.contains("nblock")?0:gate("ended");
   root.classList.remove("nblock");
   document.getElementById("nbLeft")?.remove();if(open)return;
+  if(IOS&&!ALONE&&/[?&]k=/.test(location.search)&&!offered){offered=true;return gate("install",true)}
   const n=exp?Math.ceil((lEnd(exp)-now)/L_DAY)-1:99;
-  if(n<=7){const t=TX[lang],b=document.createElement("div");b.id="nbLeft";b.dir=lang==="fa"?"rtl":"ltr";b.innerHTML=`<span>${n>0?t.left.replace("{n}",n):t.last}</span><button type="button">${t.renew}</button><button type="button" aria-label="${t.close}">✕</button>`;document.body.append(b);
-    const [r,x]=b.querySelectorAll("button");r.onclick=()=>gate("new",true);x.onclick=()=>{b.remove();quiet=true};if(quiet)b.remove()}
+  if(n<=7&&!quiet){const t=TX[lang],b=document.createElement("div");b.id="nbLeft";b.dir=lang==="fa"?"rtl":"ltr";b.innerHTML=`<span>${n>0?t.left.replace("{n}",n):t.last}</span><button type="button">${t.renew}</button><button type="button" aria-label="${t.close}">✕</button>`;document.body.append(b);
+    const [r,x]=b.querySelectorAll("button");r.onclick=()=>gate("new",true);x.onclick=()=>{b.remove();quiet=true}}
 }
-let quiet=false;
 run();setInterval(run,60e3);document.addEventListener("visibilitychange",()=>{if(!document.hidden)run()});
 })();
 </script>
