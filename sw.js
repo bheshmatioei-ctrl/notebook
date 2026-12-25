@@ -1,7 +1,7 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "e9c581ee87f7";
+const VERSION = "c4665585dcc0";
 const CACHE = "babak-web-" + VERSION;
-const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
+const SHELL = ["app.html", "./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("babak-web-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skipWaiting") self.skipWaiting(); });
@@ -22,7 +22,7 @@ self.addEventListener("fetch", (e) => {
         }
         await c.put("meta", new Response(JSON.stringify(meta), { headers: { "content-type": "application/json" } }));
       } catch (err) {}
-      return Response.redirect(scope + "?share=1", 303);
+      return Response.redirect(scope + "app.html?share=1", 303);
     })());
     return;
   }
@@ -30,13 +30,19 @@ self.addEventListener("fetch", (e) => {
   const scope = new URL(self.registration.scope);
   const rel = url.pathname.slice(scope.pathname.length);
   if (rel === "gconfig.json") return; // always fresh
-  if (e.request.mode === "navigate" || rel === "" || rel === "index.html") {
+  if (rel === "app" || rel === "app.html") {
+    // the notebook: at once from this device, a newer one is fetched in the background
     e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match("./");
-      const net = fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.ok && r.type === "basic") c.put("./", r.clone()); return r; });
+      const hit = await c.match("app.html");
+      const net = fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.ok && r.type === "basic") c.put("app.html", r.clone()); return r; });
       if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
       return net;
     }));
+    return;
+  }
+  if (rel === "" || rel === "index.html") {
+    // the introduction page: always the newest, the kept one only without internet
+    e.respondWith(caches.open(CACHE).then((c) => fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.ok && r.type === "basic") c.put("./", r.clone()); return r; }).catch(() => c.match("./"))));
     return;
   }
   if (/^wz-(\d+|ar|tr)\.json$/.test(rel)) {
