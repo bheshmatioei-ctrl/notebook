@@ -1,5 +1,5 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "4bc87c6cd0c2";
+const VERSION = "cc22a24129fb";
 const CACHE = "babak-web-" + VERSION;
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 // libraries and learner languages (files next to the page): fetched once, kept across app versions
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (e) => {
   const scope = new URL(self.registration.scope);
   const rel = url.pathname.slice(scope.pathname.length);
   if (rel === "gconfig.json") return; // always fresh
-  if (e.request.mode === "navigate" || rel === "" || rel === "index.html") {
+  if (rel === "" || rel === "index.html" || (e.request.mode === "navigate" && !/\.html$/.test(rel))) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
       const hit = await c.match("./");
       const net = fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.ok && r.type === "basic") c.put("./", r.clone()); return r; });
