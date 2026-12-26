@@ -1,7 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
-<script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
-<script src="bd-fa.js?v=480b2e3a76"></script>
+<script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "70b7f34e1d", "de": "7202e560ec"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
+<script>(function(){var v={"fa":"480b2e3a76","en":"3faff76bc8","de":"33fe8a16f2","ar":"036caf22a5","tr":"caa6717db2","uk":"50d458150b"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
+<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=480b2e3a76"><\/script>')}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفترچه شخصی بابک</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2284,9 +2285,12 @@ body.bdopen .overlay{z-index:180}body.bdopen .toasts{z-index:185}body.bdopen .po
 .wzartw{font-size:26px;font-weight:700;line-height:1.3}
 .wzartr{font-size:15px;margin-top:6px;line-height:1.6}
 .wzartgo{width:100%;margin:10px 0 2px;justify-content:center}
-html.l2 .bdnav:not(.wz):not(.go){display:none}
+html.l2:not(.bdx) .bdnav:not(.wz):not(.go){display:none}
 html[lang=tr] #bdApp,html[lang=tr] .bdtab{direction:ltr}
 html[lang=uk] #bdApp,html[lang=uk] .bdtab{direction:ltr}
+html.nowz [data-bdh="wz"], html.nowz [data-bds="wz"] { display: none !important; }
+/* r143: meanings in a left-to-right language are not written right-to-left */
+html.bdltr .bdft b.fa, html.bdltr .kjlead i, html.bdltr .kjc i, html.bdltr .gqcol>small, html.bdltr .kjrctx small, html.bdltr .rc s, html.bdltr .rc u, html.bdltr #bdApp [dir=rtl], html.bdltr .bdtab [dir=rtl] { direction: ltr; }
 </style>
 
 <div class="app" id="app">
@@ -16181,7 +16185,7 @@ function tbHelpPop(anchor) {
   const ctx = !n ? "Lib" : n.mm ? "Mm" : n.cv && n.cv.survey ? "Sv" : n.cv ? "Cv" : "Page";
   const li = (k) => T(k).split("|").map((x) => `<li>${esc(x)}</li>`).join("");
   const el = popover(anchor, `<div class="tbpop tbhelp-pop"><h4>${esc(T("tbHelpT" + ctx))}</h4><ul>${li("tbHelp" + ctx)}</ul>
-    <details><summary>${esc(T("tbHelpBarT"))}</summary><ul>${li("tbHelpBar")}</ul></details>
+    <details><summary>${esc(T("tbHelpBarT"))}</summary><ul>${li("tbHelpBar")}</ul></details>${window.__babo7 ? `<details open><summary>🐞 ${esc(T("tbHelpBugT"))}</summary><ul>${li("tbHelpBug")}</ul></details>` : ""}
     <div class="tbpbtns"><button type="button" class="btn" data-tb="custom">⚙ ${esc(T("tbCustom"))}</button></div></div>`, "tbhelppop");
   if (el) el.addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(closePop, 0); });
 }
@@ -19606,7 +19610,7 @@ function gqBody(k, cx) {
     return groups.map((p) => {
       const rows = G.filter((r) => r[1] === p), seen = new Set(), on = p === cx.pair;
       const lines = rows.filter((r) => { const key = r[3].toLowerCase() + "|" + r[6]; if (seen.has(key)) return false; seen.add(key); return true; })
-        .map((r) => `<div class="gqpl">${gqCell(esc(r[3]), { tgt: T(on && r[3] === cx.ans), heat: gqHeat(["kjg:" + r[2]]), cls: "de" })}<span>${esc(r[6].replace(/\s*←\s*\S+\s*$/, ""))}</span></div>`).join("");
+        .map((r) => `<div class="gqpl">${gqCell(esc(r[3]), { tgt: T(on && r[3] === cx.ans), heat: gqHeat(["kjg:" + r[2]]), cls: "de" })}<span>${esc(r[6].replace(/\s*[←→]\s*\S+\s*$/, ""))}</span></div>`).join("");
       return `<div class="gqpair${on ? " gqon" : ""}" data-row><b dir="ltr">${esc(p.replace("-", " / ").replace("umzu", "um … zu").replace("alsob", "als ob").replace("dual", "zweiteilig").replace("waehrend", "während"))}</b>${lines}</div>`;
     }).join("");
   }
@@ -20972,9 +20976,12 @@ I18N.ar = {};
 I18N.tr = {};
 /* ---- r124: Arabic and Turkish learners: the German workshop in their language, Wortschatz words with ar/tr meanings ---- */
 const L2 = () => ["ar", "tr", "uk"].includes(S.meta.settings.lang);
+/* r143: workshop screen texts are translated in every language but Persian; BDX: the content file of this language is loaded */
+const BDT = () => ["ar", "tr", "uk", "en", "de"].includes(S.meta.settings.lang);
+const BDX = () => S.meta.settings.lang !== "fa" && window.__BD_LANG === S.meta.settings.lang;
 I18N.en.deuSoon = "The German workshop in Ukrainian is being prepared. Coming soon."; I18N.fa.deuSoon = "بخش آلمانی به اوکراینی در حال آماده شدن است."; I18N.de.deuSoon = "Die Deutsch-Werkstatt auf Ukrainisch wird vorbereitet. Bald verfügbar."; I18N.ar.deuSoon = "ورشة الألمانية بالأوكرانية قيد الإعداد. قريبًا."; I18N.tr.deuSoon = "Ukraynaca Almanca atölyesi hazırlanıyor. Yakında.";
 I18N.uk = {};
-const BDL = { uk: {}, ar: {}, tr: {} };
+const BDL = { uk: {}, ar: {}, tr: {}, en: {}, de: {} };
 const BDL_KEYS = {};
 Object.assign(BDL.ar, { "آلمانی": "الألمانية" }); Object.assign(BDL.tr, { "آلمانی": "Almanca" }); Object.assign(BDL.uk, { "آلمانی": "Німецька" });
 const BDL_SHORT = {};
@@ -20985,7 +20992,7 @@ function bdlIndex(l) {
 }
 /* r136: a learner language arrives as its own file (lang-xx.js). The page head loads the last used one before the app
    starts; another one is fetched when it is chosen. Until it is there, missing texts show in English. */
-const LANGV = {"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066"};
+const LANGV = {"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "70b7f34e1d", "de": "7202e560ec"};
 const LANG_OK = {};
 function langTake(l) {
   const d = window.__NBL && window.__NBL[l]; if (!d || LANG_OK[l]) return !!LANG_OK[l];
@@ -20996,12 +21003,14 @@ function langLoad(l) {
   if (!LANGV[l] || langTake(l)) return Promise.resolve(true);
   return LANG_P[l] || (LANG_P[l] = loadScript("lang-" + l + ".js?v=" + LANGV[l]).then(() => langTake(l)).catch(() => { delete LANG_P[l]; return false; }));
 }
-for (const l of ["ar", "tr", "uk"]) { bdlIndex(l); langTake(l); }
+for (const l of ["ar", "tr", "uk", "en", "de"]) { bdlIndex(l); langTake(l); }
+if (window.__BDUI && BDL[window.__BD_LANG]) { Object.assign(BDL[window.__BD_LANG], window.__BDUI); bdlIndex(window.__BD_LANG); }
+for (const l of ["en", "de"]) if (!BDL_KEYS[l]) bdlIndex(l);
 const WZL_H = {"ar": "02a0e08d79", "tr": "44ad1353b5"};
 let WZL = null, WZL_LANG = null, WZL_P = null;
 const WZ_HIDE = [], WZ_ALL = new Map();
 function bdTr(s) {
-  if (s == null || !L2()) return s;
+  if (s == null || !BDT()) return s;
   const l = S.meta.settings.lang, D = BDL[l], t = String(s);
   if (!/[\u0600-\u06FF]/.test(t)) return t;
   if (D[t] != null) return D[t];
@@ -21020,7 +21029,7 @@ function bdTr(s) {
 const BD_ZONES = "#bdApp, .bdtab";
 const bdTrDone = new WeakMap();
 function bdTrTree(root) {
-  if (!L2() || !root) return;
+  if (!BDT() || !root) return;
   const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
   while ((n = tw.nextNode())) {
     const v = n.nodeValue; if (!v || bdTrDone.get(n) === v || !/[\u0600-\u06FF]/.test(v)) continue;
@@ -21035,7 +21044,7 @@ function bdTrTree(root) {
 }
 let bdTrQ = new Set(), bdTrT = 0;
 const bdMO = new MutationObserver((ms) => {
-  if (!L2()) return;
+  if (!BDT()) return;
   for (const m of ms) { const t = m.target.nodeType === 3 ? m.target.parentElement : m.target; const z = t && t.closest && t.closest(BD_ZONES); if (z) bdTrQ.add(z); else if (m.addedNodes) for (const a of m.addedNodes) if (a.nodeType === 1 && a.matches && a.matches(BD_ZONES)) bdTrQ.add(a); }
   if (bdTrQ.size && !bdTrT) bdTrT = requestAnimationFrame(() => { bdTrT = 0; const q = [...bdTrQ]; bdTrQ.clear(); q.forEach((z) => z.isConnected && bdTrTree(z)); });
 });
@@ -21070,6 +21079,7 @@ function wzCueL(it) {
   if (t === "h") return ar ? `‎-nis أحيانًا das وأحيانًا die؛ هذه ${a}` : `-nis bazen das bazen die'dir; bu ${a}`;
   return ar ? "لا قاعدة واضحة؛ احفظها بلونها" : "Belirgin bir kural yok; rengiyle aklında tut";
 }
+const WZ_OK = () => S.meta.settings.lang === "fa" || !!WZL_H[S.meta.settings.lang];
 function wzLangApply() {
   for (const it of WZ_ITEMS) WZ_ALL.set(it.n, it); for (const it of WZ_HIDE) WZ_ALL.set(it.n, it);
   const want = L2() && WZL && WZL_LANG === S.meta.settings.lang ? WZL : null, list = [];
@@ -21084,7 +21094,7 @@ function wzLangApply() {
       it.fa = it.m[0];
       if (it._o.cue) it.cue = [it._o.cue[0], it._o.cue[1], wzCueL(it)];
     }
-    if (!want || t) list.push(it);
+    if ((!want && WZ_OK()) || t) list.push(it);
   }
   list.sort((a, b) => a.n - b.n);
   const keep = new Set(list);
@@ -21106,7 +21116,7 @@ function wzL2Load() {
   return Promise.all([wzLoad(), WZL_P]).then(() => wzLangApply());
 }
 const wzLoad124 = wzLoad;
-wzLoad = function () { return wzLoad124().then((x) => { if (WZ_ITEMS.some((it) => !WZ_ALL.has(it.n)) || WZ_HIDE.length || L2()) wzLangApply(); return WZ_ITEMS; }); };
+wzLoad = function () { return wzLoad124().then((x) => { if (WZ_ITEMS.some((it) => !WZ_ALL.has(it.n)) || WZ_HIDE.length || S.meta.settings.lang !== "fa") wzLangApply(); return WZ_ITEMS; }); };
 const bdItems124 = bdItems;
 bdItems = function () { if (L2() && (WZ_ITEMS.length || !WZL_H[S.meta.settings.lang])) return WZ_ITEMS; return bdItems124(); };
 const bdNext124 = bdNext;
@@ -21132,6 +21142,34 @@ applyLangTheme = function () {
   if (want !== (wzLangApply.cur || null)) { wzLangApply.cur = want; $("#bdApp") && bdClose(); if (want) wzL2Load(); else if (WZ_HIDE.length || WZ_ITEMS.some((x) => x._o)) wzLangApply(); }
 };
 setTimeout(() => { try { if (L2()) { document.documentElement.classList.add("l2"); wzLangApply.cur = S.meta.settings.lang; wzL2Load(); } } catch {} }, 1500);
+/* r143: with the content file of the app language loaded, the whole workshop works in that language */
+const bdItems143 = bdItems;
+bdItems = function () { return BDX() ? bdItems124() : bdItems143(); };
+const bdNext143 = bdNext;
+bdNext = function () { return BDX() ? bdNext124() : bdNext143(); };
+const bdBdLang = () => (["en", "de", "ar", "tr", "uk"].includes(S.meta.settings.lang) ? S.meta.settings.lang : "fa");
+const bdOpen143 = bdOpen;
+bdOpen = function (focus) {
+  if (bdBdLang() !== (window.__BD_LANG || "fa")) {
+    // the content of another language is needed: save, then reload once and open the workshop again
+    toast(T("loading"));
+    try { localStorage.setItem("babak-lang", S.meta.settings.lang); sessionStorage.setItem("babak-bdopen", focus ? String(focus) : "1"); } catch {}
+    try { captureActive(); flushAll(); } catch {}
+    const t0 = Date.now(), go = () => { if (!writers.size || Date.now() - t0 > 4000) location.reload(); else setTimeout(go, 150); };
+    setTimeout(go, 150);
+    return;
+  }
+  if (!BDX()) return bdOpen143(focus);
+  bdOpen124(focus);
+  const a = $("#bdApp"); if (a) { a.dir = isRtlL() ? "rtl" : "ltr"; bdTrTree(a); }
+};
+setTimeout(() => {
+  let f = null; try { f = sessionStorage.getItem("babak-bdopen"); sessionStorage.removeItem("babak-bdopen"); } catch {}
+  if (f && S.loaded !== false) { try { bdOpen(f === "1" ? undefined : f); } catch {} }
+}, 1200);
+const applyLangTheme143 = applyLangTheme;
+applyLangTheme = function () { applyLangTheme143(); const h = document.documentElement; h.classList.toggle("nowz", !WZ_OK()); h.classList.toggle("bdx", BDX()); h.classList.toggle("bdltr", BDX() && !isRtlL()); };
+try { document.documentElement.classList.toggle("nowz", !WZ_OK()); document.documentElement.classList.toggle("bdx", BDX()); document.documentElement.classList.toggle("bdltr", BDX() && !isRtlL()); } catch {}
 /* tokens for "these two answers mean the same" in Arabic and Turkish */
 const WZT_STOP = { tr: new Set("bir ile için veya olmak etmek yapmak vermek almak kendi bunu şeyi şey biri birine birini gibi kadar daha çok olarak üzerinde".split(" ")), ar: new Set("على إلى من في أو عن مع شيء شخص يكون الذي التي بعد قبل".split(" ")) };
 const wzToks124 = wzToks;
@@ -21149,13 +21187,19 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r141";
+const NB_RELEASE = "r143";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
 Object.assign(I18N.ar, { nbNew: "الإصدار الجديد {r} جاهز", nbSiteTest: "موقع التجربة" });
 Object.assign(I18N.tr, { nbNew: "Yeni sürüm {r} hazır", nbSiteTest: "test sitesi" });
 Object.assign(I18N.uk, { nbNew: "Нова версія {r} готова", nbSiteTest: "тестовий сайт" });
+Object.assign(I18N.fa, {"tbHelpBugT": "گزارش اشکال", "tbHelpBug": "هر جا اپ درست کار نکرد، دکمهٔ گرد 🐞 گوشهٔ پایین را بزنید.|از همان لحظه یک اسکرین‌شات گرفته می‌شود و پیش از ارسال آن را می‌بینید.|در اسکرین‌شات نباید اطلاعات شخصی باشد: روی قسمت‌های خصوصی با انگشت بکشید تا سیاه شوند.|در یک جمله بنویسید چه چیزی درست کار نکرد (به هر زبانی).|«ارسال» را بزنید. شمارهٔ نسخه، زبان و بخش اپ خودکار کنار گزارش می‌رود؛ متن یادداشت‌های شما فرستاده نمی‌شود.|اگر ارسال مستقیم نشد، «فرستادن با ایمیل» را بزنید."});
+Object.assign(I18N.de, {"tbHelpBugT": "Problem melden", "tbHelpBug": "Wenn etwas nicht funktioniert, tippen Sie auf den runden 🐞-Knopf unten in der Ecke.|Es wird sofort ein Screenshot dieses Moments gemacht; Sie sehen ihn vor dem Senden.|Der Screenshot darf keine persönlichen Daten zeigen: Malen Sie mit dem Finger über private Stellen, sie werden schwarz.|Schreiben Sie in einem Satz, was nicht funktioniert hat (in jeder Sprache).|Tippen Sie auf „Senden“. App-Version, Sprache und Bereich werden automatisch mitgeschickt; der Text Ihrer Notizen nicht.|Klappt das direkte Senden nicht, tippen Sie auf „Per E-Mail teilen“."});
+Object.assign(I18N.en, {"tbHelpBugT": "Report a problem", "tbHelpBug": "Whenever something does not work, tap the round 🐞 button in the bottom corner.|A screenshot of that moment is taken; you see it before sending.|The screenshot must not show personal data: draw over private parts with your finger and they turn black.|Write in one sentence what went wrong (any language).|Tap “Send”. App version, language and section are added automatically; the text of your notes is not sent.|If sending directly does not work, tap “Share by e-mail”."});
+Object.assign(I18N.ar, {"tbHelpBugT": "الإبلاغ عن مشكلة", "tbHelpBug": "إذا لم يعمل شيء، اضغط زر 🐞 الدائري في الزاوية السفلية.|تُلتقط صورة للشاشة في تلك اللحظة وتراها قبل الإرسال.|يجب ألا تُظهر الصورة بيانات شخصية: ارسم بإصبعك فوق الأجزاء الخاصة فتصبح سوداء.|اكتب في جملة واحدة ما الذي لم يعمل (بأي لغة).|اضغط «إرسال». يُضاف إصدار التطبيق واللغة والقسم تلقائياً؛ ولا يُرسل نص ملاحظاتك.|إذا لم ينجح الإرسال المباشر، اضغط «مشاركة بالبريد»."});
+Object.assign(I18N.tr, {"tbHelpBugT": "Sorun bildir", "tbHelpBug": "Bir şey çalışmadığında köşedeki yuvarlak 🐞 düğmesine dokunun.|O anın ekran görüntüsü alınır; göndermeden önce görürsünüz.|Ekran görüntüsü kişisel veri göstermemeli: özel kısımların üzerine parmağınızla çizin, siyah olurlar.|Neyin çalışmadığını tek cümleyle yazın (herhangi bir dilde).|„Gönder“e dokunun. Uygulama sürümü, dil ve bölüm otomatik eklenir; notlarınızın metni gönderilmez.|Doğrudan gönderilemezse „E-posta ile paylaş“a dokunun."});
+Object.assign(I18N.uk, {"tbHelpBugT": "Повідомити про проблему", "tbHelpBug": "Якщо щось не працює, натисніть круглу кнопку 🐞 у нижньому куті.|Робиться знімок екрана цієї миті; ви бачите його перед надсиланням.|Знімок не повинен містити особистих даних: проведіть пальцем по приватних частинах, і вони стануть чорними.|Одним реченням напишіть, що не спрацювало (будь-якою мовою).|Натисніть «Надіслати». Версія застосунку, мова й розділ додаються автоматично; текст ваших нотаток не надсилається.|Якщо напряму надіслати не вдалося, натисніть «Поділитися поштою»."});
 const nbRelNum = (x) => parseInt(String(x || "").replace(/\D/g, ""), 10) || 0;
 async function nbHardUpdate() { // the app's own caches only; notes, pictures and settings stay
   try { for (const g of await navigator.serviceWorker.getRegistrations()) await g.unregister(); } catch {}
@@ -21525,7 +21569,7 @@ const toRgb=(v)=>v.replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ (
 function fixColors(doc){const w=doc.defaultView;for(const el of doc.querySelectorAll("*")){let cs;try{cs=w.getComputedStyle(el)}catch{continue}for(const p of P_COL){const v=cs.getPropertyValue(p);if(v&&/color\(|okl(ch|ab)\(|color-mix\(/.test(v))el.style.setProperty(p,toRgb(v),"important")}}}
 function bugBtn(){
   if(document.getElementById("nbBug"))return;const t=TX[lang],b=document.createElement("button");b.id="nbBug";b.type="button";b.textContent="🐞";b.title=t.bug;b.setAttribute("aria-label",t.bug);
-  b.style.cssText="position:fixed;z-index:1999990;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);font-size:19px;line-height:1;cursor:pointer;opacity:.55;box-shadow:0 1px 4px rgba(0,0,0,.15)";
+  b.style.cssText="position:fixed;z-index:1999990;bottom:calc(76px + env(safe-area-inset-bottom));left:8px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(0,0,0,.15);background:rgba(255,255,255,.85);font-size:19px;line-height:1;cursor:pointer;opacity:.55;box-shadow:0 1px 4px rgba(0,0,0,.15)";
   b.addEventListener("pointerdown",(e)=>e.stopPropagation());b.addEventListener("click",(e)=>{e.stopPropagation();bugReport()});document.body.append(b);
 }
 async function bugReport(){
