@@ -1,8 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
-<script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "c05a1edbdc", "de": "3c1bac1080"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
-<script>(function(){var v={"fa":"6f8a9d9c09","en":"c2fcfefdcd","de":"457ee192dd","ar":"077b2e71ad","tr":"5cbb8b2247","uk":"c88139114e"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
-<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=6f8a9d9c09"><\/script>')}</script>
+<script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "b57a58054c", "de": "0317d399ff"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
+<script>(function(){var v={"fa":"1852ca25a5","en":"13f4818fb4","de":"6918f70ef7","ar":"df789fb0b4","tr":"4af0d21b21","uk":"a4c4eab586"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
+<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=1852ca25a5"><\/script>')}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفترچه شخصی بابک</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2291,6 +2291,13 @@ html[lang=uk] #bdApp,html[lang=uk] .bdtab{direction:ltr}
 html.nowz [data-bdh="wz"], html.nowz [data-bds="wz"] { display: none !important; }
 /* r143: meanings in a left-to-right language are not written right-to-left */
 html.bdltr .bdft b.fa, html.bdltr .kjlead i, html.bdltr .kjc i, html.bdltr .gqcol>small, html.bdltr .kjrctx small, html.bdltr .rc s, html.bdltr .rc u, html.bdltr #bdApp [dir=rtl], html.bdltr .bdtab [dir=rtl] { direction: ltr; }
+.gqdp{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.gqdpc{border:2px solid var(--c);border-radius:14px;padding:10px 12px;background:color-mix(in srgb,var(--c) 7%,transparent);display:grid;gap:4px}
+.gqdpc.gqon{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 35%,transparent)}
+.gqdpp{display:flex;align-items:center;gap:6px}.gqdpp span{border:2px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border-radius:9px;padding:4px 10px;font-weight:700;font-size:17px;white-space:nowrap}
+.gqdpp i{flex:1;min-width:14px;border-top:2px dashed var(--c);opacity:.7}
+.gqdps{color:var(--c);font-weight:800;font-size:20px;letter-spacing:.5px}.gqdpm{font-weight:600}
+.gqdpe{font-size:15px}.gqdpe b{color:var(--c)}.gqdpf{font-size:13.5px;color:var(--muted)}.gqdpc small{font-size:12.5px;color:var(--muted)}
 </style>
 
 <div class="app" id="app">
@@ -19580,6 +19587,30 @@ gqCtx = function (it) {
   if (it && typeof BD !== "undefined" && BD.cur && BD.cur.item === it && !BD.answered) { for (const k of ["pv", "prepCas", "cell", "ans", "konj", "gen", "pre"]) delete cx[k]; cx.hidden = true; }
   return cx;
 };
+/* r152: two-part conjunctions — picture table */
+GQ_T.dopp = ["Zweiteilige Konjunktionen", "ربط‌های دوتایی · همیشه جفتی"];
+function gqIsDual(it) { return !!(it && it.t === "kj" && ((it.k === "kjgap" && it.pair === "dual") || (it.k === "kjmean" && it.door === "D"))); }
+const gqCtx152 = gqCtx;
+gqCtx = function (it) {
+  const cx = gqCtx152(it);
+  if (gqIsDual(it)) {
+    cx.sets = ["dopp", "vpos", "pair"]; cx.main = "dopp";
+    if (!cx.hidden) cx.dk = it.k === "kjmean" ? it.konj : ((window.__BD && __BD.BD_DOPPX) || {})[it.w] || "";
+  }
+  return cx;
+};
+const gqBody152 = gqBody;
+gqBody = function (k, cx) {
+  if (k !== "dopp") return gqBody152(k, cx);
+  const DP = (window.__BD && __BD.BD_DOPP) || [], K = BD_KJ.filter((r) => r[0] === "K" && r[2] === "D"), G = BD_KJ.filter((r) => r[0] === "G" && r[1] === "dual");
+  return `<div class="gqdp">${DP.map(([key, sym, col, note, ex]) => {
+    const parts = key.split(" … "), mean = (K.find((r) => r[1] === key) || [])[4] || "", g = G.find((r) => r[2] === ex);
+    const full = g ? esc(g[2]).replace("___", `<b>${esc(g[3])}</b>`) : "";
+    return `<div class="gqdpc${cx.dk === key ? " gqon" : ""}" data-row style="--c:${col}"><div class="gqdpp" dir="ltr"><span>${esc(parts[0])}</span><i></i><span>${esc(parts[1] || "")}</span></div>`
+      + `<div class="gqdps" dir="ltr">${esc(sym)}</div><div class="gqdpm">${esc(mean)}</div>`
+      + (g ? `<div class="gqdpe" dir="ltr">${full}</div><div class="gqdpf">${esc(g[5])}</div>` : "") + `<small>${esc(note)}</small></div>`;
+  }).join("")}</div>`;
+};
 /* where the learner goes wrong: share of wrong answers over all answers of these cards */
 function gqHeat(ids) {
   const b = bdSt(); let seen = 0, right = 0;
@@ -19726,11 +19757,12 @@ const bdShow89 = bdShow;
 bdShow = function (c) {
   bdShow89(c);
   const pin = bdSt().gqpin;
-  if (pin) { const cx = gqCtx(c.item); GQ.open = (c.item && c.item.t === "pv") ? "kasus" : cx.main; c.helped = true; }
+  if (pin) { const cx = gqCtx(c.item); GQ.open = (c.item && c.item.t === "pv") ? "kasus" : gqIsDual(c.item) ? "vpos" : cx.main; c.helped = true; }
   else if (GQ.open) GQ.open = null;
   gqMain(); gqRender();
 };
 const bdResult151 = bdResult; bdResult = function () { const r = bdResult151.apply(this, arguments); try { if (GQ.open) { if (bdSt().gqpin && BD.cur && BD.cur.item) GQ.open = gqCtx151(BD.cur.item).main; gqRender(); } } catch {} return r; };
+const bdResult152 = bdResult; bdResult = function () { const r = bdResult152.apply(this, arguments); try { if (GQ.open && bdSt().gqpin && BD.cur && gqIsDual(BD.cur.item)) { GQ.open = "dopp"; gqRender(); } } catch {} return r; };
 const bdResult89 = bdResult;
 bdResult = function (ok, kind) {
   const c = BD.cur, b = bdSt(), id = c && c.item.id, old = id && b.it[id] ? [b.it[id][0], b.it[id][1]] : null;
@@ -19972,6 +20004,7 @@ gqCtx = function (it) {
   if (it && it.t === "s") cx.sets = ["vpos", "glied", "kasus"];
   return cx;
 };
+const gqCtx152b = gqCtx; gqCtx = function (it) { const cx = gqCtx152b(it); if (gqIsDual(it)) { cx.sets = ["dopp", "vpos", "pair", "glied"]; cx.main = "dopp"; } return cx; };
 const gqBody91 = gqBody;
 gqBody = function (k, cx) {
   const chip = (de, r, fa, lab) => kjrChip({ r, de, fa }, lab || "Verb · Position 2");
@@ -21029,7 +21062,7 @@ function bdlIndex(l) {
 }
 /* r136: a learner language arrives as its own file (lang-xx.js). The page head loads the last used one before the app
    starts; another one is fetched when it is chosen. Until it is there, missing texts show in English. */
-const LANGV = {"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "c05a1edbdc", "de": "3c1bac1080"};
+const LANGV = {"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "b57a58054c", "de": "0317d399ff"};
 const LANG_OK = {};
 function langTake(l) {
   const d = window.__NBL && window.__NBL[l]; if (!d || LANG_OK[l]) return !!LANG_OK[l];
@@ -21236,7 +21269,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r151";
+const NB_RELEASE = "r152";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });

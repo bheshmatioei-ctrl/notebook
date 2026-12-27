@@ -1,9 +1,9 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "86acc3daf753";
+const VERSION = "6d043e5a6c54";
 const CACHE = "babak-web-" + VERSION;
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 // libraries and learner languages (files next to the page): fetched once, kept across app versions
-const KEEP = ["lib-pdfjs.js?v=9fab0c910b", "lib-pdfjs-worker.js?v=bc0d1b88ea", "lib-jszip.js?v=acc7e41455", "lib-h2c.js?v=b507744e7a", "lib-marked.js?v=c1c583b799", "lang-ar.js?v=478aa84fb6", "lang-tr.js?v=45015e7932", "lang-uk.js?v=0ea326b066", "lang-en.js?v=c05a1edbdc", "lang-de.js?v=3c1bac1080", "bd-fa.js?v=6f8a9d9c09", "bd-en.js?v=c2fcfefdcd", "bd-de.js?v=457ee192dd", "bd-ar.js?v=077b2e71ad", "bd-tr.js?v=5cbb8b2247", "bd-uk.js?v=c88139114e"];
+const KEEP = ["lib-pdfjs.js?v=9fab0c910b", "lib-pdfjs-worker.js?v=bc0d1b88ea", "lib-jszip.js?v=acc7e41455", "lib-h2c.js?v=b507744e7a", "lib-marked.js?v=c1c583b799", "lang-ar.js?v=478aa84fb6", "lang-tr.js?v=45015e7932", "lang-uk.js?v=0ea326b066", "lang-en.js?v=b57a58054c", "lang-de.js?v=0317d399ff", "bd-fa.js?v=1852ca25a5", "bd-en.js?v=13f4818fb4", "bd-de.js?v=6918f70ef7", "bd-ar.js?v=df789fb0b4", "bd-tr.js?v=4af0d21b21", "bd-uk.js?v=a4c4eab586"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => caches.open("babak-lib")).then((c) => Promise.all(KEEP.map((u) => c.match(u).then((h) => h || c.add(u)).catch(() => {}))))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("babak-web-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skipWaiting") self.skipWaiting(); });
