@@ -7472,6 +7472,32 @@ async function gdsConnect() {
   } catch (e) { t.remove(); toast("☁️ " + gdsErr(e), { kind: "err" }); }
 }
 
+/* r148: Drive stays connected — the first tap renews an expired one-hour Google access by itself */
+(() => {
+  let cl = null, busy = false, last = 0, prepping = null;
+  const need = () => { const c = lsGet(SYNC_KEY, null); if (!c || c.kind !== "gdrive") return false; const a = lsGet(GAUTH_KEY, null) || {}; if (a.refresh) return false; return !(GDS.tok && Date.now() < GDS.exp - 120e3); };
+  const prep = () => prepping || (prepping = (async () => {
+    try {
+      const c = await gClientCfg(); if (!c) return;
+      await loadScriptOnce(GSI_SRC);
+      const hint = (lsGet(SYNC_KEY, null) || {}).email || "";
+      cl = google.accounts.oauth2.initTokenClient({ client_id: c.clientId, scope: GD_SCOPE, ...(hint ? { login_hint: hint } : {}),
+        callback: (r) => { busy = false; if (r && r.access_token && !r.error) { gKeep(r); window.__nbGdRenewed = (window.__nbGdRenewed || 0) + 1; try { syncNow("login"); } catch {} } },
+        error_callback: () => { busy = false; } });
+    } catch { prepping = null; }
+  })());
+  const tap = () => {
+    if (busy || !need() || document.documentElement.classList.contains("nblock") || document.getElementById("nbGate") || Date.now() - last < 60e3) return;
+    if (!cl) { if (need()) prep(); return; }
+    last = Date.now(); busy = true;
+    try { cl.requestAccessToken({ prompt: "" }); } catch { busy = false; }
+    setTimeout(() => { busy = false; }, 30e3);
+  };
+  addEventListener("pointerdown", tap, true);
+  addEventListener("keydown", tap, true);
+  setTimeout(() => { if (need()) prep(); }, 2000);
+  setInterval(() => { if (need() && !cl) prep(); }, 60e3);
+})();
 /* ---------------- sync by email only (no server): send your changes as one attachment, open it on the other device ---------------- */
 const MAIL_KEY = "babak-sa-mailsync";
 const mailCfg = () => lsGet(MAIL_KEY, null) || {};
@@ -21202,7 +21228,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r147";
+const NB_RELEASE = "r148";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
