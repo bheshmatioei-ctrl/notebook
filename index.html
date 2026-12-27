@@ -1,7 +1,7 @@
 <!doctype html>
 <meta charset="utf-8">
 <script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "c05a1edbdc", "de": "3c1bac1080"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
-<script>(function(){var v={"fa":"6f8a9d9c09","en":"80b03aac9a","de":"e44498ca02","ar":"a76c584d21","tr":"e52f7d1867","uk":"1b7b98a458"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
+<script>(function(){var v={"fa":"6f8a9d9c09","en":"c2fcfefdcd","de":"457ee192dd","ar":"077b2e71ad","tr":"5cbb8b2247","uk":"c88139114e"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
 <script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=6f8a9d9c09"><\/script>')}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفترچه شخصی بابک</title>
@@ -21202,7 +21202,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r145";
+const NB_RELEASE = "r146";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21549,7 +21549,7 @@ async function seen(){
 }
 const info=()=>{const l=licence();return l?{mail:l.mail,lock:(lockCfg()||{}).m||"none",store:synced()?"gdrive":localOnly()?"local":""}:null};
 window.__babo7={label:()=>TX[lang].out,signOut,safeClose,setLock,info,t:(k)=>TX[lang][k]};
-let quiet=false,offered=false;const asked=/[?&]k=/.test(location.search);
+let quiet=false,offered=false;const asked=(()=>{const m=location.search.match(/[?&]k=([^&#]*)/);if(!m)return false;let v=m[1];try{v=decodeURIComponent(v)}catch{}const own=sget("babo7-kself");return !(own&&(own===m[1]||own===v))})();
 async function run(){
   const lic=licence(),now=Date.now(),seen0=+get(K.seen)||0,exp=lic?await check(lic.mail,lic.code):null,open=document.getElementById("nbGate");
   if(exp===null)return open||front("new");
@@ -21562,7 +21562,7 @@ async function run(){
   root.classList.remove("nblock");lockBtn();
   if(IOS&&!ALONE){ /* whichever tab is put on the home screen, it takes the code along */
     document.querySelectorAll('link[rel=manifest]').forEach((x)=>x.remove());const k="k="+token();
-    if(!location.search.includes(k))try{history.replaceState(history.state,"",location.pathname+"?"+k+location.hash)}catch{}}
+    sput("babo7-kself",k.slice(2));if(!location.search.includes(k))try{history.replaceState(history.state,"",location.pathname+"?"+k+location.hash)}catch{}}
   document.getElementById("nbLeft")?.remove();if(open)return;
   if(IOS&&!ALONE&&asked&&!offered){offered=true;return gate("install",true)}
   if(!synced()&&!localOnly()&&NS())return storeStep();
