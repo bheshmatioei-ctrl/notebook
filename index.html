@@ -2508,7 +2508,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 
 /* ---------------- state ---------------- */
 const coarse = (() => { try { return matchMedia("(pointer: coarse)").matches; } catch { return false; } })();
-const DEFAULT_SETTINGS = { lang: "fa", theme: "auto", penOnly: coarse, pageStyle: "lined", notify: false, layout: "portrait", split: true, autoPen: true, sort: "mod_desc", group: false, libView: "grid", smooth: 1 };
+const DEFAULT_SETTINGS = { lang: (() => { const ok = ["fa", "de", "en", "ar", "tr", "uk"]; try { const l = localStorage.getItem("babo7-lang"); if (ok.includes(l)) return l; } catch {} try { for (const x of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""])) { const c = String(x).slice(0, 2).toLowerCase(); if (ok.includes(c)) return c; } } catch {} return "en"; })(), theme: "light", homeStyle: "classic", tabHome: true, penOnly: coarse, pageStyle: "lined", notify: false, layout: "portrait", split: true, autoPen: true, sort: "mod_desc", group: false, libView: "grid", smooth: 1 };
 window.__nbPick = (() => { try { return localStorage.getItem("babo7-lang-new") || ""; } catch { return ""; } })();
 const S = {
   store: null, assets: null, downloads: null, sample: null, mode: "local", loaded: false, screen: "library", penSeen: false,
@@ -14938,7 +14938,7 @@ const TH_TABS = [
 /** The tabs in the order and selection the user chose (all of them by default). */
 function thOrder() { let o = []; try { o = JSON.parse(lsGet("babak-th-order", "[]")); } catch {} const ks = TH_TABS.map((t) => t.k); o = (Array.isArray(o) ? o : []).filter((x) => x && ks.includes(x.k)); for (const k of ks) if (!o.some((x) => x.k === k)) o.splice(Math.min(o.length, ks.indexOf(k)), 0, { k, on: true }); return o; }
 const thShown = () => { const v = thOrder().filter((x) => x.on).map((x) => TH_TABS.find((t) => t.k === x.k)); return v.length ? v : TH_TABS; };
-const thTab = () => { const k = lsGet("babak-th-tab", "canvas"), v = thShown(); return v.find((t) => t.k === k) || v[0]; };
+const thTab = () => { const k = lsGet("babak-th-tab", "folders"), v = thShown(); return v.find((t) => t.k === k) || v[0]; };
 const thTop = (p) => (p ? p.split(SEP)[0] : "");
 function thInBook(n) { return !!n.folder && folderKind(n.folder) === "book"; }
 /** What one tab holds: [{n | f, group}] newest first. */
@@ -21202,7 +21202,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r146";
+const NB_RELEASE = "r147";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
