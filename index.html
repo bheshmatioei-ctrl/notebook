@@ -19573,6 +19573,13 @@ function gqCtx(it) {
   if (it.t === "s") return { sets: ["vpos", "kasus", "art"], main: "vpos" };
   return { sets: ["art", "kasus", "vpos"], main: "art" };
 }
+/* r151: no answer marks in the grammar table before the card is answered */
+const gqCtx151 = gqCtx;
+gqCtx = function (it) {
+  const cx = gqCtx151(it);
+  if (it && typeof BD !== "undefined" && BD.cur && BD.cur.item === it && !BD.answered) { for (const k of ["pv", "prepCas", "cell", "ans", "konj", "gen", "pre"]) delete cx[k]; cx.hidden = true; }
+  return cx;
+};
 /* where the learner goes wrong: share of wrong answers over all answers of these cards */
 function gqHeat(ids) {
   const b = bdSt(); let seen = 0, right = 0;
@@ -19719,10 +19726,11 @@ const bdShow89 = bdShow;
 bdShow = function (c) {
   bdShow89(c);
   const pin = bdSt().gqpin;
-  if (pin) { const cx = gqCtx(c.item); GQ.open = cx.main; c.helped = true; }
+  if (pin) { const cx = gqCtx(c.item); GQ.open = (c.item && c.item.t === "pv") ? "kasus" : cx.main; c.helped = true; }
   else if (GQ.open) GQ.open = null;
   gqMain(); gqRender();
 };
+const bdResult151 = bdResult; bdResult = function () { const r = bdResult151.apply(this, arguments); try { if (GQ.open) { if (bdSt().gqpin && BD.cur && BD.cur.item) GQ.open = gqCtx151(BD.cur.item).main; gqRender(); } } catch {} return r; };
 const bdResult89 = bdResult;
 bdResult = function (ok, kind) {
   const c = BD.cur, b = bdSt(), id = c && c.item.id, old = id && b.it[id] ? [b.it[id][0], b.it[id][1]] : null;
@@ -21228,7 +21236,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r150";
+const NB_RELEASE = "r151";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });

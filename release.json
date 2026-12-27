@@ -1,6 +1,6 @@
 {
- "release": "r150",
- "version": "403004644628",
+ "release": "r151",
+ "version": "86acc3daf753",
  "files": {
   "apple-touch-icon.png": "86472130a7c6c0935c73974b2e77a6781076421d96ae404afb41b522be271009",
   "bd-ar.js": "077b2e71ad61efbf9a778a158b7e5c520889d6bc6643ab5022d4b46a77d857da",
@@ -15,7 +15,7 @@
   "icon-512.png": "e66e5680f980e006b85bd93c664ee2636523ff33bdb7f9a4c1ee12311652da6a",
   "icon-maskable.png": "9ad850c119750dd3a296438d0dc44db826ebdeaf686c8cd9f573de70b43b1255",
   "impressum.html": "0ff46ec74dedf1cccc4847f99e662885ec1578eac773105b2b566052dc8b2cef",
-  "index.html": "a74521133776610668ff441f09eabccb2d9a818388e635f51c99d5bed5e9e11a",
+  "index.html": "3bebe02e834e4b91397b0e11b306bf610705d62549db060d66c5b99f36187df7",
   "lang-ar.js": "478aa84fb66cc7b910372fcc7df05a31f40303512d8cfe94e6925c64b76c70d2",
   "lang-de.js": "3c1bac1080faaf5c3f1a142d652026c7c59b0fa08cd528c05cfc6c17cda6e3c1",
   "lang-en.js": "c05a1edbdcc1a864a16c78ac09f486b3bacb800272e6e2c20e7dda29ea7a203e",
@@ -27,7 +27,7 @@
   "lib-pdfjs-worker.js": "bc0d1b88ea0b66196b1d36a58ac243c6d92adfe725624e2a9fdd381bdf8ef434",
   "lib-pdfjs.js": "9fab0c910bf1484835c5c2aeb68f7eb3dfce7f9eb435a004526c5af86d70890c",
   "manifest.webmanifest": "e1b469df0883b35fcc7e808ce3664e94a64d84b42f74f6bffa0c522781f929b3",
-  "sw.js": "0a323e695a22fe4bc880f5bd4196e447be569d782456a08603b18b7c03a719f3",
+  "sw.js": "172461e8d8945999929e910cfb8258d536e1246e32eeacfd20d2944e76edb7f2",
   "welcome-1.webp": "3337918e85d5e54e8c6f6ab5a80ac7fc1235af6aff1e4e1f02762957c71f41bf",
   "welcome-2.webp": "c10564bafc556abc45511c09feb98b429d7c07ecbc584449fcacbb134b9132be",
   "welcome-3.webp": "0b9b9b37ea094909cf4cf2ba2e2c0f54f5f00516304dcd58c2f69ecf8eb60777",
