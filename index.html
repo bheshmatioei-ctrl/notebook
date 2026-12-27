@@ -1,8 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
-<script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "70b7f34e1d", "de": "7202e560ec"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
-<script>(function(){var v={"fa":"480b2e3a76","en":"3faff76bc8","de":"33fe8a16f2","ar":"036caf22a5","tr":"caa6717db2","uk":"50d458150b"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
-<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=480b2e3a76"><\/script>')}</script>
+<script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "c05a1edbdc", "de": "3c1bac1080"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
+<script>(function(){var v={"fa":"6f8a9d9c09","en":"80b03aac9a","de":"e44498ca02","ar":"a76c584d21","tr":"e52f7d1867","uk":"1b7b98a458"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
+<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=6f8a9d9c09"><\/script>')}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفترچه شخصی بابک</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -20992,7 +20992,7 @@ function bdlIndex(l) {
 }
 /* r136: a learner language arrives as its own file (lang-xx.js). The page head loads the last used one before the app
    starts; another one is fetched when it is chosen. Until it is there, missing texts show in English. */
-const LANGV = {"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "70b7f34e1d", "de": "7202e560ec"};
+const LANGV = {"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "c05a1edbdc", "de": "3c1bac1080"};
 const LANG_OK = {};
 function langTake(l) {
   const d = window.__NBL && window.__NBL[l]; if (!d || LANG_OK[l]) return !!LANG_OK[l];
@@ -21006,7 +21006,8 @@ function langLoad(l) {
 for (const l of ["ar", "tr", "uk", "en", "de"]) { bdlIndex(l); langTake(l); }
 if (window.__BDUI && BDL[window.__BD_LANG]) { Object.assign(BDL[window.__BD_LANG], window.__BDUI); bdlIndex(window.__BD_LANG); }
 for (const l of ["en", "de"]) if (!BDL_KEYS[l]) bdlIndex(l);
-const WZL_H = {"ar": "02a0e08d79", "tr": "44ad1353b5"};
+function WZT() { return S.meta.settings.lang !== "fa" && !!WZL_H[S.meta.settings.lang]; }
+const WZL_H = {"ar": "02a0e08d79", "tr": "44ad1353b5", "en": "f1cda6ee1a", "de": "ad494f71c8", "uk": "f79438057e"};
 let WZL = null, WZL_LANG = null, WZL_P = null;
 const WZ_HIDE = [], WZ_ALL = new Map();
 function bdTr(s) {
@@ -21055,6 +21056,17 @@ function wzCueL(it) {
   const l = S.meta.settings.lang, c = it._o && it._o.cue || it.cue; if (!c) return "";
   const [t, i] = c, w = it.w, a = it.art, sx = i >= 0 ? w.slice(i).toLowerCase() : "", tail = i >= 0 ? w.slice(i).charAt(0).toUpperCase() + w.slice(i + 1) : "";
   const ar = l === "ar";
+  if (l === "en" || l === "de") {
+    const E = l === "en";
+    if (t === "s") { if (sx === "ung") return E ? "Every noun ending in -ung is die" : "Jedes Nomen auf -ung ist die"; if (sx === "chen" || sx === "lein") return E ? `-${sx} (diminutive) is always das` : `-${sx} (Verkleinerung) ist immer das`; const us = WZC_USUAL.includes(sx); return E ? `The ending -${sx} is ${us ? "usually" : "always"} ${a}` : `Die Endung -${sx} ist ${us ? "meistens" : "immer"} ${a}`; }
+    if (t === "v") return E ? "An infinitive used as a noun (like vertrauen → das Vertrauen) is always das" : "Ein Infinitiv als Nomen (wie vertrauen → das Vertrauen) ist immer das";
+    if (t === "e") return E ? `Nouns ending in -${sx} are usually ${a}` : `Nomen auf -${sx} sind meistens ${a}`;
+    if (t === "x") return E ? `Usually -${sx} means ${WZC_SOFT[sx] || ""}, but this word is an exception: ${a} — remember it` : `Normalerweise heißt -${sx} ${WZC_SOFT[sx] || ""}, aber dieses Wort ist eine Ausnahme: ${a} — merk es dir`;
+    if (t === "c") return E ? `Compound noun: the last part always decides the article → ${a} ${tail}` : `Kompositum: Den Artikel bestimmt immer der letzte Teil → ${a} ${tail}`;
+    if (t === "r") return E ? "A noun from a verb stem (like Antrag from tragen) is mostly der" : "Ein Nomen aus einem Verbstamm (wie Antrag von tragen) ist meistens der";
+    if (t === "h") return E ? `-nis is sometimes das and sometimes die; this one is ${a}` : `-nis ist manchmal das, manchmal die; dieses ist ${a}`;
+    return E ? "No clear rule; remember it by its colour" : "Keine klare Regel; merk es dir an der Farbe";
+  }
   if (l === "uk") {
     if (t === "s") { if (sx === "ung") return "Кожен іменник на ‎-ung — die"; if (sx === "chen" || sx === "lein") return `‎-${sx} (зменшувальне) завжди das`; return `Закінчення ‎-${sx} ${WZC_USUAL.includes(sx) ? "зазвичай" : "завжди"} ${a}`; }
     if (t === "v") return "Інфінітив, що став іменником (як vertrauen → das Vertrauen), завжди das";
@@ -21082,7 +21094,7 @@ function wzCueL(it) {
 const WZ_OK = () => S.meta.settings.lang === "fa" || !!WZL_H[S.meta.settings.lang];
 function wzLangApply() {
   for (const it of WZ_ITEMS) WZ_ALL.set(it.n, it); for (const it of WZ_HIDE) WZ_ALL.set(it.n, it);
-  const want = L2() && WZL && WZL_LANG === S.meta.settings.lang ? WZL : null, list = [];
+  const want = WZT() && WZL && WZL_LANG === S.meta.settings.lang ? WZL : null, list = [];
   for (const it of WZ_ALL.values()) {
     if (it._o) { Object.assign(it, it._o); delete it._o; }
     const t = want && want[it.n];
@@ -21105,7 +21117,7 @@ function wzLangApply() {
 }
 function wzL2Load() {
   const l = S.meta.settings.lang;
-  if (!L2()) { wzLangApply(); return Promise.resolve(); }
+  if (!WZT()) { wzLangApply(); return Promise.resolve(); }
   if (WZL_LANG === l && WZL) return wzLoad().then(() => wzLangApply());
   if (!WZL_P || WZL_P.l !== l) {
     WZL_P = fetch("wz-" + l + ".json?v=" + WZL_H[l]).then((r) => { if (!r.ok) throw new Error("http"); return r.json(); })
@@ -21138,10 +21150,10 @@ applyLangTheme = function () {
   if (LANGV[lg] && !LANG_OK[lg]) langLoad(lg).then((ok) => { if (ok && S.meta.settings.lang === lg) { try { applyLangTheme(); renderSide(); renderMain(); } catch {} } });
   applyLangTheme124();
   document.documentElement.classList.toggle("l2", L2());
-  const want = L2() ? S.meta.settings.lang : null;
+  const want = WZT() ? S.meta.settings.lang : null;
   if (want !== (wzLangApply.cur || null)) { wzLangApply.cur = want; $("#bdApp") && bdClose(); if (want) wzL2Load(); else if (WZ_HIDE.length || WZ_ITEMS.some((x) => x._o)) wzLangApply(); }
 };
-setTimeout(() => { try { if (L2()) { document.documentElement.classList.add("l2"); wzLangApply.cur = S.meta.settings.lang; wzL2Load(); } } catch {} }, 1500);
+setTimeout(() => { try { if (L2()) document.documentElement.classList.add("l2"); if (WZT()) { wzLangApply.cur = S.meta.settings.lang; wzL2Load(); } } catch {} }, 1500);
 /* r143: with the content file of the app language loaded, the whole workshop works in that language */
 const bdItems143 = bdItems;
 bdItems = function () { return BDX() ? bdItems124() : bdItems143(); };
@@ -21187,7 +21199,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r143";
+const NB_RELEASE = "r144";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });

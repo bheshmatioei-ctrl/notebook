@@ -1,9 +1,9 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "210f644bb0fc";
+const VERSION = "164b7ddf5333";
 const CACHE = "babak-web-" + VERSION;
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 // libraries and learner languages (files next to the page): fetched once, kept across app versions
-const KEEP = ["lib-pdfjs.js?v=9fab0c910b", "lib-pdfjs-worker.js?v=bc0d1b88ea", "lib-jszip.js?v=acc7e41455", "lib-h2c.js?v=b507744e7a", "lib-marked.js?v=c1c583b799", "lang-ar.js?v=478aa84fb6", "lang-tr.js?v=45015e7932", "lang-uk.js?v=0ea326b066", "lang-en.js?v=70b7f34e1d", "lang-de.js?v=7202e560ec", "bd-fa.js?v=480b2e3a76", "bd-en.js?v=3faff76bc8", "bd-de.js?v=33fe8a16f2", "bd-ar.js?v=036caf22a5", "bd-tr.js?v=caa6717db2", "bd-uk.js?v=50d458150b"];
+const KEEP = ["lib-pdfjs.js?v=9fab0c910b", "lib-pdfjs-worker.js?v=bc0d1b88ea", "lib-jszip.js?v=acc7e41455", "lib-h2c.js?v=b507744e7a", "lib-marked.js?v=c1c583b799", "lang-ar.js?v=478aa84fb6", "lang-tr.js?v=45015e7932", "lang-uk.js?v=0ea326b066", "lang-en.js?v=c05a1edbdc", "lang-de.js?v=3c1bac1080", "bd-fa.js?v=6f8a9d9c09", "bd-en.js?v=80b03aac9a", "bd-de.js?v=e44498ca02", "bd-ar.js?v=a76c584d21", "bd-tr.js?v=e52f7d1867", "bd-uk.js?v=1b7b98a458"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => caches.open("babak-lib")).then((c) => Promise.all(KEEP.map((u) => c.match(u).then((h) => h || c.add(u)).catch(() => {}))))); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("babak-web-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("message", (e) => { if (e.data === "skipWaiting") self.skipWaiting(); });
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (e) => {
     }).catch(() => fetch(e.request)));
     return;
   }
-  if (/^wz-(\d+|ar|tr|uk)\.json$/.test(rel)) {
+  if (/^wz-(\d+|ar|tr|uk|en|de)\.json$/.test(rel)) {
     // vocabulary data: kept in its own cache across app versions, replaced when its ?v= stamp changes
     e.respondWith(caches.open("babak-wz").then(async (c) => {
       const hit = await c.match(e.request); if (hit) return hit;
