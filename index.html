@@ -21228,7 +21228,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r149";
+const NB_RELEASE = "r150";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21342,6 +21342,7 @@ if(!/(^|\.)babo7\.de$/i.test(location.hostname)&&!/^\/notebook-test\//.test(loca
 if(!"BNIckbBGA_jkF1ocyasmeY0uurk0em0y5a3MHrZ0lSyVbNFrH9sGX44oSBbegCWw4jMA_M6igM9Ky4YUB_eV6vQ,BPtFU5E_YwVx-ClwEiCKxoz4nbFlalmUZICmGbuVX7jfu-rbFsdSXelIrgbKB5h9LoLzP5YVfcWsa8_f4jSVWGE"||!window.crypto||!crypto.subtle)return;
 const PUBS="BNIckbBGA_jkF1ocyasmeY0uurk0em0y5a3MHrZ0lSyVbNFrH9sGX44oSBbegCWw4jMA_M6igM9Ky4YUB_eV6vQ,BPtFU5E_YwVx-ClwEiCKxoz4nbFlalmUZICmGbuVX7jfu-rbFsdSXelIrgbKB5h9LoLzP5YVfcWsa8_f4jSVWGE".split(","),API="https://script.google.com/macros/s/AKfycbycHO9TBPePLM-eTzjoNMqNZ0TMIzLP5EVbzxEWGrCXQIaWTz8wNL8KZXEFmYdsKiOVzA/exec";
 const post=async(o)=>(await fetch(API,{method:"POST",credentials:"omit",body:JSON.stringify(o)})).json();
+const REPORT_API="https://script.google.com/macros/s/AKfycbweYt3nDFVbDCeDEhZfCn-cH0ZuDkOD4Olx6f6VDr_GcilQ_OwrdlIbpYu7b4-yAVe_XA/exec";const postR=async(o)=>(await fetch(REPORT_API,{method:"POST",credentials:"omit",body:JSON.stringify(o)})).json();
 const L_ENC=new TextEncoder(),L_AB="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",L_EPOCH=Date.UTC(2026,0,1),L_DAY=864e5,L_ALG={name:"ECDSA",namedCurve:"P-256"},L_SIG={name:"ECDSA",hash:"SHA-256"};
 const l64=(b)=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""),l46=(s)=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),(c)=>c.charCodeAt(0));
 const lMail=(s)=>String(s||"").trim().toLowerCase(),lDev=(s)=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -21639,7 +21640,7 @@ ${shot?`<div style="position:relative;border:1px solid #d8cfc2;border-radius:10p
       if(blob){const u=URL.createObjectURL(blob),x=document.createElement("a");x.href=u;x.download="babo7-report.jpg";document.body.append(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),5e3)}
       msg.className="m2 ok";msg.textContent=t.bugSaved.replace("{m}",SUPPORT);return}
     if(a==="send"){const btn=e.target.closest("button");btn.disabled=true;msg.className="m2";msg.textContent=t.bugSending;
-      let r=null;try{r=await post({a:"bug",m:l.mail||"",d:dev,note:o.querySelector("[data-b=note]").value.slice(0,4000),img:cv?cv.toDataURL("image/jpeg",.7):"",...info})}catch{}
+      let r=null;try{r=await postR({a:"bug",m:l.mail||"",d:dev,note:o.querySelector("[data-b=note]").value.slice(0,4000),img:cv?cv.toDataURL("image/jpeg",.7):"",...info})}catch{}
       if(r&&r.ok===true){msg.className="m2 ok";msg.textContent=t.bugThanks;setTimeout(()=>o.remove(),1500);return}
       btn.disabled=false;msg.className="m2";msg.textContent=t.bugShare.replace("{m}",SUPPORT);
       if(!o.querySelector("[data-b=share]")){const s=document.createElement("button");s.type="button";s.dataset.b="share";s.textContent="✉️ "+t.bugShareBtn;o.querySelector(".row").prepend(s)}}
