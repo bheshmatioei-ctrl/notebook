@@ -1,5 +1,5 @@
 // Babak notebook: opens at once (also offline) from this device; a newer version is fetched from the web page in the background.
-const VERSION = "164b7ddf5333";
+const VERSION = "3d40bd539cb0";
 const CACHE = "babak-web-" + VERSION;
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 // libraries and learner languages (files next to the page): fetched once, kept across app versions
