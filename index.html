@@ -8256,6 +8256,7 @@ function qcAt(x, y) {
   let node, off;
   if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(x, y); if (c) { node = c.offsetNode; off = c.offset; } }
   else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { node = r.startContainer; off = r.startOffset; } }
+  if (node && node.nodeType === 1) { const c = node.childNodes[off] || node.childNodes[off - 1]; if (c && c.nodeType === 3) { off = c === node.childNodes[off] ? 0 : c.textContent.length; node = c; } }
   if (!node || node.nodeType !== 3) return null;
   const txt = node.textContent; QC_RE.lastIndex = 0; let m;
   while ((m = QC_RE.exec(txt))) { if (off >= m.index && off <= m.index + m[0].length) return m[0].replace(/[.,;:!?)\]]+$/, ""); }
@@ -8281,6 +8282,9 @@ function qcShow(v, x, y) {
 document.addEventListener("pointerup", (e) => {
   if (!e.isPrimary || e.button > 0) return;
   const content = e.target.closest && e.target.closest("#content"); if (!content) return;
+  const sel0 = getSelection(); if (sel0 && !sel0.isCollapsed) return;
+  const a0 = (e.target.closest && e.target.closest("#content a[href]")) || document.elementFromPoint(e.clientX, e.clientY)?.closest?.("#content a[href]");
+  if (a0) { e.preventDefault(); qcShow(a0.getAttribute("href"), e.clientX, e.clientY); return; }
   if (S.tool.mode !== "type") return;
   const sel = getSelection(); if (sel && !sel.isCollapsed) return; // selecting text: the normal copy menu
   const v = qcAt(e.clientX, e.clientY); if (!v) return;
@@ -21306,7 +21310,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r157";
+const NB_RELEASE = "r158";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21591,6 +21595,41 @@ Object.assign(I18N.tr, { nodeCm: "Notlar ve yorumlar", bgTitle: "Rozet", bgSide:
 Object.assign(I18N.uk, { nodeCm: "Нотатки й коментарі", bgTitle: "Значок", bgSide: "Який бік?", bgS_t: "згори", bgS_b: "знизу", bgS_l: "ліворуч", bgS_r: "праворуч", bgMine: "Мої символи й зображення", bgQuick: "Готові символи", bgText: "Короткий текст (до 4 знаків)", bgColor: "Колір тла", bgNone: "без кольору", bgSize: "Розмір", bgSz1: "малий", bgSz2: "середній", bgSz3: "великий", bgLink: "Посилання на джерело (необов’язково)", bgDel: "Видалити значок з цього боку", bgHintNew: "Виберіть символ, зображення, текст або лише колір.", bgHintHas: "З посиланням дотик до значка відкриває цю сторінку.",
   symUpload: "📷 Додати зображення, стікер або логотип", symMan: "🗑 Видалити з бібліотеки", symManDone: "✓ Готово", symManHint: "Торкніться символу, щоб видалити його з бібліотеки. На ідеях він залишиться.", symAdded: "Додано символів: {n}", symRemoved: "Видалено з бібліотеки", symUpFail: "Не вдалося прочитати зображення. Спробуйте JPG або PNG.",
   lnHide: "Сховати лінію", lnShow: "Показати лінію знову", lnHidden: "Лінію сховано. Щоб побачити: кнопка 〰 угорі", lnMode: "Лінії", lnModeDef: "сховані лінії не видно", lnModeAll: "усі лінії видно (сховані бліді)", lnModeNone: "усі лінії сховано", w_xthin: "дуже тонка", w_huge: "широка" });
+
+
+/* ---- r158: addresses in pages become real links; one tap: open or copy ---- */
+const QC_URL = /(https?:\/\/[^\s<>"']+|www\.[A-Za-z0-9-]+\.[^\s<>"']+)/g;
+/** Turn written addresses into links. The address the caret is still in (being typed) is left alone. Returns true if anything changed. */
+function qcLinkify(root) {
+  if (!root) return false;
+  const sel = getSelection(), cn = sel && sel.rangeCount ? sel.anchorNode : null, co = sel && sel.rangeCount ? sel.anchorOffset : 0;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (t) => (t.parentElement && t.parentElement.closest("a,code,pre,.tcur,[contenteditable=false],.mathbox,.sticky") ? NodeFilter.FILTER_REJECT : /https?:\/\/|www\./.test(t.textContent) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+  const list = []; while (tw.nextNode()) list.push(tw.currentNode);
+  let changed = false, caret = null;
+  for (const t of list) {
+    const txt = t.textContent; QC_URL.lastIndex = 0; const ms = []; let m;
+    while ((m = QC_URL.exec(txt))) { let u = m[0].replace(/[.,;:!?)\]»”'"]+$/, ""); if (u.length < 8) continue; const a = m.index, b = a + u.length; if (t === cn && co >= a && co <= b) continue; ms.push([a, b, u]); }
+    if (!ms.length) continue;
+    const frag = document.createDocumentFragment(); let pos = 0;
+    for (const [a, b, u] of ms) {
+      if (a > pos) frag.append(document.createTextNode(txt.slice(pos, a)));
+      const el = document.createElement("a"); el.href = u.startsWith("http") ? u : "https://" + u; el.target = "_blank"; el.rel = "noopener noreferrer"; el.textContent = u; frag.append(el); pos = b;
+    }
+    const rest = document.createTextNode(txt.slice(pos)); frag.append(rest);
+    if (t === cn && co >= pos) caret = [rest, co - pos];
+    t.replaceWith(frag); changed = true;
+  }
+  if (caret) { try { const r = document.createRange(); r.setStart(caret[0], caret[1]); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); } catch {} }
+  return changed;
+}
+let qcLinkT = 0;
+function qcLinkLater(ms) { clearTimeout(qcLinkT); qcLinkT = setTimeout(() => { const c = $("#content"); if (c && c.isContentEditable && qcLinkify(c)) onContentInput(); }, ms); }
+document.addEventListener("paste", (e) => { if (e.target.closest && e.target.closest("#content")) qcLinkLater(30); }, true);
+document.addEventListener("input", (e) => { if (!(e.target.closest && e.target.closest("#content"))) return; if (e.inputType === "insertParagraph" || e.inputType === "insertLineBreak" || (e.inputType === "insertText" && /\s/.test(e.data || ""))) qcLinkLater(10); }, true);
+/* old pages: link their addresses the first time the page is touched */
+document.addEventListener("pointerdown", (e) => { const c = e.target.closest && e.target.closest("#content"); if (!c || c.dataset.qcl === S.activeId) return; c.dataset.qcl = S.activeId; if (c.isContentEditable && qcLinkify(c)) onContentInput(); }, true);
+/* a link in a page never jumps away by itself: the tap shows Open / Copy */
+document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("#content a[href]"); if (a) e.preventDefault(); }, true);
 
 boot();
 })();
@@ -21972,4 +22011,9 @@ html:not([dir=rtl]) #mmBgSheet{left:auto;right:8px}
 .mmsympop .mmsyms{grid-template-columns:repeat(8,minmax(0,1fr))}.mmsympop .mmsyms button{min-width:0;padding:0}
 .mmn .mmcmn{position:absolute;top:-10px;inset-inline-end:-8px;z-index:4;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;background:var(--panel);border:1.5px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap}
 .mmlnbtn[aria-pressed="true"]{background:var(--accent-soft,#fde7dd)}
+</style>
+
+<style id="p138-links">
+#content a[href]{color:#2563eb;text-decoration:underline;text-underline-offset:2px;unicode-bidi:isolate;direction:ltr;overflow-wrap:anywhere;cursor:pointer}
+html.dark #content a[href],[data-theme=dark] #content a[href]{color:#7aa7ff}
 </style>
