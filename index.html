@@ -21315,7 +21315,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "161";
+const NB_RELEASE = "162";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21770,7 +21770,16 @@ const IC=['<path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/>','<rect x="3" y="
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shell=(g)=>{g.id="nbGate";g.lang=lang;g.dir=TX[lang].dir;g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");for(const ev of ["keydown","keyup","paste","pointerdown"])g.addEventListener(ev,(e)=>e.stopPropagation());document.body.append(g)};
 const clear=()=>{document.getElementById("nbGate")?.remove();document.getElementById("nbLeft")?.remove()};
-const save=async()=>{try{await window.__nbBackup()}catch{}};
+const save=async()=>{const go=async()=>{try{await window.__nbBackup()}catch{}};if(!lockOn())return go();
+  const t=TX[lang],c=lockCfg(),wait=()=>Math.max(0,Math.ceil(((+get("babo7-lock-wait")||0)-Date.now())/1e3));
+  const o=modal("nbSaveLock",`<h3>🔒 ${esc(t.unT)}</h3><p>💾 ${esc(t.save)}</p><div data-p></div><div class="m2" role="status"></div><div class="row"><button type="button" data-x="1">✕ ${esc(t.close||"Close")}</button></div>`);const gt=document.getElementById("nbGate");if(gt)gt.append(o);
+  const box=o.querySelector("[data-p]"),msg=o.querySelector(".m2"),ok=()=>{put("babo7-lock-tries","0");o.remove();go()};
+  const bad=()=>{const n=(+get("babo7-lock-tries")||0)+1;put("babo7-lock-tries",String(n));if(n>=5){put("babo7-lock-wait",String(Date.now()+3e4*Math.min(8,n-4)));msg.textContent=t.unWait.replace("{n}",wait())}else msg.textContent=t.unWrong};
+  if(c.m==="bio")box.innerHTML=`<button type="button" class="pri" data-b="1">☝️ ${esc(t.unBio)}</button>`;
+  else pad(box,c.m,async(v)=>{if(wait()){msg.textContent=t.unWait.replace("{n}",wait());return}if(await sha(c.s+"|"+v)===c.h)ok();else bad()});
+  o.addEventListener("click",async(e)=>{if(e.target===o||e.target.closest("[data-x]")){o.remove();return}
+    if(e.target.closest("[data-b]")){try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:l46(c.id)}],userVerification:"required",timeout:60000}});ok()}catch{msg.textContent=t.unWrong}}});
+};
 /** the front door: "in" = this device has a valid code, "new" = no code, "ended" = the code ran out */
 function front(why){
   clear();root.classList.add("nblock");
