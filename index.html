@@ -7060,7 +7060,7 @@ function assetsOfDoc(d) {
   for (const x of d?.sealed || []) ids.add(x);
   if (d?.file && d.file.id) ids.add(d.file.id);
   if (d?.cv && Array.isArray(d.cv.items)) for (const x of d.cv.items) { if (x && (x.t === "img" || x.t === "pin") && x.a) ids.add(x.a); if (x && x.au) ids.add(x.au); }
-  if (d?.mm && d.mm.nodes) for (const x of Object.values(d.mm.nodes)) { if (x && x.img) ids.add(x.img); for (const q of (x && x.sym) || []) if (typeof q === "string" && q.startsWith("img:")) ids.add(q.slice(4)); }
+  if (d?.mm && d.mm.nodes) for (const x of Object.values(d.mm.nodes)) { if (x && x.img) ids.add(x.img); for (const q of (x && x.sym) || []) if (typeof q === "string" && q.startsWith("img:")) ids.add(q.slice(4)); for (const b of Object.values((x && x.bg) || {})) if (b && typeof b.s === "string" && b.s.startsWith("img:")) ids.add(b.s.slice(4)); }
   return [...ids];
 }
 function setSyncState(s, err = "") { Sync.state = s; Sync.err = err; renderStatus(); syncBoxDraw(); }
@@ -9145,6 +9145,7 @@ function renderMap(n) {
       <button class="btn icon ghost" data-mm="ro" title="${esc(T("mmReadOnly"))}" aria-pressed="false">👁</button>
       <button class="btn icon ghost" data-mm="fit" title="${esc(T("mmFit"))}">⤢</button>
       <button class="btn icon ghost" data-mm="io" data-pop="1" title="${esc(T("mmIO"))}">⇅</button>
+      <button class="btn icon ghost mmlnbtn" data-mm="lines" title="${esc(T("lnMode"))}">〰</button>
       <button class="btn ghost aibtn" data-mm="ai" data-pop="1" title="${esc(T("aiMenu"))}">✨<span class="mmlab">${esc(T("aiMenu"))}</span></button>
       <button class="btn icon ghost" data-act="noteMenu" title="${esc(T("more"))}">${ic("dots")}</button>
     </div></div></div>
@@ -9210,7 +9211,7 @@ function mmDraw() {
     const kids = mmKids(d, x.id).length, root = x.id === d.root, prog = kids ? mmProgress(d, x.id) : null;
     const mark = prog !== null ? `<i class="pie" style="--p:${prog}" title="${esc(T("mmProgress", { p: num(prog) }))}"></i>` : x.task ? `<b class="ck ${x.done ? "on" : ""}" data-badge="check">${x.done ? "✓" : ""}</b>` : "";
     return `<div class="mmn s-${x.shape} ${root ? "root" : ""} ${MM.sel === x.id ? "sel" : ""} ${MM.connect === x.id ? "conn" : ""} ${dim(x.id) ? "dim" : ""} ${x.done && prog === null ? "done" : ""} ${MM.drop === x.id ? "drop" : ""} ${net && !x.kind && !inRel.has(x.id) && !root ? "nd" : ""} ${x.kind ? "k-" + x.kind : ""} ${simStyle(x) ? "sg" : ""} ${MM.multi && MM.multi.has(x.id) ? "msel" : ""} ${x.img ? "hasimg" : ""}" data-mmn="${x.id}" style="left:${x.x}px;top:${x.y}px;--c:${x.color};${mmStyleCss(x)}${simStyle(x)}">
-      ${x.img ? `<img class="mmimg" data-blob="${esc(x.img)}" src="/_blob/${esc(x.img)}" alt="">` : ""}${mark}${x.kind ? `<span class="nk" title="${esc(T("k_" + x.kind))}">${NET_KIC[x.kind]}</span>` : ""}${x.sym.length ? `<span class="syms">${x.sym.map(mmSymHtml).join("")}</span>` : ""}<span class="tx" dir="auto">${esc(x.text || "…")}</span>${x.real ? `<small class="nr" title="${esc(T("netReal"))}">${esc(x.real.v + (x.real.u ? " " + x.real.u : ""))}</small>` : ""}${valHtml(x)}${outHtml(x)}
+      ${mmBgHtml(x)}${x.img ? `<img class="mmimg" data-blob="${esc(x.img)}" src="/_blob/${esc(x.img)}" alt=""${x.st && x.st.w ? ` style="max-width:100%;max-height:${Math.round(x.st.w * 1.25)}px"` : ""}>` : ""}${mark}${x.kind ? `<span class="nk" title="${esc(T("k_" + x.kind))}">${NET_KIC[x.kind]}</span>` : ""}${x.sym.length ? `<span class="syms">${x.sym.map(mmSymHtml).join("")}</span>` : ""}<span class="tx" dir="auto">${esc(x.text || "…")}</span>${x.real ? `<small class="nr" title="${esc(T("netReal"))}">${esc(x.real.v + (x.real.u ? " " + x.real.u : ""))}</small>` : ""}${valHtml(x)}${outHtml(x)}
       ${x.links.length || x.note ? `<span class="badges">${x.links.length ? `<b data-badge="links">🔗${x.links.length > 1 ? num(x.links.length) : ""}</b>` : ""}${x.note ? `<b data-badge="note">📝</b>` : ""}</span>` : ""}
       ${x.collapsed && kids ? `<span class="fold" data-badge="fold">+${num(mmDesc(d, x.id).length)}</span>` : ""}</div>`;
   }).join("") + d.rels.filter((r) => !hid.has(r.a) && !hid.has(r.b) && (r.label || (r.lag && r.lag !== "0") || r.why || r.cm?.length || r.links?.length || r.note)).map((r) => `<div class="mmrl k${r.kind === "+" ? "p" : r.kind === "-" ? "n" : "0"} ${MM.rel === r.id ? "sel" : ""} ${dim(r.a) && dim(r.b) ? "dim" : ""}" data-rel="${r.id}" dir="auto"${r.why ? ` title="${esc(r.why)}"` : ""}>${r.lag && r.lag !== "0" ? NET_LAG[r.lag] : ""}${esc(r.label)}${r.cm?.length ? " 💬" + num(r.cm.length) : r.why || r.note ? " 💬" : ""}${r.links?.length ? " 🔗" : ""}</div>`).join("");
@@ -9256,6 +9257,7 @@ function mmDraw() {
       }
     }
     { const ln = x.ln || {}, bc = ln.c || x.color, bw = sw * (ln.w || 1), bon = MM.br === x.id, dash = ln.ds === "dashed" ? `stroke-dasharray="${bw * 3} ${bw * 2.2}"` : ln.ds === "dotted" ? `stroke-dasharray="0.1 ${bw * 2.4}"` : "";
+      const hv = mmLineVis(ln.hid); if (hv === 2) { if (bon) MM.br = null; continue; } const sv0 = svg.length;
       const nums = path.slice(1).replace(/[CVHL]/g, " ").trim().split(/\s+/).map(Number);
       let mx = (p.x + x.x) / 2, my = (p.y + x.y) / 2, ang = null;
       if (path.includes(" C") && nums.length === 8) { mx = (nums[0] + 3 * nums[2] + 3 * nums[4] + nums[6]) / 8; my = (nums[1] + 3 * nums[3] + 3 * nums[5] + nums[7]) / 8; ang = Math.atan2(nums[7] - nums[5], nums[6] - nums[4]); }
@@ -9266,6 +9268,7 @@ function mmDraw() {
       if (ln.ar && ang !== null) { const ex = nums[nums.length - 2], ey = nums[nums.length - 1], ah = 7 + bw * 1.6; svg += `<path d="M${ex} ${ey} L${ex - ah * Math.cos(ang - 0.45)} ${ey - ah * Math.sin(ang - 0.45)} L${ex - ah * Math.cos(ang + 0.45)} ${ey - ah * Math.sin(ang + 0.45)} Z" fill="${bc}" opacity="${op}"/>`; }
       if (bon) MM.brMid = { x: mx, y: my };
       if (ln.lb || ln.cm?.length || ln.links?.length || ln.note) blb.push(`<div class="mmbl ${bon ? "sel" : ""}" data-br="${x.id}" data-brl="1" dir="auto" style="left:${mx}px;top:${my}px;--bc:${bc}">${esc(ln.lb || "")}${ln.cm?.length ? " 💬" + num(ln.cm.length) : ln.note ? " 💬" : ""}${ln.links?.length ? " 🔗" : ""}</div>`);
+      if (hv === 1) svg = svg.slice(0, sv0) + `<g class="mmghost" opacity=".4">${svg.slice(sv0)}</g>`;
     }
   }
   const edge = (c, s, tx, ty) => { const dx = tx - c.x, dy = ty - c.y, w = s.w / 2 + 6, h = s.h / 2 + 6, k = Math.min(w / Math.max(1e-6, Math.abs(dx)), h / Math.max(1e-6, Math.abs(dy))); return [c.x + dx * k, c.y + dy * k]; };
@@ -9276,9 +9279,10 @@ function mmDraw() {
     const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, len = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len, bend = Math.min(90, len * 0.18);
     const cx = r.cv ? mx + r.cv.x : mx + nx * bend, cy = r.cv ? my + r.cv.y : my + ny * bend, [x0, y0] = edge(a, sa, cx, cy), [x1, y1] = edge(b, sb, cx, cy);
     const col = r.kind === "+" ? "#1f8a4c" : r.kind === "-" ? "#d64545" : "#7b8597", ang = Math.atan2(y1 - cy, x1 - cx), on = MM.rel === r.id, op = MM.hl ? (MM.hl.rels.has(r.id) ? 1 : 0.08) : dim(r.a) && dim(r.b) ? 0.15 : r.conf !== undefined ? 0.35 + 0.65 * r.conf / 100 : 1;
+    const rhv = mmLineVis(r.hid); if (rhv === 2) { if (on) MM.rel = null; continue; }
     hit.push({ t: "rel", id: r.id, pts: mmSamplePath(`M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}`) });
     const rw = ([1.4, 2.4, 4][(r.w || 2) - 1]) + (net ? 0.8 : 0) + (on ? 1.2 : 0), ah = 8 + rw * 1.5;
-    svg += `<g data-rel="${r.id}" class="mmrel ${sim && Math.abs(sim.res.flowAt(sim.i, r.id)) > 0.03 ? "flow" : ""}" opacity="${op}"><path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="26" pointer-events="stroke"/><path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${rw}" ${r.dashed ? 'stroke-dasharray="7 6"' : ""}/>
+    svg += `<g data-rel="${r.id}" class="mmrel ${rhv === 1 ? "mmghost " : ""}${sim && Math.abs(sim.res.flowAt(sim.i, r.id)) > 0.03 ? "flow" : ""}" opacity="${rhv === 1 ? op * 0.4 : op}"><path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="26" pointer-events="stroke"/><path d="M${x0} ${y0} Q${cx} ${cy} ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="${rw}" ${r.dashed ? 'stroke-dasharray="7 6"' : ""}/>
       <path d="M${x1} ${y1} L${x1 - ah * Math.cos(ang - 0.45)} ${y1 - ah * Math.sin(ang - 0.45)} L${x1 - ah * Math.cos(ang + 0.45)} ${y1 - ah * Math.sin(ang + 0.45)} Z" fill="${col}"/>
       ${r.kind ? `<circle cx="${x0}" cy="${y0}" r="8" fill="${col}"/><text x="${x0}" y="${y0 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${r.kind === "+" ? "+" : "−"}</text>` : ""}${on && !MM.ro ? (hnd.push(`<div class="mmh" data-rh="a" data-rel="${r.id}" style="left:${x0}px;top:${y0}px;--hc:${col}"></div><div class="mmh" data-rh="b" data-rel="${r.id}" style="left:${x1}px;top:${y1}px;--hc:${col}"></div><div class="mmh fill" data-rbend="1" data-rel="${r.id}" style="left:${(x0 + 2 * cx + x1) / 4}px;top:${(y0 + 2 * cy + y1) / 4}px;--hc:${col}"></div>`), "") : ""}</g>`;
     const lab = box.querySelector(`.mmrl[data-rel="${r.id}"]`);
@@ -9308,7 +9312,7 @@ function mmPlaceTb() {
   if (MM.ro) { tb.classList.add("hide"); return; }
   if (MM.br && MM.d.nodes[MM.br] && MM.brMid && !MM.multi) {
     const x = MM.d.nodes[MM.br], ln = x.ln || {}, b = (a, label, inner, on) => `<button type="button" data-mm="${a}" title="${esc(label)}" aria-label="${esc(label)}" ${on ? 'aria-pressed="true"' : ""}>${inner}</button>`;
-    tb.innerHTML = b("brlb", T("brLabel"), "✎") + b("brcol", T("brColor"), `<i style="background:${ln.c || x.color}"></i>`) + b("brw", T("brW") + ": " + T(BR_WK[BR_W.indexOf(ln.w || 1)]), ["╌", "─", "━", "▬"][BR_W.indexOf(ln.w || 1)]) + b("brds", T("brDash"), ln.ds === "dashed" ? "┄" : ln.ds === "dotted" ? "┈" : "─", !!ln.ds) + b("brar", T("brArrow"), "➝", !!ln.ar) + b("brcm", T("brCm"), "💬") + b("brsrc", T("brSrc"), "🔗") + (x.bv ? b("brst", T("inspStraight"), "〰") : "") + b("brdet", T("brDetach"), "✂");
+    tb.innerHTML = b("brlb", T("brLabel"), "✎") + b("brcol", T("brColor"), `<i style="background:${ln.c || x.color}"></i>`) + b("brw", T("brW") + ": " + T(BR_WK[BR_W.indexOf(ln.w || 1)]), ["┈", "╌", "─", "━", "▬", "█"][BR_W.indexOf(ln.w || 1)]) + b("brds", T("brDash"), ln.ds === "dashed" ? "┄" : ln.ds === "dotted" ? "┈" : "─", !!ln.ds) + b("brar", T("brArrow"), "➝", !!ln.ar) + b("brcm", T("brCm"), "💬") + b("brsrc", T("brSrc"), "🔗") + (x.bv ? b("brst", T("inspStraight"), "〰") : "") + b("brhid", T("lnHide"), "◌") + b("brdet", T("brDetach"), "✂");
     tb.classList.remove("hide"); const sx = MM.brMid.x * v.z + v.x, sy = MM.brMid.y * v.z + v.y;
     tb.style.left = Math.max(6, Math.min(st.clientWidth - tb.offsetWidth - 6, sx - tb.offsetWidth / 2)) + "px"; tb.style.top = (sy - tb.offsetHeight - 60 > 6 ? sy - tb.offsetHeight - 60 : sy + 34) + "px"; return;
   }
@@ -9329,7 +9333,7 @@ function mmPlaceTb() {
   if (MM.sel && MM.d.nodes[MM.sel] && !MM.edit) {
     const x = MM.d.nodes[MM.sel], s = MM.size[x.id] || { w: 100, h: 36 }, kids = mmKids(MM.d, x.id).length, root = x.id === MM.d.root;
     const b = (a, label, inner) => `<button type="button" data-mm="${a}" title="${esc(label)}" aria-label="${esc(label)}">${inner}</button>`;
-    tb.innerHTML = b("child", T("mmChild"), "＋") + (root || !x.parent ? "" : b("sibling", T("mmSibling"), "⇣＋")) + b("edit", T("mmEdit"), "✎") + b("color", T("mmColor"), `<i style="background:${x.color}"></i>`) + b("style", T("mmStyle"), "Aa") + b("symbols", T("mmSymbols"), "★") + b("task", T("mmTask"), x.task ? "☑" : "☐") + b("netnode", T("netNode"), x.kind ? NET_KIC[x.kind] : "◇") + (MM.sim && MM.sim.res.nodes.has(x.id) ? b("why", T("netWhy2"), "؟") : "") +
+    tb.innerHTML = b("child", T("mmChild"), "＋") + (root || !x.parent ? "" : b("sibling", T("mmSibling"), "⇣＋")) + b("edit", T("mmEdit"), "✎") + b("color", T("mmColor"), `<i style="background:${x.color}"></i>`) + b("style", T("mmStyle"), "Aa") + b("symbols", T("mmSymbols"), "★") + b("badge", T("bgTitle"), "◎") + b("task", T("mmTask"), x.task ? "☑" : "☐") + b("netnode", T("netNode"), x.kind ? NET_KIC[x.kind] : "◇") + (MM.sim && MM.sim.res.nodes.has(x.id) ? b("why", T("netWhy2"), "؟") : "") +
       b("details", T("mmDetails"), "🔗") + b("relate", T("mmRelate"), "↗") + b("aitb", T("aiMenu"), "✨") + (kids ? b("fold", T("mmCollapse"), x.collapsed ? "▸" : "▾") + b("focus", T("mmFocus"), "🎯") : "") + b("more", T("mmMore"), "⋯") + (root ? "" : b("del", T("mmDelete"), "🗑"));
     tb.classList.remove("hide");
     const sx = x.x * v.z + v.x, sy = (x.y - s.h / 2) * v.z + v.y;
@@ -9339,7 +9343,7 @@ function mmPlaceTb() {
     const r = MM.d.rels.find((q) => q.id === MM.rel); if (!r) { tb.classList.add("hide"); return; }
     const a = MM.d.nodes[r.a], c = MM.d.nodes[r.b];
     const b = (act, label, inner, on) => `<button type="button" data-mm="${act}" title="${esc(label)}" aria-pressed="${!!on}">${inner}</button>`;
-    tb.innerHTML = b("rlabel", T("mmRelLabel"), "✎") + b("rpos", T("mmPos"), "＋", r.kind === "+") + b("rneg", T("mmNeg"), "−", r.kind === "-") + b("rneu", T("mmNeutral"), "○", r.kind === "") + b("rw", T("netW") + ": " + T("w" + (r.w || 2)), ["◔", "◑", "●"][(r.w || 2) - 1]) + b("rinfo", T("netLink"), "ⓘ") + b("rcm", T("relCm"), "💬") + b("rsrc", T("relInfo"), "🔗") + b("rrev", T("relRev"), "⇄") + b("rdash", T("mmDashed"), "┄", r.dashed) + b("rdel", T("mmDelete"), "🗑");
+    tb.innerHTML = b("rlabel", T("mmRelLabel"), "✎") + b("rpos", T("mmPos"), "＋", r.kind === "+") + b("rneg", T("mmNeg"), "−", r.kind === "-") + b("rneu", T("mmNeutral"), "○", r.kind === "") + b("rw", T("netW") + ": " + T("w" + (r.w || 2)), ["◔", "◑", "●"][(r.w || 2) - 1]) + b("rinfo", T("netLink"), "ⓘ") + b("rcm", T("relCm"), "💬") + b("rsrc", T("relInfo"), "🔗") + b("rrev", T("relRev"), "⇄") + b("rdash", T("mmDashed"), "┄", r.dashed) + b("rhid", T(r.hid ? "lnShow" : "lnHide"), "◌", !!r.hid) + b("rdel", T("mmDelete"), "🗑");
     tb.classList.remove("hide");
     const sx = ((a.x + c.x) / 2) * v.z + v.x, sy = ((a.y + c.y) / 2) * v.z + v.y;
     tb.style.left = Math.min(st.clientWidth - tb.offsetWidth - 6, Math.max(6, sx - tb.offsetWidth / 2)) + "px"; tb.style.top = Math.max(6, sy - tb.offsetHeight - 30) + "px";
@@ -9347,6 +9351,15 @@ function mmPlaceTb() {
 }
 function mmHint(t) { const h = $("#mmHint"); if (!h) return; h.textContent = t || ""; h.classList.toggle("hide", !t); }
 /* ---- editing ---- */
+async function mmEditBox(id) {
+  const x = MM && MM.d.nodes[id]; if (!x || MM.ro) return;
+  const r = await formBox("✎ " + T("mmEdit"), `<div class="field"><textarea name="t" rows="3" dir="auto" style="width:100%;font-size:18px;line-height:1.5">${esc(x.text === "…" ? "" : x.text || "")}</textarea></div>`,
+    (f) => ({ t: f.t.value.replace(/\s+/g, " ").trim() }), T("save"),
+    (el) => { const ta = el.querySelector("textarea"); if (ta) { setTimeout(() => { try { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } catch {} }, 60); ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); el.querySelector("form").requestSubmit(); } }); } });
+  if (!r || !MM || !MM.d.nodes[id]) return;
+  if (r.t && r.t !== x.text) { mmPush(); x.text = r.t.slice(0, 2000); mmSave(); }
+  mmDraw();
+}
 function mmStartEdit(id, selectAll) {
   const el = $(`#mmNodes [data-mmn="${id}"] .tx`); if (!el) return;
   MM.edit = id; mmPlaceTb();
@@ -9532,13 +9545,16 @@ function mmSymPop(anchor, tab) {
   tab = tab || mmSymPop.tab || "status"; mmSymPop.tab = tab;
   const cats = [...Object.keys(MM_SYMS), "mine"], list = tab === "mine" ? mySymbols() : MM_SYMS[tab];
   const html = `<h4>★ ${esc(T("mmSymbols"))}</h4><div class="mmtabs">${cats.map((c) => `<button type="button" data-tab="${c}" aria-pressed="${c === tab}">${esc(T("sym_" + c))}</button>`).join("")}</div>
-    <div class="mmsyms">${list.map((s) => `<button type="button" data-sym="${esc(s)}" aria-pressed="${x.sym.includes(s)}">${mmSymHtml(s)}</button>`).join("")}</div>
-    ${tab === "mine" ? `<button type="button" class="btn" data-mksym="1" style="margin-top:10px;width:100%">${esc(T("mmMakeSymbol"))}</button>` : ""}`;
+    <div class="mmsyms ${tab === "mine" && mmSymPop.man ? "man" : ""}">${list.map((s) => `<button type="button" data-sym="${esc(s)}" aria-pressed="${x.sym.includes(s)}">${mmSymHtml(s)}</button>`).join("")}</div>
+    ${tab === "mine" ? `<button type="button" class="btn primary" data-symup="1" style="margin-top:10px;width:100%">${esc(T("symUpload"))}</button><button type="button" class="btn" data-mksym="1" style="margin-top:6px;width:100%">${esc(T("mmMakeSymbol"))}</button>${list.length ? `<button type="button" class="btn" data-symman="1" style="margin-top:6px;width:100%" aria-pressed="${!!mmSymPop.man}">${esc(T(mmSymPop.man ? "symManDone" : "symMan"))}</button>${mmSymPop.man ? `<p class="msg">${esc(T("symManHint"))}</p>` : ""}` : ""}` : ""}`;
   closePop(); const el = popover(anchor, html, "mmpop mmsympop"); if (!el) return;
   hydrate(el);
   el.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab]"); if (t) return mmSymPop(anchor, t.dataset.tab);
     if (e.target.closest("[data-mksym]")) { closePop(); return mmMakeSymbol().then((s) => { if (s && MM && MM.d.nodes[MM.sel]) { mmPush(); MM.d.nodes[MM.sel].sym.push(s); mmSave(); mmDraw(); } }); }
+    if (e.target.closest("[data-symup]")) { closePop(); return mmSymUpload().then(() => mmSymPop(anchor, "mine")); }
+    if (e.target.closest("[data-symman]")) { mmSymPop.man = !mmSymPop.man; return mmSymPop(anchor, "mine"); }
+    if (mmSymPop.man && tab === "mine") { const d0 = e.target.closest("[data-sym]"); if (d0) { S.meta.settings.mmSymbols = mySymbols().filter((q) => q !== d0.dataset.sym); saveMeta(0); toast(T("symRemoved")); return mmSymPop(anchor, "mine"); } return; }
     const b = e.target.closest("[data-sym]"); if (!b) return;
     mmPush(); const s = b.dataset.sym, i = x.sym.indexOf(s); if (i >= 0) x.sym.splice(i, 1); else if (x.sym.length < 8) x.sym.push(s);
     b.setAttribute("aria-pressed", String(i < 0)); mmSave(); mmDraw();
@@ -9562,7 +9578,7 @@ async function mmMakeSymbol() {
   let s = r.t;
   if (r.drawn && S.assets) { const blob = await new Promise((res) => pad.c.toBlob(res, "image/png")); s = "img:" + (await S.assets.upload(blob)).id; }
   if (!s) return null;
-  const mine = mySymbols().filter((q) => q !== s); mine.unshift(s); S.meta.settings.mmSymbols = mine.slice(0, 200); saveMeta(0);
+  const mine = mySymbols().filter((q) => q !== s); mine.unshift(s); S.meta.settings.mmSymbols = mine.slice(0, 300); saveMeta(0);
   toast("★ " + T("mmSymMade")); return s;
 }
 function mmLinkLabel(l) {
@@ -10321,7 +10337,7 @@ function mmBrColor(anchor, x) {
 /* ---------------- connections: complete file, tables, XMind / SimpleMind out, AI bridge ---------------- */
 const xe = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
 const dataUrlToBlob = async (u) => (await fetch(u)).blob();
-function mmAssetIds(d) { const ids = new Set(); for (const x of Object.values(d.nodes)) { if (x.img) ids.add(x.img); for (const q of x.sym || []) if (typeof q === "string" && q.startsWith("img:")) ids.add(q.slice(4)); } return [...ids]; }
+function mmAssetIds(d) { const ids = new Set(); for (const x of Object.values(d.nodes)) { if (x.img) ids.add(x.img); for (const q of x.sym || []) if (typeof q === "string" && q.startsWith("img:")) ids.add(q.slice(4)); for (const b of Object.values(x.bg || {})) if (b && typeof b.s === "string" && b.s.startsWith("img:")) ids.add(b.s.slice(4)); } return [...ids]; }
 /** One file that keeps everything: ideas, arrows, values, scenarios, frames, styles and pictures. */
 async function mmToBmap(n, d) {
   const assets = {};
@@ -10337,6 +10353,7 @@ async function bmapToMap(text) {
   for (const x of Object.values(d.nodes)) {
     if (x.img) { if (map.has(x.img)) x.img = map.get(x.img); else delete x.img; }
     x.sym = (x.sym || []).map((q) => (q.startsWith("img:") ? (map.has(q.slice(4)) ? "img:" + map.get(q.slice(4)) : null) : q)).filter(Boolean);
+    for (const b of Object.values(x.bg || {})) if (b && typeof b.s === "string" && b.s.startsWith("img:")) { if (map.has(b.s.slice(4))) b.s = "img:" + map.get(b.s.slice(4)); else delete b.s; }
   }
   return { d, title: String(o.title || "").slice(0, 200) };
 }
@@ -10696,6 +10713,7 @@ document.addEventListener("click", (e) => {
   if (a === "style") return mmStylePop(b);
   if (a === "task" && x) { mmPush(); x.task = !x.task; if (!x.task) { delete x.task; delete x.done; } mmSave(); return mmDraw(); }
   if (a === "focus" && x) { MM.focus = x.id; mmDraw(); return mmFitIds([x.id, ...mmDesc(MM.d, x.id)]); }
+  if (a === "lines") return mmLinesCycle(b);
   if (MM.ro && !["fit", "layout", "outline", "ro", "unfocus", "io"].includes(a)) return;
   if (a === "aitb") return aiMenu(b);
   if (a === "free") { MM.sel = null; return mmAdd("free"); }
@@ -10707,6 +10725,7 @@ document.addEventListener("click", (e) => {
     if (a === "brcm") return mmRelComments(null, x);
     if (a === "brsrc") return mmDetails(null, null, x);
     mmPush(); x.ln = x.ln || {};
+    if (a === "brhid") { x.ln.hid = x.ln.hid ? undefined : 1; if (x.ln.hid && mmLineVis(1) === 2) { MM.br = null; toast("◌ " + T("lnHidden")); } }
     if (a === "brw") { const k = BR_W.indexOf(x.ln.w || 1); x.ln.w = BR_W[(k + 1) % BR_W.length]; if (x.ln.w === 1) delete x.ln.w; }
     if (a === "brds") x.ln.ds = !x.ln.ds ? "dashed" : x.ln.ds === "dashed" ? "dotted" : undefined;
     if (a === "brar") x.ln.ar = x.ln.ar ? undefined : 1;
@@ -10721,9 +10740,10 @@ document.addEventListener("click", (e) => {
   if (a === "frdel" && MM.frSel) { mmPush(); MM.d.frames = MM.d.frames.filter((q) => q.id !== MM.frSel); MM.frSel = null; mmSave(); return mmDraw(); }
   if (a === "child") return mmAdd("child");
   if (a === "sibling") return mmAdd("sibling");
-  if (a === "edit" && x) return mmStartEdit(x.id);
+  if (a === "edit" && x) return mmEditBox(x.id);
   if (a === "color") return mmColorPop(b);
   if (a === "symbols") return mmSymPop(b);
+  if (a === "badge") return mmBadgePop(b);
   if (a === "details") return mmDetails();
   if (a === "netnode") return mmNetNode();
   if (a === "more" && x) return mmMoreMenu(x);
@@ -10743,6 +10763,7 @@ document.addEventListener("click", (e) => {
     if (a === "rrev") { mmPush(); [r.a, r.b] = [r.b, r.a]; mmSave(); return mmDraw(); }
     if (a === "rw") { mmPush(); r.w = ((r.w || 2) % 3) + 1; mmSave(); return mmDraw(); }
     mmPush();
+    if (a === "rhid") { if (r.hid) delete r.hid; else { r.hid = 1; if (mmLineVis(1) === 2) { MM.rel = null; toast("◌ " + T("lnHidden")); } } }
     if (a === "rpos") r.kind = "+"; if (a === "rneg") r.kind = "-"; if (a === "rneu") r.kind = ""; if (a === "rdash") r.dashed = !r.dashed;
     if (a === "rdel") { MM.d.rels = MM.d.rels.filter((q) => q !== r); MM.rel = null; }
     mmSave(); mmDraw();
@@ -10819,7 +10840,7 @@ async function mmToSvg() {
     return lines;
   };
   const imgs = {};
-  for (const x of vis) for (const s of x.sym) if (s.startsWith("img:") && !imgs[s]) { try { const rec = await localAssets.get(s.slice(4)); if (rec?.blob) imgs[s] = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(rec.blob); }); } catch {} }
+  for (const x of vis) for (const s of [...x.sym, ...Object.values(x.bg || {}).map((b) => (b && b.s) || "")]) if (s.startsWith("img:") && !imgs[s]) { try { const rec = await localAssets.get(s.slice(4)); if (rec?.blob) imgs[s] = await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(rec.blob); }); } catch {} }
   let body = "";
   for (const x of vis) {
     const s = MM.size[x.id] || { w: 120, h: 40 }, st = x.st || {}, root = x.id === d.root, bx = x.x - s.w / 2, by = x.y - s.h / 2;
@@ -10839,12 +10860,13 @@ async function mmToSvg() {
     x.sym.filter((q) => imgs[q]).forEach((q, i) => (body += `<image href="${imgs[q]}" x="${bx + 10 + i * (fs + 4)}" y="${x.y - fs / 2}" width="${fs}" height="${fs}"/>`));
     body += `<text x="${x.x + iw / 2}" font-size="${fs}" font-weight="${bold ? 700 : 400}"${st.i ? ' font-style="italic"' : ""} fill="${tc}" text-anchor="middle" font-family="${font}"${x.done && prog === null ? ' text-decoration="line-through"' : ""}>${lines.map((l, i) => `<tspan x="${x.x + iw / 2}" y="${top + i * lh}">${xmlEsc(l)}</tspan>`).join("")}</text>`;
   }
+  body += mmBgSvg(vis, imgs, font);
   for (const el of document.querySelectorAll("#mmNodes .mmrl")) {
     const r = d.rels.find((q) => q.id === el.dataset.rel); if (!r) continue;
     const cx = parseFloat(el.style.left), cy = parseFloat(el.style.top), w = el.offsetWidth, h = el.offsetHeight, col = r.kind === "+" ? "#1f8a4c" : r.kind === "-" ? "#d64545" : "#7b8597";
     body += `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="7" fill="#fbf8f2" stroke="${col}" stroke-width="1.5"/><text x="${cx}" y="${cy + 4.5}" font-size="12.5" fill="${col}" text-anchor="middle" font-family="${font}">${xmlEsc(r.label)}</text>`;
   }
-  const lines = ($("#mmSvg")?.innerHTML || "").replace(/<path[^>]*stroke-opacity="0"[^>]*\/>/g, "");
+  const lines = ($("#mmSvg")?.innerHTML || "").replace(/<g[^>]*mmghost[^>]*>[\s\S]*?<\/g>/g, "").replace(/<path[^>]*stroke-opacity="0"[^>]*\/>/g, "");
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="100%" height="100%" fill="#fbf8f2"/><g transform="translate(${tx},${ty})">${lines}${body}</g></svg>`, W, H };
 }
 async function mmToCanvas() {
@@ -21270,7 +21292,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r154";
+const NB_RELEASE = "r155";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21371,6 +21393,175 @@ window.__nbSync = {
     return "timeout";
   },
 };
+
+/* ---- r155: make the mind map personal: own stickers, badges on four sides, hidden lines, six widths ---- */
+BR_W.splice(0, BR_W.length, 0.35, 0.6, 1, 1.6, 2.4, 3.4);
+BR_WK.splice(0, BR_WK.length, "w_xthin", "w_thin", "w_norm", "w_thick", "w_xthick", "w_huge");
+const MM_BG_SIDES = ["t", "r", "b", "l"];
+const MM_BG_EMO = ["✅", "❌", "⚠️", "⭐", "🔥", "❗", "❓", "💡", "📈", "📉", "🏦", "💶", "📰", "🎥", "🎙", "📧", "🌐", "📄", "📚", "🧮", "🔒", "📌", "🕒", "❤️"];
+const MM_BG_COLS = ["#ffffff", "#fde68a", "#fecaca", "#bbf7d0", "#bfdbfe", "#e9d5ff", "#d97757", "#e0a43a", "#4f9d69", "#2f8f9d", "#4f7fe0", "#7b61d6", "#c2508a", "#d64545", "#25334a", "#000000"];
+/** 0 = drawn, 1 = faint (to bring a hidden line back), 2 = not drawn */
+function mmLineVis(hid) {
+  const m = MM && MM.d && MM.d.lines;
+  if (m === "none") return 2;
+  if (hid) return m === "all" ? 1 : 2;
+  return 0;
+}
+function mmLinesCycle(btn) {
+  if (!MM) return; mmPush();
+  const m = MM.d.lines; MM.d.lines = !m ? "all" : m === "all" ? "none" : undefined; if (!MM.d.lines) delete MM.d.lines;
+  if (MM.d.lines === "none") { MM.br = null; MM.rel = null; }
+  mmSave(); mmDraw(); mmLinesBtn();
+  toast("〰 " + T(MM.d.lines === "all" ? "lnModeAll" : MM.d.lines === "none" ? "lnModeNone" : "lnModeDef"));
+}
+function mmLinesBtn() {
+  const b = $('[data-mm="lines"]'); if (!b || !MM) return;
+  const m = MM.d.lines; b.setAttribute("aria-pressed", String(!!m)); b.textContent = m === "none" ? "⌇" : "〰";
+  b.title = T("lnMode") + ": " + T(m === "all" ? "lnModeAll" : m === "none" ? "lnModeNone" : "lnModeDef");
+}
+function mmBgHtml(x) {
+  const g = x && x.bg; if (!g) return "";
+  let h = "";
+  for (const k of MM_BG_SIDES) {
+    const b = g[k]; if (!b) continue;
+    const im = !!(b.s && b.s.startsWith("img:")), tx = !!(b.s && !im && [...b.s].length > 2 && !/\p{Extended_Pictographic}/u.test(b.s));
+    const inner = !b.s ? "" : im ? mmSymHtml(b.s) : `<span class="bgt">${esc(b.s)}</span>`;
+    h += `<span class="mmbg p-${k} z${b.z || 2}${b.s ? "" : " dot"}${im ? " im" : ""}${tx ? " tx" : ""}"${b.c ? ` style="--bgc:${b.c}"` : ""}${b.u ? ` data-u="${esc(b.u)}" title="${esc(b.u)}"` : ""}>${inner}</span>`;
+  }
+  return h;
+}
+function mmBgSvg(vis, imgs, font) {
+  let out = "";
+  for (const x of vis) {
+    const g = x.bg; if (!g) continue; const s = MM.size[x.id] || { w: 120, h: 40 };
+    for (const k of MM_BG_SIDES) {
+      const b = g[k]; if (!b) continue;
+      const z = [22, 32, 48][(b.z || 2) - 1], o = z * 0.12;
+      const cx = k === "l" ? x.x - s.w / 2 - o : k === "r" ? x.x + s.w / 2 + o : x.x, cy = k === "t" ? x.y - s.h / 2 - o : k === "b" ? x.y + s.h / 2 + o : x.y;
+      const fill = b.c || (b.s ? "#ffffff" : x.color);
+      out += `<circle cx="${cx}" cy="${cy}" r="${z / 2}" fill="${fill}" stroke="${x.color}" stroke-width="2"/>`;
+      if (b.s && b.s.startsWith("img:")) { if (imgs[b.s]) out += `<image href="${imgs[b.s]}" x="${cx - z * 0.36}" y="${cy - z * 0.36}" width="${z * 0.72}" height="${z * 0.72}"/>`; }
+      else if (b.s) out += `<text x="${cx}" y="${cy + z * 0.17}" font-size="${z * ([...b.s].length > 2 ? 0.36 : 0.5)}" font-weight="700" text-anchor="middle" fill="#1d1d1f" font-family="${font}">${xmlEsc(b.s)}</text>`;
+    }
+  }
+  return out;
+}
+async function mmSymShrink(f) {
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const M = 160, w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height, k = Math.min(1, M / Math.max(w0, h0, 1));
+    const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w0 * k)); c.height = Math.max(1, Math.round(h0 * k));
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob(res, "image/png"));
+  } finally { URL.revokeObjectURL(url); }
+}
+/** Pick one or more pictures (stickers, logos, photos) and keep them as your own symbols. Resolves with the new symbols. */
+function mmSymUpload() {
+  return new Promise((res) => {
+    const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true; inp.className = "vhide"; document.body.append(inp);
+    inp.addEventListener("change", async () => {
+      const fs = Array.from(inp.files || []); inp.remove(); const out = [];
+      for (const f of fs.slice(0, 40)) { try { const blob = await mmSymShrink(f); if (blob && S.assets) out.push("img:" + (await S.assets.upload(blob)).id); } catch {} }
+      if (out.length) { const mine = mySymbols().filter((q) => !out.includes(q)); S.meta.settings.mmSymbols = [...out, ...mine].slice(0, 300); saveMeta(0); toast("★ " + T("symAdded", { n: num(out.length) })); }
+      else if (fs.length) toast(T("symUpFail"), { kind: "err" });
+      res(out);
+    }, { once: true });
+    inp.click();
+  });
+}
+/** ◎ badges: a small sign on any of the four sides of an idea. */
+function mmBadgePop(anchor, side) {
+  const x = MM && MM.d.nodes[MM.sel]; if (!x || MM.ro) return;
+  side = side || mmBadgePop.side || "t"; mmBadgePop.side = side;
+  const g = x.bg || {}, cur = g[side] || {}, mine = mySymbols();
+  const sb = (k, ic) => `<button type="button" class="bgs${g[k] ? " has" : ""}" data-bgside="${k}" aria-pressed="${k === side}" title="${esc(T("bgS_" + k))}">${ic}</button>`;
+  const cell = (q) => `<button type="button" data-bgsym="${esc(q)}" aria-pressed="${cur.s === q}">${mmSymHtml(q)}</button>`;
+  const ownText = cur.s && !cur.s.startsWith("img:") && !MM_BG_EMO.includes(cur.s) && !mine.includes(cur.s) ? cur.s : "";
+  const html = `<h4>◎ ${esc(T("bgTitle"))}</h4>
+    <div class="bgpick"><span class="pl">${esc(T("bgSide"))}</span><div class="bgbox"><i></i>${sb("t", "▲")}<i></i>${sb("l", "◀")}<span class="bgnode">${esc((x.text || "").slice(0, 14) || "…")}</span>${sb("r", "▶")}<i></i>${sb("b", "▼")}<i></i></div></div>
+    <span class="pl">${esc(T("bgMine"))}</span><div class="mmsyms">${mine.map(cell).join("")}<button type="button" class="bgup" data-bgup="1" title="${esc(T("symUpload"))}">📷＋</button></div>
+    <span class="pl">${esc(T("bgQuick"))}</span><div class="mmsyms">${MM_BG_EMO.map(cell).join("")}</div>
+    <div class="bgrow"><label>${esc(T("bgText"))}</label><input data-bgtxt maxlength="8" dir="auto" value="${esc(ownText)}"></div>
+    <span class="pl">${esc(T("bgColor"))}</span><div class="bgcols"><button type="button" data-bgc="" aria-pressed="${!cur.c}" title="${esc(T("bgNone"))}">∅</button>${MM_BG_COLS.map((c) => `<button type="button" data-bgc="${c}" style="background:${c}" aria-pressed="${cur.c === c}"></button>`).join("")}</div>
+    <div class="bgrow"><label>${esc(T("bgSize"))}</label><span class="bgsz">${[1, 2, 3].map((z) => `<button type="button" data-bgz="${z}" aria-pressed="${(cur.z || 2) === z}">${esc(T(["bgSz1", "bgSz2", "bgSz3"][z - 1]))}</button>`).join("")}</span></div>
+    <div class="bgrow"><label>${esc(T("bgLink"))}</label><input data-bglink dir="ltr" inputmode="url" placeholder="https://…" value="${esc(cur.u || "")}"></div>
+    <p class="msg">${esc(T(g[side] ? "bgHintHas" : "bgHintNew"))}</p>
+    ${g[side] ? `<button type="button" class="btn" data-bgdel="1" style="width:100%;margin-top:6px">🗑 ${esc(T("bgDel"))}</button>` : ""}`;
+  closePop(); const el = popover(anchor, html, "mmpop mmbgpop"); if (!el) return; hydrate(el);
+  const again = (sd) => mmBadgePop($('#mmStage [data-mm="badge"]') || anchor, sd || side);
+  const set = (fn) => {
+    const y = MM && MM.d.nodes[x.id]; if (!y) return; mmPush();
+    y.bg = y.bg || {}; const b = (y.bg[side] = y.bg[side] || {}); fn(b);
+    for (const k of Object.keys(b)) if (b[k] === undefined || b[k] === "") delete b[k];
+    if (!b.s && !b.c) delete y.bg[side]; if (!Object.keys(y.bg).length) delete y.bg;
+    mmSave(); mmDraw(); again();
+  };
+  el.addEventListener("click", (e) => {
+    const sd = e.target.closest("[data-bgside]"); if (sd) return again(sd.dataset.bgside);
+    const sy = e.target.closest("[data-bgsym]"); if (sy) return set((b) => { b.s = b.s === sy.dataset.bgsym ? undefined : sy.dataset.bgsym; });
+    if (e.target.closest("[data-bgup]")) { closePop(); return mmSymUpload().then((l) => { if (l && l.length) set((b) => { b.s = l[0]; }); else again(); }); }
+    const c = e.target.closest("[data-bgc]"); if (c) return set((b) => { b.c = c.dataset.bgc || undefined; });
+    const z = e.target.closest("[data-bgz]"); if (z) return set((b) => { b.z = +z.dataset.bgz === 2 ? undefined : +z.dataset.bgz; if (!b.s && !b.c) b.c = "#ffffff"; });
+    if (e.target.closest("[data-bgdel]")) { const y = MM.d.nodes[x.id]; if (y && y.bg) { mmPush(); delete y.bg[side]; if (!Object.keys(y.bg).length) delete y.bg; mmSave(); mmDraw(); } return again(); }
+  });
+  el.addEventListener("change", (e) => {
+    if (e.target.matches("[data-bgtxt]")) { const v = [...e.target.value.trim()].slice(0, 4).join(""); return set((b) => { b.s = v || (b.s && b.s === ownText ? undefined : b.s); }); }
+    if (e.target.matches("[data-bglink]")) { const v = e.target.value.trim().slice(0, 2000); return set((b) => { b.u = v || undefined; if (v && !b.s && !b.c) b.s = "🔗"; }); }
+  });
+}
+document.addEventListener("click", (e) => {
+  const g = e.target.closest && e.target.closest("#mmNodes .mmbg[data-u]"); if (!g) return;
+  e.stopPropagation(); e.preventDefault(); mmOpenLink({ t: "url", v: g.dataset.u });
+}, true);
+/* keep the new fields when a map is read or saved */
+const mmNorm155 = mmNorm;
+mmNorm = function (m) {
+  const r = mmNorm155(m); if (!r || !m || typeof m.nodes !== "object") return r;
+  const hex = (c) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : null);
+  for (const [k, x] of Object.entries(m.nodes)) {
+    const n = r.nodes[k]; if (!n || !x || typeof x !== "object") continue;
+    if (x.ln && typeof x.ln === "object") {
+      if (x.ln.hid) { n.ln = n.ln || {}; n.ln.hid = 1; }
+      if (BR_W.includes(+x.ln.w) && +x.ln.w !== 1) { n.ln = n.ln || {}; n.ln.w = +x.ln.w; }
+    }
+    if (x.bg && typeof x.bg === "object") {
+      const o = {};
+      for (const sd of MM_BG_SIDES) {
+        const b = x.bg[sd]; if (!b || typeof b !== "object") continue; const q = {};
+        if (typeof b.s === "string" && b.s) { if (b.s.startsWith("img:")) { if (/^img:[A-Za-z0-9_-]{8,64}$/.test(b.s)) q.s = b.s; } else q.s = [...b.s].slice(0, 4).join(""); }
+        if (hex(b.c)) q.c = b.c; if (+b.z === 1 || +b.z === 3) q.z = +b.z;
+        if (typeof b.u === "string" && b.u.trim()) q.u = b.u.trim().slice(0, 2000);
+        if (q.s || q.c) o[sd] = q;
+      }
+      if (Object.keys(o).length) n.bg = o;
+    }
+  }
+  if (Array.isArray(m.rels)) for (const x of m.rels) if (x && x.hid) { const q = r.rels.find((z) => z.id === x.id); if (q) q.hid = 1; }
+  if (m.lines === "all" || m.lines === "none") r.lines = m.lines;
+  return r;
+};
+const mmDraw155 = mmDraw;
+mmDraw = function () { const r = mmDraw155.apply(this, arguments); try { mmLinesBtn(); } catch {} return r; };
+Object.assign(I18N.fa, { bgTitle: "نشان", bgSide: "کدام طرف خانه؟", bgS_t: "بالا", bgS_b: "پایین", bgS_l: "چپ", bgS_r: "راست", bgMine: "نمادها و عکس‌های من", bgQuick: "نمادهای آماده", bgText: "متن کوتاه (تا ۴ حرف)", bgColor: "رنگ زمینه", bgNone: "بدون رنگ", bgSize: "اندازه", bgSz1: "کوچک", bgSz2: "متوسط", bgSz3: "بزرگ", bgLink: "لینک منبع (اختیاری)", bgDel: "حذف نشانِ این طرف", bgHintNew: "یک نماد، عکس، متن یا فقط یک رنگ انتخاب کنید تا نشان ساخته شود.", bgHintHas: "اگر لینک بدهید، با زدن روی نشان همان صفحه باز می‌شود.",
+  symUpload: "📷 افزودن عکس، استیکر یا آرم", symMan: "🗑 پاک کردن از کتابخانه", symManDone: "✓ تمام", symManHint: "روی هر نماد بزنید تا از کتابخانه پاک شود. روی خانه‌ها می‌ماند.", symAdded: "{n} نماد به کتابخانه اضافه شد", symRemoved: "از کتابخانه پاک شد", symUpFail: "این عکس خوانده نشد. یک عکس دیگر (JPG یا PNG) امتحان کنید.",
+  lnHide: "پنهان کردن خط", lnShow: "نمایش دوبارهٔ خط", lnHidden: "خط پنهان شد. برای دیدن دوباره: کلید 〰 بالای نقشه", lnMode: "خطوط", lnModeDef: "خطوطِ پنهان‌شده دیده نمی‌شوند", lnModeAll: "همهٔ خطوط پیدا (پنهان‌ها کم‌رنگ)", lnModeNone: "همهٔ خطوط پنهان", w_xthin: "خیلی نازک", w_huge: "پهن" });
+Object.assign(I18N.de, { bgTitle: "Abzeichen", bgSide: "Welche Seite?", bgS_t: "oben", bgS_b: "unten", bgS_l: "links", bgS_r: "rechts", bgMine: "Meine Symbole und Bilder", bgQuick: "Fertige Symbole", bgText: "Kurzer Text (bis 4 Zeichen)", bgColor: "Hintergrundfarbe", bgNone: "keine Farbe", bgSize: "Größe", bgSz1: "klein", bgSz2: "mittel", bgSz3: "groß", bgLink: "Link zur Quelle (optional)", bgDel: "Abzeichen auf dieser Seite löschen", bgHintNew: "Symbol, Bild, Text oder nur eine Farbe wählen.", bgHintHas: "Mit Link öffnet ein Tipp auf das Abzeichen die Seite.",
+  symUpload: "📷 Bild, Sticker oder Logo hinzufügen", symMan: "🗑 Aus der Sammlung löschen", symManDone: "✓ Fertig", symManHint: "Symbol antippen, um es aus der Sammlung zu löschen. Auf den Ideen bleibt es.", symAdded: "{n} Symbole hinzugefügt", symRemoved: "Aus der Sammlung gelöscht", symUpFail: "Bild konnte nicht gelesen werden. Bitte JPG oder PNG versuchen.",
+  lnHide: "Linie ausblenden", lnShow: "Linie wieder zeigen", lnHidden: "Linie ausgeblendet. Wieder zeigen: Taste 〰 oben", lnMode: "Linien", lnModeDef: "ausgeblendete Linien versteckt", lnModeAll: "alle Linien sichtbar (ausgeblendete blass)", lnModeNone: "alle Linien versteckt", w_xthin: "sehr dünn", w_huge: "breit" });
+Object.assign(I18N.en, { bgTitle: "Badge", bgSide: "Which side?", bgS_t: "top", bgS_b: "bottom", bgS_l: "left", bgS_r: "right", bgMine: "My symbols and pictures", bgQuick: "Ready symbols", bgText: "Short text (up to 4 letters)", bgColor: "Background colour", bgNone: "no colour", bgSize: "Size", bgSz1: "small", bgSz2: "medium", bgSz3: "large", bgLink: "Source link (optional)", bgDel: "Remove the badge on this side", bgHintNew: "Pick a symbol, picture, text or just a colour.", bgHintHas: "With a link, tapping the badge opens that page.",
+  symUpload: "📷 Add picture, sticker or logo", symMan: "🗑 Remove from library", symManDone: "✓ Done", symManHint: "Tap a symbol to remove it from the library. It stays on your ideas.", symAdded: "{n} symbols added", symRemoved: "Removed from library", symUpFail: "This picture could not be read. Try a JPG or PNG.",
+  lnHide: "Hide line", lnShow: "Show line again", lnHidden: "Line hidden. To see it again: the 〰 key at the top", lnMode: "Lines", lnModeDef: "hidden lines are hidden", lnModeAll: "all lines visible (hidden ones faint)", lnModeNone: "all lines hidden", w_xthin: "very thin", w_huge: "wide" });
+Object.assign(I18N.ar, { bgTitle: "شارة", bgSide: "أي جانب؟", bgS_t: "أعلى", bgS_b: "أسفل", bgS_l: "يسار", bgS_r: "يمين", bgMine: "رموزي وصوري", bgQuick: "رموز جاهزة", bgText: "نص قصير (حتى ٤ أحرف)", bgColor: "لون الخلفية", bgNone: "بلا لون", bgSize: "الحجم", bgSz1: "صغير", bgSz2: "متوسط", bgSz3: "كبير", bgLink: "رابط المصدر (اختياري)", bgDel: "حذف الشارة في هذا الجانب", bgHintNew: "اختر رمزاً أو صورة أو نصاً أو لوناً فقط.", bgHintHas: "مع رابط، يفتح النقر على الشارة تلك الصفحة.",
+  symUpload: "📷 إضافة صورة أو ملصق أو شعار", symMan: "🗑 حذف من المكتبة", symManDone: "✓ تم", symManHint: "انقر رمزاً لحذفه من المكتبة. يبقى على الأفكار.", symAdded: "أُضيف {n} رمز", symRemoved: "حُذف من المكتبة", symUpFail: "تعذّرت قراءة الصورة. جرّب JPG أو PNG.",
+  lnHide: "إخفاء الخط", lnShow: "إظهار الخط مجدداً", lnHidden: "أُخفي الخط. لإظهاره: زر 〰 في الأعلى", lnMode: "الخطوط", lnModeDef: "الخطوط المخفية لا تظهر", lnModeAll: "كل الخطوط ظاهرة (المخفية باهتة)", lnModeNone: "كل الخطوط مخفية", w_xthin: "رفيع جداً", w_huge: "عريض" });
+Object.assign(I18N.tr, { bgTitle: "Rozet", bgSide: "Hangi taraf?", bgS_t: "üst", bgS_b: "alt", bgS_l: "sol", bgS_r: "sağ", bgMine: "Simgelerim ve resimlerim", bgQuick: "Hazır simgeler", bgText: "Kısa metin (en fazla 4 harf)", bgColor: "Arka plan rengi", bgNone: "renksiz", bgSize: "Boyut", bgSz1: "küçük", bgSz2: "orta", bgSz3: "büyük", bgLink: "Kaynak bağlantısı (isteğe bağlı)", bgDel: "Bu taraftaki rozeti sil", bgHintNew: "Bir simge, resim, metin ya da sadece renk seçin.", bgHintHas: "Bağlantı verirseniz rozete dokununca o sayfa açılır.",
+  symUpload: "📷 Resim, çıkartma veya logo ekle", symMan: "🗑 Kitaplıktan sil", symManDone: "✓ Tamam", symManHint: "Kitaplıktan silmek için simgeye dokunun. Fikirlerde kalır.", symAdded: "{n} simge eklendi", symRemoved: "Kitaplıktan silindi", symUpFail: "Resim okunamadı. JPG veya PNG deneyin.",
+  lnHide: "Çizgiyi gizle", lnShow: "Çizgiyi yeniden göster", lnHidden: "Çizgi gizlendi. Yeniden görmek için üstteki 〰 tuşu", lnMode: "Çizgiler", lnModeDef: "gizlenen çizgiler görünmez", lnModeAll: "tüm çizgiler görünür (gizlenenler soluk)", lnModeNone: "tüm çizgiler gizli", w_xthin: "çok ince", w_huge: "geniş" });
+Object.assign(I18N.uk, { bgTitle: "Значок", bgSide: "Який бік?", bgS_t: "згори", bgS_b: "знизу", bgS_l: "ліворуч", bgS_r: "праворуч", bgMine: "Мої символи й зображення", bgQuick: "Готові символи", bgText: "Короткий текст (до 4 знаків)", bgColor: "Колір тла", bgNone: "без кольору", bgSize: "Розмір", bgSz1: "малий", bgSz2: "середній", bgSz3: "великий", bgLink: "Посилання на джерело (необов’язково)", bgDel: "Видалити значок з цього боку", bgHintNew: "Виберіть символ, зображення, текст або лише колір.", bgHintHas: "З посиланням дотик до значка відкриває цю сторінку.",
+  symUpload: "📷 Додати зображення, стікер або логотип", symMan: "🗑 Видалити з бібліотеки", symManDone: "✓ Готово", symManHint: "Торкніться символу, щоб видалити його з бібліотеки. На ідеях він залишиться.", symAdded: "Додано символів: {n}", symRemoved: "Видалено з бібліотеки", symUpFail: "Не вдалося прочитати зображення. Спробуйте JPG або PNG.",
+  lnHide: "Сховати лінію", lnShow: "Показати лінію знову", lnHidden: "Лінію сховано. Щоб побачити: кнопка 〰 угорі", lnMode: "Лінії", lnModeDef: "сховані лінії не видно", lnModeAll: "усі лінії видно (сховані бліді)", lnModeNone: "усі лінії сховано", w_xthin: "дуже тонка", w_huge: "широка" });
+
 boot();
 })();
 </script>
@@ -21712,4 +21903,36 @@ setInterval(()=>{if(!root.classList.contains("nblock")&&licence())bugBtn();else 
   html[dir=rtl] .bdapp .bdside>:not(.next){direction:rtl}
 }
 @keyframes p135Count{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+</style>
+
+<style id="p137-personal">
+.mmn .mmbg{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;width:var(--bz);height:var(--bz);box-sizing:border-box;border-radius:50%;background:var(--bgc,#fff);border:2px solid var(--c);box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:calc(var(--bz) * .56);line-height:1;color:#1d1d1f;overflow:hidden;pointer-events:auto;font-weight:400;font-style:normal}
+.mmn .mmbg.z1{--bz:22px}.mmn .mmbg.z2{--bz:32px}.mmn .mmbg.z3{--bz:48px}
+.mmn .mmbg.p-t{left:50%;top:0;transform:translate(-50%,-62%)}
+.mmn .mmbg.p-b{left:50%;top:100%;transform:translate(-50%,-38%)}
+.mmn .mmbg.p-l{left:0;top:50%;transform:translate(-62%,-50%)}
+.mmn .mmbg.p-r{left:100%;top:50%;transform:translate(-38%,-50%)}
+.mmn .mmbg.im{padding:3px}
+.mmn .mmbg img,.mmn .mmbg img.msym{width:100%;height:100%;object-fit:contain;margin:0;max-width:none;max-height:none;border-radius:inherit}
+.mmn .mmbg .bgt{font-weight:700;white-space:nowrap}
+.mmn .mmbg.tx{width:auto;min-width:var(--bz);padding:0 6px;border-radius:999px}.mmn .mmbg.tx .bgt{font-size:calc(var(--bz) * .42)}
+.mmn .mmbg.dot{background:var(--bgc,var(--c))}
+.mmn .mmbg[data-u]{cursor:pointer}
+.mmbgpop{width:min(380px,calc(100vw - 24px));max-height:min(78vh,640px);overflow-y:auto}
+.mmbgpop .bgbox{direction:ltr;display:grid;grid-template-columns:44px 1fr 44px;grid-template-rows:38px 44px 38px;gap:4px;align-items:center;justify-items:center;margin:4px auto 10px;max-width:260px}
+.mmbgpop .bgbox .bgnode{border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel)}
+.mmbgpop .bgs{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
+.mmbgpop .bgs.has{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent-soft,#fde7dd)}
+.mmbgpop .bgs[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mmbgpop .mmsyms{margin-bottom:8px}
+.mmbgpop .bgup{font-size:13px!important;white-space:nowrap;letter-spacing:-1px}
+.mmbgpop .bgrow{display:flex;align-items:center;gap:8px;margin:8px 0}.mmbgpop .bgrow label{flex:none;font-size:13px;color:var(--muted)}.mmbgpop .bgrow input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.mmbgpop .bgcols{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:6px}
+.mmbgpop .bgcols button{height:28px;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:var(--bg);font-size:13px}
+.mmbgpop .bgcols button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
+.mmbgpop .bgsz{display:flex;gap:6px}.mmbgpop .bgsz button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+.mmbgpop .bgsz button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mmsyms.man button{position:relative;border:1px dashed #d64545!important}
+.mmsyms.man button::after{content:"✕";position:absolute;top:-4px;inset-inline-end:-4px;width:16px;height:16px;border-radius:50%;background:#d64545;color:#fff;font-size:10px;line-height:16px;text-align:center}
+.mmlnbtn[aria-pressed="true"]{background:var(--accent-soft,#fde7dd)}
 </style>
