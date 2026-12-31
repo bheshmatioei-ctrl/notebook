@@ -9076,7 +9076,7 @@ function mmNorm(m) {
       ...(x.collapsed ? { collapsed: true } : {}), ...(x.task ? { task: true } : {}), ...(x.task && x.done ? { done: true } : {}),
       ...(isFinite(x.o) && x.o !== null && x.o !== "" ? { o: +x.o } : {}), ...(x.side === 1 || x.side === -1 ? { side: x.side } : {}), ...(Object.keys(cst).length ? { st: cst } : {}),
       ...(NET_KINDS.includes(x.kind) ? { kind: x.kind } : {}), ...(x.val !== undefined && x.val !== null && x.val !== "" && isFinite(x.val) ? { val: Math.max(-100, Math.min(100, Math.round(+x.val))) } : {}),
-      ...(typeof x.img === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(x.img) ? { img: x.img } : {}),
+      ...(typeof x.img === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(x.img) ? { img: x.img, ...(+x.imgR > 0.02 && +x.imgR < 50 ? { imgR: +(+x.imgR).toFixed(4) } : {}) } : {}),
       ...(() => { const l = x.ln && typeof x.ln === "object" ? x.ln : null; if (!l) return {}; const o = {};
         if (hex(l.c)) o.c = l.c; if (BR_W.includes(+l.w) && +l.w !== 1) o.w = +l.w; if (["dashed", "dotted"].includes(l.ds)) o.ds = l.ds; if (l.ar) o.ar = 1;
         if (String(l.lb || "").trim()) o.lb = String(l.lb).slice(0, 120); if (String(l.note || "").trim()) o.note = String(l.note).slice(0, 20000);
@@ -9211,12 +9211,12 @@ function mmDraw() {
     const kids = mmKids(d, x.id).length, root = x.id === d.root, prog = kids ? mmProgress(d, x.id) : null;
     const mark = prog !== null ? `<i class="pie" style="--p:${prog}" title="${esc(T("mmProgress", { p: num(prog) }))}"></i>` : x.task ? `<b class="ck ${x.done ? "on" : ""}" data-badge="check">${x.done ? "✓" : ""}</b>` : "";
     return `<div class="mmn s-${x.shape} ${root ? "root" : ""} ${MM.sel === x.id ? "sel" : ""} ${MM.connect === x.id ? "conn" : ""} ${dim(x.id) ? "dim" : ""} ${x.done && prog === null ? "done" : ""} ${MM.drop === x.id ? "drop" : ""} ${net && !x.kind && !inRel.has(x.id) && !root ? "nd" : ""} ${x.kind ? "k-" + x.kind : ""} ${simStyle(x) ? "sg" : ""} ${MM.multi && MM.multi.has(x.id) ? "msel" : ""} ${x.img ? "hasimg" : ""}" data-mmn="${x.id}" style="left:${x.x}px;top:${x.y}px;--c:${x.color};${mmStyleCss(x)}${simStyle(x)}">
-      ${mmBgHtml(x)}${x.img ? `<img class="mmimg" data-blob="${esc(x.img)}" src="/_blob/${esc(x.img)}" alt=""${x.st && x.st.w ? ` style="max-width:100%;max-height:${Math.round(x.st.w * 1.25)}px"` : ""}>` : ""}${mark}${x.kind ? `<span class="nk" title="${esc(T("k_" + x.kind))}">${NET_KIC[x.kind]}</span>` : ""}${x.sym.length ? `<span class="syms">${x.sym.map(mmSymHtml).join("")}</span>` : ""}<span class="tx" dir="auto">${esc(x.text || "…")}</span>${x.real ? `<small class="nr" title="${esc(T("netReal"))}">${esc(x.real.v + (x.real.u ? " " + x.real.u : ""))}</small>` : ""}${valHtml(x)}${outHtml(x)}
+      ${mmBgHtml(x)}${x.img ? `<img class="mmimg" data-blob="${esc(x.img)}" src="/_blob/${esc(x.img)}" alt=""${mmImgStyle(x)}>` : ""}${mark}${x.kind ? `<span class="nk" title="${esc(T("k_" + x.kind))}">${NET_KIC[x.kind]}</span>` : ""}${x.sym.length ? `<span class="syms">${x.sym.map(mmSymHtml).join("")}</span>` : ""}<span class="tx" dir="auto">${esc(x.text || "…")}</span>${x.real ? `<small class="nr" title="${esc(T("netReal"))}">${esc(x.real.v + (x.real.u ? " " + x.real.u : ""))}</small>` : ""}${valHtml(x)}${outHtml(x)}
       ${x.links.length || x.note ? `<span class="badges">${x.links.length ? `<b data-badge="links">🔗${x.links.length > 1 ? num(x.links.length) : ""}</b>` : ""}${x.note ? `<b data-badge="note">📝</b>` : ""}</span>` : ""}
       ${x.collapsed && kids ? `<span class="fold" data-badge="fold">+${num(mmDesc(d, x.id).length)}</span>` : ""}</div>`;
   }).join("") + d.rels.filter((r) => !hid.has(r.a) && !hid.has(r.b) && (r.label || (r.lag && r.lag !== "0") || r.why || r.cm?.length || r.links?.length || r.note)).map((r) => `<div class="mmrl k${r.kind === "+" ? "p" : r.kind === "-" ? "n" : "0"} ${MM.rel === r.id ? "sel" : ""} ${dim(r.a) && dim(r.b) ? "dim" : ""}" data-rel="${r.id}" dir="auto"${r.why ? ` title="${esc(r.why)}"` : ""}>${r.lag && r.lag !== "0" ? NET_LAG[r.lag] : ""}${esc(r.label)}${r.cm?.length ? " 💬" + num(r.cm.length) : r.why || r.note ? " 💬" : ""}${r.links?.length ? " 🔗" : ""}</div>`).join("");
   hydrate(box);
-  for (const im of box.querySelectorAll("img.mmimg, img.msym")) if (!im.complete) im.addEventListener("load", () => { clearTimeout(mmDraw.imgT); mmDraw.imgT = setTimeout(() => { if (MM && $("#mmNodes")) mmDraw(); }, 60); }, { once: true });
+  
   MM.size = {};
   for (const el of box.querySelectorAll(".mmn")) MM.size[el.dataset.mmn] = { w: el.offsetWidth, h: el.offsetHeight };
   // automatic layouts place every idea again (not while an idea is being dragged)
@@ -9333,7 +9333,7 @@ function mmPlaceTb() {
   if (MM.sel && MM.d.nodes[MM.sel] && !MM.edit) {
     const x = MM.d.nodes[MM.sel], s = MM.size[x.id] || { w: 100, h: 36 }, kids = mmKids(MM.d, x.id).length, root = x.id === MM.d.root;
     const b = (a, label, inner) => `<button type="button" data-mm="${a}" title="${esc(label)}" aria-label="${esc(label)}">${inner}</button>`;
-    tb.innerHTML = b("child", T("mmChild"), "＋") + (root || !x.parent ? "" : b("sibling", T("mmSibling"), "⇣＋")) + b("edit", T("mmEdit"), "✎") + b("color", T("mmColor"), `<i style="background:${x.color}"></i>`) + b("style", T("mmStyle"), "Aa") + b("symbols", T("mmSymbols"), "★") + b("badge", T("bgTitle"), "◎") + b("task", T("mmTask"), x.task ? "☑" : "☐") + b("netnode", T("netNode"), x.kind ? NET_KIC[x.kind] : "◇") + (MM.sim && MM.sim.res.nodes.has(x.id) ? b("why", T("netWhy2"), "؟") : "") +
+    tb.innerHTML = b("child", T("mmChild"), "＋") + (root || !x.parent ? "" : b("sibling", T("mmSibling"), "⇣＋")) + b("edit", T("mmEdit"), "✎") + b("color", T("mmColor"), `<i style="background:${x.color}"></i>`) + b("style", T("mmStyle"), "Aa") + b("symbols", T("mmSymbols"), "★") + b("badge", T("bgTitle"), "◎") + b("ncm", T("nodeCm"), x.cm && x.cm.length ? "💬" + num(x.cm.length) : "💬") + b("task", T("mmTask"), x.task ? "☑" : "☐") + b("netnode", T("netNode"), x.kind ? NET_KIC[x.kind] : "◇") + (MM.sim && MM.sim.res.nodes.has(x.id) ? b("why", T("netWhy2"), "؟") : "") +
       b("details", T("mmDetails"), "🔗") + b("relate", T("mmRelate"), "↗") + b("aitb", T("aiMenu"), "✨") + (kids ? b("fold", T("mmCollapse"), x.collapsed ? "▸" : "▾") + b("focus", T("mmFocus"), "🎯") : "") + b("more", T("mmMore"), "⋯") + (root ? "" : b("del", T("mmDelete"), "🗑"));
     tb.classList.remove("hide");
     const sx = x.x * v.z + v.x, sy = (x.y - s.h / 2) * v.z + v.y;
@@ -10030,6 +10030,19 @@ async function mmMultiDelete() {
 }
 /* pictures and handwriting inside an idea */
 let mmImgIn = null;
+function mmImgStyle(x) {
+  const r = +x.imgR, w0 = x.st && x.st.w;
+  if (!(r > 0)) return w0 ? ` style="max-width:100%;max-height:${Math.round(w0 * 1.25)}px"` : "";
+  const boxW = w0 ? Math.max(20, w0 - 30) : 212, boxH = w0 ? w0 * 1.25 : 150, w = Math.max(16, Math.round(Math.min(boxW, boxH / r)));
+  return ` style="width:${w}px;height:auto;aspect-ratio:1 / ${r};max-width:100%;max-height:none"`;
+}
+let mmImgRT = 0;
+document.addEventListener("load", (e) => {
+  const im = e.target; if (!im || !im.classList || !im.classList.contains("mmimg") || !MM || !im.naturalWidth) return;
+  const el = im.closest(".mmn"), x = el && MM.d.nodes[el.dataset.mmn]; if (!x) return;
+  const r = +(im.naturalHeight / im.naturalWidth).toFixed(4); if (Math.abs((+x.imgR || 0) - r) < 0.002) return;
+  x.imgR = r; mmSave(); clearTimeout(mmImgRT); mmImgRT = setTimeout(() => { if (MM && $("#mmNodes") && !MM.edit) mmDraw(); }, 60);
+}, true);
 function mmPickImage(id) {
   if (!S.assets) return toast(T("mmNoAssets"), { kind: "err" });
   if (!mmImgIn) { mmImgIn = document.createElement("input"); mmImgIn.type = "file"; mmImgIn.accept = "image/*"; mmImgIn.className = "vhide"; document.body.append(mmImgIn); }
@@ -10744,6 +10757,7 @@ document.addEventListener("click", (e) => {
   if (a === "color") return mmColorPop(b);
   if (a === "symbols") return mmSymPop(b);
   if (a === "badge") return mmBadgePop(b);
+  if (a === "ncm" && x) return mmNodeComments(x);
   if (a === "details") return mmDetails();
   if (a === "netnode") return mmNetNode();
   if (a === "more" && x) return mmMoreMenu(x);
@@ -21292,7 +21306,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r156";
+const NB_RELEASE = "r157";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21420,8 +21434,8 @@ function mmLinesBtn() {
   b.title = T("lnMode") + ": " + T(m === "all" ? "lnModeAll" : m === "none" ? "lnModeNone" : "lnModeDef");
 }
 function mmBgHtml(x) {
-  const g = x && x.bg; if (!g) return "";
-  let h = "";
+  const g = x && x.bg, cm = x && x.cm && x.cm.length ? `<span class="mmcmn" data-ncm="${esc(x.id)}">💬${num(x.cm.length)}</span>` : ""; if (!g) return cm;
+  let h = cm;
   for (const k of MM_BG_SIDES) {
     const b = g[k]; if (!b) continue;
     const im = !!(b.s && b.s.startsWith("img:")), tx = !!(b.s && !im && [...b.s].length > 2 && !/\p{Extended_Pictographic}/u.test(b.s));
@@ -21499,6 +21513,8 @@ function mmBadgePop(anchor, side, id) {
   el.innerHTML = `<button type="button" class="bgx" data-bgx="1" aria-label="${esc(T("close"))}">✕</button>` + html; hydrate(el); el.scrollTop = keep;
   mmBadgePop.ctx = { id: x.id, side, ownText };
 }
+function mmNodeComments(x) { if (!x || !MM) return; return mmRelComments(null, { ln: x, id: x.id, parent: x.parent, text: x.text }); }
+document.addEventListener("click", (e) => { const c = e.target.closest && e.target.closest("#mmNodes .mmcmn[data-ncm]"); if (!c || !MM) return; const x = MM.d.nodes[c.dataset.ncm]; if (!x) return; e.stopPropagation(); e.preventDefault(); mmNodeComments(x); }, true);
 function mmBgClose() { document.getElementById("mmBgSheet")?.remove(); }
 function mmBgSet(fn) {
   const c = mmBadgePop.ctx, y = MM && c && MM.d.nodes[c.id]; if (!y) return mmBgClose();
@@ -21549,6 +21565,7 @@ mmNorm = function (m) {
       }
       if (Object.keys(o).length) n.bg = o;
     }
+    if (Array.isArray(x.cm) && x.cm.length) { const cm = x.cm.filter((c) => c && String(c.t || "").trim()).slice(-200).map((c) => ({ t: String(c.t).slice(0, 4000), at: typeof c.at === "string" ? c.at.slice(0, 30) : "" })); if (cm.length) n.cm = cm; }
   }
   if (Array.isArray(m.rels)) for (const x of m.rels) if (x && x.hid) { const q = r.rels.find((z) => z.id === x.id); if (q) q.hid = 1; }
   if (m.lines === "all" || m.lines === "none") r.lines = m.lines;
@@ -21556,22 +21573,22 @@ mmNorm = function (m) {
 };
 const mmDraw155 = mmDraw;
 mmDraw = function () { const r = mmDraw155.apply(this, arguments); try { mmLinesBtn(); const c = mmBadgePop.ctx; if (document.getElementById("mmBgSheet") && (!MM || !$("#mmStage") || !c || !MM.d.nodes[c.id])) mmBgClose(); } catch {} return r; };
-Object.assign(I18N.fa, { bgTitle: "نشان", bgSide: "کدام طرف خانه؟", bgS_t: "بالا", bgS_b: "پایین", bgS_l: "چپ", bgS_r: "راست", bgMine: "نمادها و عکس‌های من", bgQuick: "نمادهای آماده", bgText: "متن کوتاه (تا ۴ حرف)", bgColor: "رنگ زمینه", bgNone: "بدون رنگ", bgSize: "اندازه", bgSz1: "کوچک", bgSz2: "متوسط", bgSz3: "بزرگ", bgLink: "لینک منبع (اختیاری)", bgDel: "حذف نشانِ این طرف", bgHintNew: "یک نماد، عکس، متن یا فقط یک رنگ انتخاب کنید تا نشان ساخته شود.", bgHintHas: "اگر لینک بدهید، با زدن روی نشان همان صفحه باز می‌شود.",
+Object.assign(I18N.fa, { nodeCm: "یادداشت و کامنت", bgTitle: "نشان", bgSide: "کدام طرف خانه؟", bgS_t: "بالا", bgS_b: "پایین", bgS_l: "چپ", bgS_r: "راست", bgMine: "نمادها و عکس‌های من", bgQuick: "نمادهای آماده", bgText: "متن کوتاه (تا ۴ حرف)", bgColor: "رنگ زمینه", bgNone: "بدون رنگ", bgSize: "اندازه", bgSz1: "کوچک", bgSz2: "متوسط", bgSz3: "بزرگ", bgLink: "لینک منبع (اختیاری)", bgDel: "حذف نشانِ این طرف", bgHintNew: "یک نماد، عکس، متن یا فقط یک رنگ انتخاب کنید تا نشان ساخته شود.", bgHintHas: "اگر لینک بدهید، با زدن روی نشان همان صفحه باز می‌شود.",
   symUpload: "📷 افزودن عکس، استیکر یا آرم", symMan: "🗑 پاک کردن از کتابخانه", symManDone: "✓ تمام", symManHint: "روی هر نماد بزنید تا از کتابخانه پاک شود. روی خانه‌ها می‌ماند.", symAdded: "{n} نماد به کتابخانه اضافه شد", symRemoved: "از کتابخانه پاک شد", symUpFail: "این عکس خوانده نشد. یک عکس دیگر (JPG یا PNG) امتحان کنید.",
   lnHide: "پنهان کردن خط", lnShow: "نمایش دوبارهٔ خط", lnHidden: "خط پنهان شد. برای دیدن دوباره: کلید 〰 بالای نقشه", lnMode: "خطوط", lnModeDef: "خطوطِ پنهان‌شده دیده نمی‌شوند", lnModeAll: "همهٔ خطوط پیدا (پنهان‌ها کم‌رنگ)", lnModeNone: "همهٔ خطوط پنهان", w_xthin: "خیلی نازک", w_huge: "پهن" });
-Object.assign(I18N.de, { bgTitle: "Abzeichen", bgSide: "Welche Seite?", bgS_t: "oben", bgS_b: "unten", bgS_l: "links", bgS_r: "rechts", bgMine: "Meine Symbole und Bilder", bgQuick: "Fertige Symbole", bgText: "Kurzer Text (bis 4 Zeichen)", bgColor: "Hintergrundfarbe", bgNone: "keine Farbe", bgSize: "Größe", bgSz1: "klein", bgSz2: "mittel", bgSz3: "groß", bgLink: "Link zur Quelle (optional)", bgDel: "Abzeichen auf dieser Seite löschen", bgHintNew: "Symbol, Bild, Text oder nur eine Farbe wählen.", bgHintHas: "Mit Link öffnet ein Tipp auf das Abzeichen die Seite.",
+Object.assign(I18N.de, { nodeCm: "Notizen und Kommentare", bgTitle: "Abzeichen", bgSide: "Welche Seite?", bgS_t: "oben", bgS_b: "unten", bgS_l: "links", bgS_r: "rechts", bgMine: "Meine Symbole und Bilder", bgQuick: "Fertige Symbole", bgText: "Kurzer Text (bis 4 Zeichen)", bgColor: "Hintergrundfarbe", bgNone: "keine Farbe", bgSize: "Größe", bgSz1: "klein", bgSz2: "mittel", bgSz3: "groß", bgLink: "Link zur Quelle (optional)", bgDel: "Abzeichen auf dieser Seite löschen", bgHintNew: "Symbol, Bild, Text oder nur eine Farbe wählen.", bgHintHas: "Mit Link öffnet ein Tipp auf das Abzeichen die Seite.",
   symUpload: "📷 Bild, Sticker oder Logo hinzufügen", symMan: "🗑 Aus der Sammlung löschen", symManDone: "✓ Fertig", symManHint: "Symbol antippen, um es aus der Sammlung zu löschen. Auf den Ideen bleibt es.", symAdded: "{n} Symbole hinzugefügt", symRemoved: "Aus der Sammlung gelöscht", symUpFail: "Bild konnte nicht gelesen werden. Bitte JPG oder PNG versuchen.",
   lnHide: "Linie ausblenden", lnShow: "Linie wieder zeigen", lnHidden: "Linie ausgeblendet. Wieder zeigen: Taste 〰 oben", lnMode: "Linien", lnModeDef: "ausgeblendete Linien versteckt", lnModeAll: "alle Linien sichtbar (ausgeblendete blass)", lnModeNone: "alle Linien versteckt", w_xthin: "sehr dünn", w_huge: "breit" });
-Object.assign(I18N.en, { bgTitle: "Badge", bgSide: "Which side?", bgS_t: "top", bgS_b: "bottom", bgS_l: "left", bgS_r: "right", bgMine: "My symbols and pictures", bgQuick: "Ready symbols", bgText: "Short text (up to 4 letters)", bgColor: "Background colour", bgNone: "no colour", bgSize: "Size", bgSz1: "small", bgSz2: "medium", bgSz3: "large", bgLink: "Source link (optional)", bgDel: "Remove the badge on this side", bgHintNew: "Pick a symbol, picture, text or just a colour.", bgHintHas: "With a link, tapping the badge opens that page.",
+Object.assign(I18N.en, { nodeCm: "Notes and comments", bgTitle: "Badge", bgSide: "Which side?", bgS_t: "top", bgS_b: "bottom", bgS_l: "left", bgS_r: "right", bgMine: "My symbols and pictures", bgQuick: "Ready symbols", bgText: "Short text (up to 4 letters)", bgColor: "Background colour", bgNone: "no colour", bgSize: "Size", bgSz1: "small", bgSz2: "medium", bgSz3: "large", bgLink: "Source link (optional)", bgDel: "Remove the badge on this side", bgHintNew: "Pick a symbol, picture, text or just a colour.", bgHintHas: "With a link, tapping the badge opens that page.",
   symUpload: "📷 Add picture, sticker or logo", symMan: "🗑 Remove from library", symManDone: "✓ Done", symManHint: "Tap a symbol to remove it from the library. It stays on your ideas.", symAdded: "{n} symbols added", symRemoved: "Removed from library", symUpFail: "This picture could not be read. Try a JPG or PNG.",
   lnHide: "Hide line", lnShow: "Show line again", lnHidden: "Line hidden. To see it again: the 〰 key at the top", lnMode: "Lines", lnModeDef: "hidden lines are hidden", lnModeAll: "all lines visible (hidden ones faint)", lnModeNone: "all lines hidden", w_xthin: "very thin", w_huge: "wide" });
-Object.assign(I18N.ar, { bgTitle: "شارة", bgSide: "أي جانب؟", bgS_t: "أعلى", bgS_b: "أسفل", bgS_l: "يسار", bgS_r: "يمين", bgMine: "رموزي وصوري", bgQuick: "رموز جاهزة", bgText: "نص قصير (حتى ٤ أحرف)", bgColor: "لون الخلفية", bgNone: "بلا لون", bgSize: "الحجم", bgSz1: "صغير", bgSz2: "متوسط", bgSz3: "كبير", bgLink: "رابط المصدر (اختياري)", bgDel: "حذف الشارة في هذا الجانب", bgHintNew: "اختر رمزاً أو صورة أو نصاً أو لوناً فقط.", bgHintHas: "مع رابط، يفتح النقر على الشارة تلك الصفحة.",
+Object.assign(I18N.ar, { nodeCm: "ملاحظات وتعليقات", bgTitle: "شارة", bgSide: "أي جانب؟", bgS_t: "أعلى", bgS_b: "أسفل", bgS_l: "يسار", bgS_r: "يمين", bgMine: "رموزي وصوري", bgQuick: "رموز جاهزة", bgText: "نص قصير (حتى ٤ أحرف)", bgColor: "لون الخلفية", bgNone: "بلا لون", bgSize: "الحجم", bgSz1: "صغير", bgSz2: "متوسط", bgSz3: "كبير", bgLink: "رابط المصدر (اختياري)", bgDel: "حذف الشارة في هذا الجانب", bgHintNew: "اختر رمزاً أو صورة أو نصاً أو لوناً فقط.", bgHintHas: "مع رابط، يفتح النقر على الشارة تلك الصفحة.",
   symUpload: "📷 إضافة صورة أو ملصق أو شعار", symMan: "🗑 حذف من المكتبة", symManDone: "✓ تم", symManHint: "انقر رمزاً لحذفه من المكتبة. يبقى على الأفكار.", symAdded: "أُضيف {n} رمز", symRemoved: "حُذف من المكتبة", symUpFail: "تعذّرت قراءة الصورة. جرّب JPG أو PNG.",
   lnHide: "إخفاء الخط", lnShow: "إظهار الخط مجدداً", lnHidden: "أُخفي الخط. لإظهاره: زر 〰 في الأعلى", lnMode: "الخطوط", lnModeDef: "الخطوط المخفية لا تظهر", lnModeAll: "كل الخطوط ظاهرة (المخفية باهتة)", lnModeNone: "كل الخطوط مخفية", w_xthin: "رفيع جداً", w_huge: "عريض" });
-Object.assign(I18N.tr, { bgTitle: "Rozet", bgSide: "Hangi taraf?", bgS_t: "üst", bgS_b: "alt", bgS_l: "sol", bgS_r: "sağ", bgMine: "Simgelerim ve resimlerim", bgQuick: "Hazır simgeler", bgText: "Kısa metin (en fazla 4 harf)", bgColor: "Arka plan rengi", bgNone: "renksiz", bgSize: "Boyut", bgSz1: "küçük", bgSz2: "orta", bgSz3: "büyük", bgLink: "Kaynak bağlantısı (isteğe bağlı)", bgDel: "Bu taraftaki rozeti sil", bgHintNew: "Bir simge, resim, metin ya da sadece renk seçin.", bgHintHas: "Bağlantı verirseniz rozete dokununca o sayfa açılır.",
+Object.assign(I18N.tr, { nodeCm: "Notlar ve yorumlar", bgTitle: "Rozet", bgSide: "Hangi taraf?", bgS_t: "üst", bgS_b: "alt", bgS_l: "sol", bgS_r: "sağ", bgMine: "Simgelerim ve resimlerim", bgQuick: "Hazır simgeler", bgText: "Kısa metin (en fazla 4 harf)", bgColor: "Arka plan rengi", bgNone: "renksiz", bgSize: "Boyut", bgSz1: "küçük", bgSz2: "orta", bgSz3: "büyük", bgLink: "Kaynak bağlantısı (isteğe bağlı)", bgDel: "Bu taraftaki rozeti sil", bgHintNew: "Bir simge, resim, metin ya da sadece renk seçin.", bgHintHas: "Bağlantı verirseniz rozete dokununca o sayfa açılır.",
   symUpload: "📷 Resim, çıkartma veya logo ekle", symMan: "🗑 Kitaplıktan sil", symManDone: "✓ Tamam", symManHint: "Kitaplıktan silmek için simgeye dokunun. Fikirlerde kalır.", symAdded: "{n} simge eklendi", symRemoved: "Kitaplıktan silindi", symUpFail: "Resim okunamadı. JPG veya PNG deneyin.",
   lnHide: "Çizgiyi gizle", lnShow: "Çizgiyi yeniden göster", lnHidden: "Çizgi gizlendi. Yeniden görmek için üstteki 〰 tuşu", lnMode: "Çizgiler", lnModeDef: "gizlenen çizgiler görünmez", lnModeAll: "tüm çizgiler görünür (gizlenenler soluk)", lnModeNone: "tüm çizgiler gizli", w_xthin: "çok ince", w_huge: "geniş" });
-Object.assign(I18N.uk, { bgTitle: "Значок", bgSide: "Який бік?", bgS_t: "згори", bgS_b: "знизу", bgS_l: "ліворуч", bgS_r: "праворуч", bgMine: "Мої символи й зображення", bgQuick: "Готові символи", bgText: "Короткий текст (до 4 знаків)", bgColor: "Колір тла", bgNone: "без кольору", bgSize: "Розмір", bgSz1: "малий", bgSz2: "середній", bgSz3: "великий", bgLink: "Посилання на джерело (необов’язково)", bgDel: "Видалити значок з цього боку", bgHintNew: "Виберіть символ, зображення, текст або лише колір.", bgHintHas: "З посиланням дотик до значка відкриває цю сторінку.",
+Object.assign(I18N.uk, { nodeCm: "Нотатки й коментарі", bgTitle: "Значок", bgSide: "Який бік?", bgS_t: "згори", bgS_b: "знизу", bgS_l: "ліворуч", bgS_r: "праворуч", bgMine: "Мої символи й зображення", bgQuick: "Готові символи", bgText: "Короткий текст (до 4 знаків)", bgColor: "Колір тла", bgNone: "без кольору", bgSize: "Розмір", bgSz1: "малий", bgSz2: "середній", bgSz3: "великий", bgLink: "Посилання на джерело (необов’язково)", bgDel: "Видалити значок з цього боку", bgHintNew: "Виберіть символ, зображення, текст або лише колір.", bgHintHas: "З посиланням дотик до значка відкриває цю сторінку.",
   symUpload: "📷 Додати зображення, стікер або логотип", symMan: "🗑 Видалити з бібліотеки", symManDone: "✓ Готово", symManHint: "Торкніться символу, щоб видалити його з бібліотеки. На ідеях він залишиться.", symAdded: "Додано символів: {n}", symRemoved: "Видалено з бібліотеки", symUpFail: "Не вдалося прочитати зображення. Спробуйте JPG або PNG.",
   lnHide: "Сховати лінію", lnShow: "Показати лінію знову", lnHidden: "Лінію сховано. Щоб побачити: кнопка 〰 угорі", lnMode: "Лінії", lnModeDef: "сховані лінії не видно", lnModeAll: "усі лінії видно (сховані бліді)", lnModeNone: "усі лінії сховано", w_xthin: "дуже тонка", w_huge: "широка" });
 
@@ -21953,5 +21970,6 @@ html:not([dir=rtl]) #mmBgSheet{left:auto;right:8px}
 .mmsyms.man button{position:relative;border:1px dashed #d64545!important}
 .mmsyms.man button::after{content:"✕";position:absolute;top:-4px;inset-inline-end:-4px;width:16px;height:16px;border-radius:50%;background:#d64545;color:#fff;font-size:10px;line-height:16px;text-align:center}
 .mmsympop .mmsyms{grid-template-columns:repeat(8,minmax(0,1fr))}.mmsympop .mmsyms button{min-width:0;padding:0}
+.mmn .mmcmn{position:absolute;top:-10px;inset-inline-end:-8px;z-index:4;font-size:11px;line-height:1;padding:3px 6px;border-radius:999px;background:var(--panel);border:1.5px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap}
 .mmlnbtn[aria-pressed="true"]{background:var(--accent-soft,#fde7dd)}
 </style>
