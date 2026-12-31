@@ -3365,7 +3365,9 @@ function popover(anchor, html, cls = "") {
   const again = popEl && popEl.dataset.for === cls; closePop(); if (again) return null;
   const el = document.createElement("div"); el.className = "pop " + cls; el.dataset.for = cls; el.innerHTML = html; el.setAttribute("role", "dialog");
   document.body.append(el);
-  const r = anchor.getBoundingClientRect(), w = el.offsetWidth;
+  let a0 = anchor;
+  if (a0 && (!a0.isConnected || !a0.getBoundingClientRect().width)) { const k = a0.dataset && (a0.dataset.mm || a0.dataset.act || a0.dataset.a); const sel = a0.dataset && a0.dataset.mm ? "data-mm" : a0.dataset && a0.dataset.act ? "data-act" : "data-a"; const f = k && [...document.querySelectorAll(`[${sel}="${CSS.escape(k)}"]`)].find((e) => e.getBoundingClientRect().width > 0); a0 = f || null; }
+  const r = a0 ? a0.getBoundingClientRect() : { left: innerWidth / 2, width: 0, top: Math.round(innerHeight * 0.18), bottom: Math.round(innerHeight * 0.18) }, w = el.offsetWidth;
   el.style.left = Math.min(innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2)) + "px";
   if (r.top > innerHeight * 0.6) { el.style.bottom = (innerHeight - r.top + 10) + "px"; el.style.maxHeight = (r.top - 20) + "px"; }
   else { el.style.top = (r.bottom + 8) + "px"; el.style.maxHeight = (innerHeight - r.bottom - 20) + "px"; }
@@ -21310,7 +21312,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r158";
+const NB_RELEASE = "r159";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -22016,4 +22018,10 @@ html:not([dir=rtl]) #mmBgSheet{left:auto;right:8px}
 <style id="p138-links">
 #content a[href]{color:#2563eb;text-decoration:underline;text-underline-offset:2px;unicode-bidi:isolate;direction:ltr;overflow-wrap:anywhere;cursor:pointer}
 html.dark #content a[href],[data-theme=dark] #content a[href]{color:#7aa7ff}
+</style>
+<style id="p139-menus">
+.pop .mmrow{flex-wrap:wrap;row-gap:6px}
+.pop .mmrow > span:first-child{min-width:0}
+.pop .seg,.pop .stp{flex-wrap:nowrap;max-width:100%}
+.pop .colors.mmcols{flex-wrap:wrap}
 </style>
