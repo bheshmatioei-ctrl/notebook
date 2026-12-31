@@ -2298,6 +2298,7 @@ html.bdltr .bdft b.fa, html.bdltr .kjlead i, html.bdltr .kjc i, html.bdltr .gqco
 .gqdpp i{flex:1;min-width:14px;border-top:2px dashed var(--c);opacity:.7}
 .gqdps{color:var(--c);font-weight:800;font-size:20px;letter-spacing:.5px}.gqdpm{font-weight:600}
 .gqdpe{font-size:15px}.gqdpe b{color:var(--c)}.gqdpf{font-size:13.5px;color:var(--muted)}.gqdpc small{font-size:12.5px;color:var(--muted)}
+.nbM>.bx{margin:auto}
 </style>
 
 <div class="app" id="app">
@@ -21269,7 +21270,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r152";
+const NB_RELEASE = "r154";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21513,7 +21514,7 @@ const LK="babo7-lock",lockCfg=()=>{try{return JSON.parse(get(LK)||"null")}catch{
 const sha=async(x)=>l64(await crypto.subtle.digest("SHA-256",L_ENC.encode(x)));
 const rnd=(n)=>crypto.getRandomValues(new Uint8Array(n));
 const modal=(id,html)=>{document.getElementById(id)?.remove();const t=TX[lang],o=document.createElement("div");o.id=id;o.className="nbM";o.dir=t.dir;o.lang=lang;o.innerHTML=`<div class="bx" role="dialog" aria-modal="true">${html}</div>`;for(const ev of ["keydown","keyup","paste","pointerdown"])o.addEventListener(ev,(e)=>e.stopPropagation());document.body.append(o);return o};
-document.head.append(Object.assign(document.createElement("style"),{textContent:`.nbM{position:fixed;inset:0;z-index:2000002;background:rgba(20,18,16,.55);display:grid;place-items:center;padding:20px;overflow:auto;font:17px/1.7 "SF Arabic","Vazirmatn","Segoe UI",system-ui,Tahoma,sans-serif}
+document.head.append(Object.assign(document.createElement("style"),{textContent:`.nbM{position:fixed;inset:0;z-index:2000002;background:rgba(20,18,16,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;font:17px/1.7 "SF Arabic","Vazirmatn","Segoe UI",system-ui,Tahoma,sans-serif}
 .nbM .bx{background:#fff;color:#2b2622;border-radius:18px;padding:24px;width:min(520px,100%);box-sizing:border-box}.nbM h3{font-size:21px;margin:0 0 8px}.nbM p{margin:0 0 10px}.nbM .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
 .nbM button{font:inherit;font-weight:700;border-radius:12px;padding:12px 16px;cursor:pointer;border:1.5px solid #d8cfc2;background:#fff;color:#2b2622}.nbM button.pri{background:#22307a;border-color:#22307a;color:#fff}.nbM button.go{background:#b3261e;border-color:#b3261e;color:#fff}.nbM button:disabled{opacity:.45;cursor:default}
 .nbM .big{display:flex;align-items:center;gap:12px;width:100%;text-align:start;margin-top:10px}.nbM .big i{font-style:normal;font-size:22px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#eef1fb}
@@ -21660,11 +21661,12 @@ async function bugReport(){
   try{const H=await h2c();shot=await H(document.body,{x:scrollX,y:scrollY,width:innerWidth,height:innerHeight,windowWidth:innerWidth,windowHeight:innerHeight,scale:Math.min(devicePixelRatio||1,1.5),useCORS:true,logging:false,backgroundColor:null,ignoreElements:(el)=>el.id==="nbBug"||el.id==="nbBugW",onclone:fixColors})}catch{}
   wait.remove();if(b)b.style.visibility="";
   const l=licence()||{},info={r:(window.__nb&&__nb.NB_RELEASE)||"",l:lang,s:location.host+location.pathname,sec,ua:navigator.userAgent.slice(0,160),w:innerWidth+"x"+innerHeight};
-  const o=modal("nbBugM",`<h3>🐞 ${esc(t.bug)}</h3><p style="font-size:15px">⚠️ ${esc(t.bugHint)}</p>
-${shot?`<div style="position:relative;border:1px solid #d8cfc2;border-radius:10px;overflow:hidden;touch-action:none"><canvas data-b="cv" style="display:block;width:100%;height:auto;cursor:crosshair"></canvas></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#6a6158;margin:6px 0"><span>✏️ ${esc(t.bugCover)}</span><button type="button" class="lk2" data-b="clear">${esc(t.bugClear)}</button></div>`:""}
+  const o=modal("nbBugM",`<h3 style="display:flex;align-items:center;gap:8px;margin-top:0">🐞 ${esc(t.bug)}<span style="flex:1"></span><button type="button" data-b="no" aria-label="${esc(t.cancel)}" style="min-width:44px;min-height:44px;border-radius:50%;border:1px solid #d8cfc2;background:#fff;font-size:20px;line-height:1;cursor:pointer">✕</button></h3><p style="font-size:15px">⚠️ ${esc(t.bugHint)}</p>
+${shot?`<div style="position:relative;border:1px solid #d8cfc2;border-radius:10px;overflow:hidden;touch-action:none"><canvas data-b="cv" style="display:block;max-width:100%;max-height:40vh;width:auto;height:auto;margin:0 auto;cursor:crosshair"></canvas></div><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#6a6158;margin:6px 0"><span>✏️ ${esc(t.bugCover)}</span><button type="button" class="lk2" data-b="clear">${esc(t.bugClear)}</button></div>`:""}
 <textarea data-b="note" rows="3" placeholder="${esc(t.bugNote)}" style="width:100%;box-sizing:border-box;font:16px/1.5 system-ui,sans-serif;padding:10px;border:1.5px solid #8b97bd;border-radius:10px;resize:vertical;background:#fff;color:#2b2622"></textarea>
 <div style="font-size:12px;color:#7a7066;margin-top:6px" dir="ltr">${esc(info.r)} · ${esc(info.l)} · ${esc(info.sec)} · ${esc(info.w)}</div>
 <div class="m2" role="status"></div><div class="row"><button type="button" class="pri" data-b="send">${esc(t.bugSend)}</button><button type="button" data-b="no">${esc(t.cancel)}</button></div>`);
+  o.addEventListener("click",(e)=>{if(e.target===o)o.remove()});o.addEventListener("keydown",(e)=>{if(e.key==="Escape")o.remove()});
   const cv=o.querySelector("[data-b=cv]"),rects=[];let cx=null;
   const paint=()=>{if(!cv)return;cx.drawImage(shot,0,0);cx.fillStyle="#000";for(const r of rects)cx.fillRect(r.x-r.s/2,r.y-r.s/2,r.s,r.s)};
   if(cv){cv.width=shot.width;cv.height=shot.height;cx=cv.getContext("2d");paint();let down=false;
@@ -21691,3 +21693,23 @@ window.__babo7.bug=bugReport;
 setInterval(()=>{if(!root.classList.contains("nblock")&&licence())bugBtn();else document.getElementById("nbBug")?.remove()},1500);
 })();
 </script>
+
+<style id="p135-next-beside">
+@media (min-width:1000px){
+  .bdapp .bdside{direction:ltr;top:12px!important;bottom:12px!important;transform:none!important;width:min(400px,calc(50% - 184px));
+    display:grid!important;grid-template-columns:minmax(0,1fr) 84px;grid-template-rows:minmax(0,1fr) auto minmax(0,max-content) minmax(0,1fr);
+    column-gap:10px;row-gap:10px;overflow:visible!important;justify-content:stretch;align-items:stretch;pointer-events:none!important}
+  .bdapp .bdside:empty{display:none!important}
+  .bdapp .bdside.on>*{pointer-events:auto}
+  .bdapp .bdside>*{grid-column:1;grid-row:3;min-width:0}
+  .bdapp .bdside>.bdpause{grid-row:2;margin:0}
+  .bdapp .bdside>.bdres{flex-wrap:nowrap!important;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .bdapp .bdside>.bdbtn.next{grid-column:2;grid-row:3;width:auto!important;min-width:0;min-height:120px!important;height:auto;padding:10px 4px;
+    border-radius:16px;font-size:19px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.3}
+  .bdapp .bdside>.bdres>*{flex-shrink:0;max-width:100%}
+  .bdapp .bdside>.bdbtn.next span{white-space:normal}
+  .bdapp .bdside>.bdbtn.next.auto i{inset:auto 0 0 0;width:auto;height:100%;transform-origin:bottom;animation-name:p135Count}
+  html[dir=rtl] .bdapp .bdside>:not(.next){direction:rtl}
+}
+@keyframes p135Count{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+</style>
