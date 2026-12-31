@@ -9244,6 +9244,7 @@ function mmDraw() {
   }
   if (frl) box.insertAdjacentHTML("beforeend", frl);
   if (MM.sel && d.nodes[MM.sel] && !MM.ro && !MM.multi && !MM.edit && MM.size[MM.sel] && !hid.has(MM.sel)) { const q = d.nodes[MM.sel], z = MM.size[MM.sel]; box.insertAdjacentHTML("beforeend", `<div class="mmrsz" data-rsz="${q.id}" title="${esc(T("inspW"))}" style="left:${q.x + z.w / 2}px;top:${q.y + z.h / 2}px"></div>`); }
+  const mmR = mmRects(d, hid);
   for (const x of Object.values(d.nodes)) {
     if (!x.parent || hid.has(x.id)) continue;
     const p = d.nodes[x.parent], ps = MM.size[p.id], cs = MM.size[x.id]; if (!ps || !cs) continue;
@@ -9253,13 +9254,15 @@ function mmDraw() {
     if (L === "down") { const sy = p.y + ps.h / 2, ey = x.y - cs.h / 2, my = (sy + ey) / 2; path = `M${p.x} ${sy} V${my} H${x.x} V${ey}`; }
     else if (L === "list") { const ix = rtl ? p.x + ps.w / 2 - 14 : p.x - ps.w / 2 + 14, ex = rtl ? x.x + cs.w / 2 : x.x - cs.w / 2; path = `M${ix} ${p.y + ps.h / 2} V${x.y} H${ex}`; }
     else if (L === "radial") { path = `M${p.x} ${p.y} L${x.x} ${x.y}`; }
-    else if (Math.abs(x.y - p.y) > Math.abs(x.x - p.x) * 1.3 + 20) { const sg = x.y > p.y ? 1 : -1, sy = p.y + sg * ps.h / 2, ey = x.y - sg * cs.h / 2, my = (sy + ey) / 2; path = `M${p.x} ${sy} C${p.x} ${my} ${x.x} ${my} ${x.x} ${ey}`; }
+    else if (Math.abs(x.y - p.y) > Math.abs(x.x - p.x) * 1.3 + 20 && x.shape !== "line" && p.shape !== "line") { const sg = x.y > p.y ? 1 : -1, sy = p.y + sg * ps.h / 2, ey = x.y - sg * cs.h / 2, my = (sy + ey) / 2; path = `M${p.x} ${sy} C${p.x} ${my} ${x.x} ${my} ${x.x} ${ey}`; }
     else { const side = x.x >= p.x ? 1 : -1, sx = p.x + side * ps.w / 2, sy = p.y, ex = x.x - side * cs.w / 2, ey = x.y + (x.shape === "line" ? cs.h / 2 : 0), dx = Math.max(30, Math.abs(ex - sx)) / 2; path = `M${sx} ${sy} C${sx + side * dx} ${sy} ${ex - side * dx} ${ey} ${ex} ${ey}`; }
     if (path.includes(" C")) {
       const n = path.slice(1).replace(" C", " ").split(" ").map(Number);
       if (n.length === 8 && n.every(isFinite)) {
+        const av = !x.bv && L !== "down" && L !== "list" ? mmAvoid(n, p.id, x.id, mmR) : { x: 0, y: 0 };
+        if (av.x || av.y) { n[2] += av.x; n[3] += av.y; n[4] += av.x; n[5] += av.y; path = `M${n[0]} ${n[1]} C${n[2]} ${n[3]} ${n[4]} ${n[5]} ${n[6]} ${n[7]}`; }
         if (x.bv) { n[2] += x.bv.x; n[3] += x.bv.y; n[4] += x.bv.x; n[5] += x.bv.y; path = `M${n[0]} ${n[1]} C${n[2]} ${n[3]} ${n[4]} ${n[5]} ${n[6]} ${n[7]}`; }
-        if ((MM.sel === x.id || MM.br === x.id) && !MM.ro && !MM.multi) { const bx = (n[0] + 3 * n[2] + 3 * n[4] + n[6]) / 8, by = (n[1] + 3 * n[3] + 3 * n[5] + n[7]) / 8; bvHandle = { id: x.id, x: bx, y: by, color: x.color, base: [bx - 0.75 * (x.bv?.x || 0), by - 0.75 * (x.bv?.y || 0)] }; }
+        if ((MM.sel === x.id || MM.br === x.id) && !MM.ro && !MM.multi) { const bx = (n[0] + 3 * n[2] + 3 * n[4] + n[6]) / 8, by = (n[1] + 3 * n[3] + 3 * n[5] + n[7]) / 8; bvHandle = { id: x.id, x: bx, y: by, color: x.color, base: [bx - 0.75 * ((x.bv?.x || 0) + av.x), by - 0.75 * ((x.bv?.y || 0) + av.y)] }; }
       }
     }
     { const ln = x.ln || {}, bc = ln.c || x.color, bw = sw * (ln.w || 1), bon = MM.br === x.id, dash = ln.ds === "dashed" ? `stroke-dasharray="${bw * 3} ${bw * 2.2}"` : ln.ds === "dotted" ? `stroke-dasharray="0.1 ${bw * 2.4}"` : "";
@@ -21312,7 +21315,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r159";
+const NB_RELEASE = "r160";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21632,6 +21635,36 @@ document.addEventListener("input", (e) => { if (!(e.target.closest && e.target.c
 document.addEventListener("pointerdown", (e) => { const c = e.target.closest && e.target.closest("#content"); if (!c || c.dataset.qcl === S.activeId) return; c.dataset.qcl = S.activeId; if (c.isContentEditable && qcLinkify(c)) onContentInput(); }, true);
 /* a link in a page never jumps away by itself: the tap shows Open / Copy */
 document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("#content a[href]"); if (a) e.preventDefault(); }, true);
+
+
+/* ---- r160: lines go around other ideas ---- */
+function mmRects(d, hid) {
+  const R = [];
+  for (const q of Object.values(d.nodes)) { if (hid.has(q.id)) continue; const z = MM.size[q.id]; if (!z) continue; R.push({ id: q.id, l: q.x - z.w / 2 - 6, r: q.x + z.w / 2 + 6, t: q.y - z.h / 2 - 4, b: q.y + z.h / 2 + 4 }); }
+  return R;
+}
+function mmAvoidHits(n, ox, oy, R, pid, cid) {
+  let h = 0;
+  for (let i = 1; i < 28; i++) {
+    const t = i / 28, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+    const X = a * n[0] + b * (n[2] + ox) + c * (n[4] + ox) + e * n[6], Y = a * n[1] + b * (n[3] + oy) + c * (n[5] + oy) + e * n[7];
+    for (const r of R) { if (r.id === pid || r.id === cid) continue; if (X > r.l && X < r.r && Y > r.t && Y < r.b) { h++; break; } }
+  }
+  return h;
+}
+/** The smallest sideways bend (control points moved together) that keeps a line off other ideas' boxes. */
+function mmAvoid(n, pid, cid, R) {
+  const z0 = { x: 0, y: 0 }; if (!R || R.length > 400) return z0;
+  const h0 = mmAvoidHits(n, 0, 0, R, pid, cid); if (!h0) return z0;
+  const dx = n[6] - n[0], dy = n[7] - n[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  let best = { x: 0, y: 0, h: h0, o: 0 };
+  for (const o of [45, -45, 90, -90, 140, -140, 200, -200, 270, -270, 350, -350, 450, -450]) {
+    const ox = nx * o, oy = ny * o, h = mmAvoidHits(n, ox, oy, R, pid, cid);
+    if (h < best.h) best = { x: ox, y: oy, h, o };
+    if (!h) break;
+  }
+  return { x: Math.round(best.x), y: Math.round(best.y) };
+}
 
 boot();
 })();
