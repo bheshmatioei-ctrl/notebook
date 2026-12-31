@@ -21292,7 +21292,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "r155";
+const NB_RELEASE = "r156";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
@@ -21470,9 +21470,9 @@ function mmSymUpload() {
     inp.click();
   });
 }
-/** ◎ badges: a small sign on any of the four sides of an idea. */
-function mmBadgePop(anchor, side) {
-  const x = MM && MM.d.nodes[MM.sel]; if (!x || MM.ro) return;
+/** ◎ badges: a small sign on any of the four sides of an idea. Shown in a side panel that stays open and scrolls. */
+function mmBadgePop(anchor, side, id) {
+  const x = MM && MM.d.nodes[id || MM.sel]; if (!x || MM.ro) return mmBgClose();
   side = side || mmBadgePop.side || "t"; mmBadgePop.side = side;
   const g = x.bg || {}, cur = g[side] || {}, mine = mySymbols();
   const sb = (k, ic) => `<button type="button" class="bgs${g[k] ? " has" : ""}" data-bgside="${k}" aria-pressed="${k === side}" title="${esc(T("bgS_" + k))}">${ic}</button>`;
@@ -21482,33 +21482,46 @@ function mmBadgePop(anchor, side) {
     <div class="bgpick"><span class="pl">${esc(T("bgSide"))}</span><div class="bgbox"><i></i>${sb("t", "▲")}<i></i>${sb("l", "◀")}<span class="bgnode">${esc((x.text || "").slice(0, 14) || "…")}</span>${sb("r", "▶")}<i></i>${sb("b", "▼")}<i></i></div></div>
     <span class="pl">${esc(T("bgMine"))}</span><div class="mmsyms">${mine.map(cell).join("")}<button type="button" class="bgup" data-bgup="1" title="${esc(T("symUpload"))}">📷＋</button></div>
     <span class="pl">${esc(T("bgQuick"))}</span><div class="mmsyms">${MM_BG_EMO.map(cell).join("")}</div>
-    <div class="bgrow"><label>${esc(T("bgText"))}</label><input data-bgtxt maxlength="8" dir="auto" value="${esc(ownText)}"></div>
+    <span class="pl">${esc(T("bgText"))}</span><div class="bgrow"><input data-bgtxt maxlength="8" dir="auto" value="${esc(ownText)}"><button type="button" class="btn" data-bgok="txt">✓</button></div>
     <span class="pl">${esc(T("bgColor"))}</span><div class="bgcols"><button type="button" data-bgc="" aria-pressed="${!cur.c}" title="${esc(T("bgNone"))}">∅</button>${MM_BG_COLS.map((c) => `<button type="button" data-bgc="${c}" style="background:${c}" aria-pressed="${cur.c === c}"></button>`).join("")}</div>
-    <div class="bgrow"><label>${esc(T("bgSize"))}</label><span class="bgsz">${[1, 2, 3].map((z) => `<button type="button" data-bgz="${z}" aria-pressed="${(cur.z || 2) === z}">${esc(T(["bgSz1", "bgSz2", "bgSz3"][z - 1]))}</button>`).join("")}</span></div>
-    <div class="bgrow"><label>${esc(T("bgLink"))}</label><input data-bglink dir="ltr" inputmode="url" placeholder="https://…" value="${esc(cur.u || "")}"></div>
+    <span class="pl">${esc(T("bgSize"))}</span><div class="bgsz">${[1, 2, 3].map((z) => `<button type="button" data-bgz="${z}" aria-pressed="${(cur.z || 2) === z}">${esc(T(["bgSz1", "bgSz2", "bgSz3"][z - 1]))}</button>`).join("")}</div>
+    <span class="pl">${esc(T("bgLink"))}</span><div class="bgrow"><input data-bglink dir="ltr" inputmode="url" placeholder="https://…" value="${esc(cur.u || "")}"><button type="button" class="btn" data-bgok="link">✓</button></div>
     <p class="msg">${esc(T(g[side] ? "bgHintHas" : "bgHintNew"))}</p>
     ${g[side] ? `<button type="button" class="btn" data-bgdel="1" style="width:100%;margin-top:6px">🗑 ${esc(T("bgDel"))}</button>` : ""}`;
-  closePop(); const el = popover(anchor, html, "mmpop mmbgpop"); if (!el) return; hydrate(el);
-  const again = (sd) => mmBadgePop($('#mmStage [data-mm="badge"]') || anchor, sd || side);
-  const set = (fn) => {
-    const y = MM && MM.d.nodes[x.id]; if (!y) return; mmPush();
-    y.bg = y.bg || {}; const b = (y.bg[side] = y.bg[side] || {}); fn(b);
-    for (const k of Object.keys(b)) if (b[k] === undefined || b[k] === "") delete b[k];
-    if (!b.s && !b.c) delete y.bg[side]; if (!Object.keys(y.bg).length) delete y.bg;
-    mmSave(); mmDraw(); again();
-  };
-  el.addEventListener("click", (e) => {
-    const sd = e.target.closest("[data-bgside]"); if (sd) return again(sd.dataset.bgside);
-    const sy = e.target.closest("[data-bgsym]"); if (sy) return set((b) => { b.s = b.s === sy.dataset.bgsym ? undefined : sy.dataset.bgsym; });
-    if (e.target.closest("[data-bgup]")) { closePop(); return mmSymUpload().then((l) => { if (l && l.length) set((b) => { b.s = l[0]; }); else again(); }); }
-    const c = e.target.closest("[data-bgc]"); if (c) return set((b) => { b.c = c.dataset.bgc || undefined; });
-    const z = e.target.closest("[data-bgz]"); if (z) return set((b) => { b.z = +z.dataset.bgz === 2 ? undefined : +z.dataset.bgz; if (!b.s && !b.c) b.c = "#ffffff"; });
-    if (e.target.closest("[data-bgdel]")) { const y = MM.d.nodes[x.id]; if (y && y.bg) { mmPush(); delete y.bg[side]; if (!Object.keys(y.bg).length) delete y.bg; mmSave(); mmDraw(); } return again(); }
-  });
-  el.addEventListener("change", (e) => {
-    if (e.target.matches("[data-bgtxt]")) { const v = [...e.target.value.trim()].slice(0, 4).join(""); return set((b) => { b.s = v || (b.s && b.s === ownText ? undefined : b.s); }); }
-    if (e.target.matches("[data-bglink]")) { const v = e.target.value.trim().slice(0, 2000); return set((b) => { b.u = v || undefined; if (v && !b.s && !b.c) b.s = "🔗"; }); }
-  });
+  closePop();
+  let el = document.getElementById("mmBgSheet"); const keep = el ? el.scrollTop : 0;
+  if (!el) {
+    el = document.createElement("div"); el.id = "mmBgSheet"; el.className = "pop mmbgpop"; el.setAttribute("role", "dialog"); document.body.append(el);
+    el.addEventListener("click", mmBgClick); el.addEventListener("change", mmBgChange);
+    el.addEventListener("keydown", (e) => { if (e.key === "Escape") mmBgClose(); if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); e.target.blur(); } });
+  }
+  const st = $("#mmStage"); el.style.top = Math.max(8, (st ? st.getBoundingClientRect().top : 60) + 8) + "px";
+  el.innerHTML = `<button type="button" class="bgx" data-bgx="1" aria-label="${esc(T("close"))}">✕</button>` + html; hydrate(el); el.scrollTop = keep;
+  mmBadgePop.ctx = { id: x.id, side, ownText };
+}
+function mmBgClose() { document.getElementById("mmBgSheet")?.remove(); }
+function mmBgSet(fn) {
+  const c = mmBadgePop.ctx, y = MM && c && MM.d.nodes[c.id]; if (!y) return mmBgClose();
+  mmPush(); y.bg = y.bg || {}; const b = (y.bg[c.side] = y.bg[c.side] || {}); fn(b);
+  for (const k of Object.keys(b)) if (b[k] === undefined || b[k] === "") delete b[k];
+  if (!b.s && !b.c) delete y.bg[c.side]; if (!Object.keys(y.bg).length) delete y.bg;
+  mmSave(); mmDraw(); mmBadgePop(null, c.side, c.id);
+}
+function mmBgClick(e) {
+  const c = mmBadgePop.ctx; if (!c) return;
+  if (e.target.closest("[data-bgx]")) return mmBgClose();
+  const sd = e.target.closest("[data-bgside]"); if (sd) return mmBadgePop(null, sd.dataset.bgside, c.id);
+  const sy = e.target.closest("[data-bgsym]"); if (sy) return mmBgSet((b) => { b.s = b.s === sy.dataset.bgsym ? undefined : sy.dataset.bgsym; });
+  if (e.target.closest("[data-bgup]")) return mmSymUpload().then((l) => { if (l && l.length) mmBgSet((b) => { b.s = l[0]; }); else mmBadgePop(null, c.side, c.id); });
+  const k = e.target.closest("[data-bgc]"); if (k) return mmBgSet((b) => { b.c = k.dataset.bgc || undefined; });
+  const z = e.target.closest("[data-bgz]"); if (z) return mmBgSet((b) => { b.z = +z.dataset.bgz === 2 ? undefined : +z.dataset.bgz; if (!b.s && !b.c) b.c = "#ffffff"; });
+  const ok = e.target.closest("[data-bgok]"); if (ok) { const i = e.currentTarget.querySelector(ok.dataset.bgok === "txt" ? "[data-bgtxt]" : "[data-bglink]"); if (i) mmBgChange({ target: i }); return; }
+  if (e.target.closest("[data-bgdel]")) { const y = MM && MM.d.nodes[c.id]; if (y && y.bg) { mmPush(); delete y.bg[c.side]; if (!Object.keys(y.bg).length) delete y.bg; mmSave(); mmDraw(); } return mmBadgePop(null, c.side, c.id); }
+}
+function mmBgChange(e) {
+  const c = mmBadgePop.ctx; if (!c || !e.target || !e.target.matches) return;
+  if (e.target.matches("[data-bgtxt]")) { const v = [...e.target.value.trim()].slice(0, 4).join(""); return mmBgSet((b) => { b.s = v || (b.s && b.s === c.ownText ? undefined : b.s); }); }
+  if (e.target.matches("[data-bglink]")) { const v = e.target.value.trim().slice(0, 2000); return mmBgSet((b) => { b.u = v || undefined; if (v && !b.s && !b.c) b.s = "🔗"; }); }
 }
 document.addEventListener("click", (e) => {
   const g = e.target.closest && e.target.closest("#mmNodes .mmbg[data-u]"); if (!g) return;
@@ -21542,7 +21555,7 @@ mmNorm = function (m) {
   return r;
 };
 const mmDraw155 = mmDraw;
-mmDraw = function () { const r = mmDraw155.apply(this, arguments); try { mmLinesBtn(); } catch {} return r; };
+mmDraw = function () { const r = mmDraw155.apply(this, arguments); try { mmLinesBtn(); const c = mmBadgePop.ctx; if (document.getElementById("mmBgSheet") && (!MM || !$("#mmStage") || !c || !MM.d.nodes[c.id])) mmBgClose(); } catch {} return r; };
 Object.assign(I18N.fa, { bgTitle: "نشان", bgSide: "کدام طرف خانه؟", bgS_t: "بالا", bgS_b: "پایین", bgS_l: "چپ", bgS_r: "راست", bgMine: "نمادها و عکس‌های من", bgQuick: "نمادهای آماده", bgText: "متن کوتاه (تا ۴ حرف)", bgColor: "رنگ زمینه", bgNone: "بدون رنگ", bgSize: "اندازه", bgSz1: "کوچک", bgSz2: "متوسط", bgSz3: "بزرگ", bgLink: "لینک منبع (اختیاری)", bgDel: "حذف نشانِ این طرف", bgHintNew: "یک نماد، عکس، متن یا فقط یک رنگ انتخاب کنید تا نشان ساخته شود.", bgHintHas: "اگر لینک بدهید، با زدن روی نشان همان صفحه باز می‌شود.",
   symUpload: "📷 افزودن عکس، استیکر یا آرم", symMan: "🗑 پاک کردن از کتابخانه", symManDone: "✓ تمام", symManHint: "روی هر نماد بزنید تا از کتابخانه پاک شود. روی خانه‌ها می‌ماند.", symAdded: "{n} نماد به کتابخانه اضافه شد", symRemoved: "از کتابخانه پاک شد", symUpFail: "این عکس خوانده نشد. یک عکس دیگر (JPG یا PNG) امتحان کنید.",
   lnHide: "پنهان کردن خط", lnShow: "نمایش دوبارهٔ خط", lnHidden: "خط پنهان شد. برای دیدن دوباره: کلید 〰 بالای نقشه", lnMode: "خطوط", lnModeDef: "خطوطِ پنهان‌شده دیده نمی‌شوند", lnModeAll: "همهٔ خطوط پیدا (پنهان‌ها کم‌رنگ)", lnModeNone: "همهٔ خطوط پنهان", w_xthin: "خیلی نازک", w_huge: "پهن" });
@@ -21918,7 +21931,12 @@ setInterval(()=>{if(!root.classList.contains("nblock")&&licence())bugBtn();else 
 .mmn .mmbg.tx{width:auto;min-width:var(--bz);padding:0 6px;border-radius:999px}.mmn .mmbg.tx .bgt{font-size:calc(var(--bz) * .42)}
 .mmn .mmbg.dot{background:var(--bgc,var(--c))}
 .mmn .mmbg[data-u]{cursor:pointer}
-.mmbgpop{width:min(380px,calc(100vw - 24px));max-height:min(78vh,640px);overflow-y:auto}
+#mmBgSheet{position:fixed;inset-inline-end:8px;left:auto;bottom:8px;width:min(360px,calc(100vw - 16px));max-height:none;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:61;padding-top:16px;box-sizing:border-box}
+html[dir=rtl] #mmBgSheet{right:auto;left:8px}
+html:not([dir=rtl]) #mmBgSheet{left:auto;right:8px}
+#mmBgSheet .bgx{position:absolute;top:8px;inset-inline-end:8px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer;color:var(--ink)}
+#mmBgSheet h4{margin-top:4px;padding-inline-end:44px}
+.mmbgpop .mmsyms{grid-template-columns:repeat(8,minmax(0,1fr))!important}.mmbgpop .mmsyms button{min-width:0;padding:0;width:100%}
 .mmbgpop .bgbox{direction:ltr;display:grid;grid-template-columns:44px 1fr 44px;grid-template-rows:38px 44px 38px;gap:4px;align-items:center;justify-items:center;margin:4px auto 10px;max-width:260px}
 .mmbgpop .bgbox .bgnode{border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--panel)}
 .mmbgpop .bgs{width:40px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
@@ -21926,13 +21944,14 @@ setInterval(()=>{if(!root.classList.contains("nblock")&&licence())bugBtn();else 
 .mmbgpop .bgs[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mmbgpop .mmsyms{margin-bottom:8px}
 .mmbgpop .bgup{font-size:13px!important;white-space:nowrap;letter-spacing:-1px}
-.mmbgpop .bgrow{display:flex;align-items:center;gap:8px;margin:8px 0}.mmbgpop .bgrow label{flex:none;font-size:13px;color:var(--muted)}.mmbgpop .bgrow input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.mmbgpop .bgcols{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-bottom:6px}
-.mmbgpop .bgcols button{height:28px;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:var(--bg);font-size:13px}
+.mmbgpop .bgrow{display:flex;align-items:center;gap:8px;margin:4px 0 10px}.mmbgpop .bgrow label{flex:none;font-size:13px;color:var(--muted)}.mmbgpop .bgrow input{flex:1;min-width:0;font-size:16px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.mmbgpop .bgcols{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.mmbgpop .bgcols button{height:auto;aspect-ratio:1;min-width:0;padding:0;border-radius:50%;border:1px solid var(--line);cursor:pointer;background:var(--bg);font-size:13px}
 .mmbgpop .bgcols button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px}
-.mmbgpop .bgsz{display:flex;gap:6px}.mmbgpop .bgsz button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
+.mmbgpop .bgsz{display:flex;gap:6px;margin:4px 0 10px}.mmbgpop .bgsz button{padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:inherit;font-size:13px;color:var(--ink)}
 .mmbgpop .bgsz button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mmsyms.man button{position:relative;border:1px dashed #d64545!important}
 .mmsyms.man button::after{content:"✕";position:absolute;top:-4px;inset-inline-end:-4px;width:16px;height:16px;border-radius:50%;background:#d64545;color:#fff;font-size:10px;line-height:16px;text-align:center}
+.mmsympop .mmsyms{grid-template-columns:repeat(8,minmax(0,1fr))}.mmsympop .mmsyms button{min-width:0;padding:0}
 .mmlnbtn[aria-pressed="true"]{background:var(--accent-soft,#fde7dd)}
 </style>
