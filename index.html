@@ -1,8 +1,8 @@
 <!doctype html>
 <meta charset="utf-8">
 <script>try{var nbl=localStorage.getItem("babak-lang"),nbv={"ar": "478aa84fb6", "tr": "45015e7932", "uk": "0ea326b066", "en": "b57a58054c", "de": "0317d399ff"};if(nbv[nbl])document.write('<script src="lang-'+nbl+'.js?v='+nbv[nbl]+'"><\/script>')}catch(e){}</script>
-<script>(function(){var v={"fa":"1852ca25a5","en":"13f4818fb4","de":"6918f70ef7","ar":"df789fb0b4","tr":"4af0d21b21","uk":"a4c4eab586"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
-<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=1852ca25a5"><\/script>')}</script>
+<script>(function(){var v={"fa":"eaf7bcfb17","en":"c67cc56ad6","de":"6384c7ccef","ar":"f8b96f4493","tr":"1d7b26f45e","uk":"f2c28ba6be"},l="fa";try{l=localStorage.getItem("babak-lang")||"fa"}catch(e){}if(!v[l])l="fa";window.__BD_LANG=l;document.write('<script src="bd-'+l+'.js?v='+v[l]+'"><\/script>')})()</script>
+<script>if(!window.__BD&&window.__BD_LANG!=="fa"){window.__BD_LANG="fa";window.__BDUI=null;document.write('<script src="bd-fa.js?v=eaf7bcfb17"><\/script>')}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>دفترچه شخصی بابک</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -20006,6 +20006,16 @@ kjExtraHtml = function (it) {
   if (KJ_CMP[it.door]) h += `<span class="ln grnote cmp">${KJ_CMP[it.door]}</span>`;
   return `<span class="bdextra kjx">${h}</span>`;
 };
+/* r163: the answer panel of a connector also shows up to three more sentences with the same word */
+const kjExtra163 = kjExtraHtml;
+kjExtraHtml = function (it) {
+  const html = kjExtra163(it), w = String(it.konj || it.w).toLowerCase();
+  const more = BD_KJ.filter((r) => r[0] === "G" && r[1] !== "dual" && r[3].toLowerCase() === w && r[2] !== it.w).slice(0, 3);
+  if (!more.length) return html;
+  const add = `<span style="display:block;margin:10px 0"><b dir="ltr" style="display:block">Beispiele</b>` + more.map((r) => `<span dir="ltr" style="display:block;text-align:left;margin-top:8px;color:var(--ink)">${esc(r[2]).replace("___", `<b class="fwfill">${esc(r[3])}</b>`)}</span>${r[5] === r[2].replace("___", r[3]) ? "" : `<span class="kjfa" dir="auto" style="display:block">${esc(r[5])}</span>`}`).join("") + "</span>";
+  const at = it.k === "kjgap" ? -1 : html.indexOf('<span class="ln grnote">'); // examples come before the rules
+  return at > 0 ? html.slice(0, at) + add + html.slice(at) : html.replace(/<\/span>$/, add + "</span>");
+};
 const KJ_SORT = { 0: ["Konjunktion · Position 0", "فعل همان Position 2 می‌ماند"], 1: ["Konjunktionaladverb · Position 1", "فعل فوراً بعدش، فاعل بعد از فعل"], E: ["Nebensatz · Verb am Ende", "فعل صرف‌شده آخر جمله"], N: ["nie am Satzanfang", "بعد از فعل؛ هیچ‌وقت اول جمله"] };
 const KJ_VPOS = [["p2", "Verb · Position 2", "فعل در جایگاه دوم"], ["end", "Verb am Ende", "فعل آخر جمله"], ["p1", "Verb · Position 1", "فعل اولِ جمله"]];
 const kjBtn2 = (v, de, fa) => `<button type="button" class="bdopt kj2" data-ans="${esc(v)}"><b dir="ltr">${esc(de)}</b><small>${esc(fa)}</small></button>`;
@@ -21315,7 +21325,7 @@ bdCardHtml = function (c) {
   return h.replace(/(<button type="button" class="bdopt wzo" data-wzm="(\d+)"><b>[^<]*<\/b>)(<small>[^<]*<\/small>)?/g, (m, a, j) => { const o = c.wzopts[+j], cx = o && o.ctx ? String(o.ctx) : ""; return a + (cx ? `<small>${esc(cx)}</small>` : ""); });
 };
 /* ---- r138: release check — the device notices a newer release on the site, whatever its caches hold ---- */
-const NB_RELEASE = "162";
+const NB_RELEASE = "163";
 Object.assign(I18N.fa, { nbNew: "نسخهٔ تازه {r} آماده است", nbSiteTest: "سایت آزمایشی" });
 Object.assign(I18N.de, { nbNew: "Neue Version {r} ist bereit", nbSiteTest: "Testseite" });
 Object.assign(I18N.en, { nbNew: "New version {r} is ready", nbSiteTest: "test site" });
